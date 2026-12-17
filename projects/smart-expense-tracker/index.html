@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Smart Expense Tracker — RB Tech</title><style>
+:root{--bg:#0d1117;--surface:#161b22;--border:#30363d;--text:#e6edf3;--muted:#9da7b3;--accent:#2f81f7;--green:#3fb950}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;padding:28px 5vw 60px}
+.wrap{max-width:820px;margin:0 auto}
+h1{font-size:clamp(1.7rem,5vw,2.5rem);margin-bottom:6px}
+.sub{color:var(--muted);margin-bottom:26px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:18px}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:1rem;font-family:inherit}
+textarea{min-height:130px;resize:vertical}
+button{margin-top:18px;padding:12px 26px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:800;font-size:1rem;cursor:pointer}
+button.secondary{background:var(--surface);border:1px solid var(--border);color:var(--text)}
+.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:16px;margin-top:16px;display:none}
+a{color:var(--accent)}
+.bar-row{display:flex;align-items:center;gap:10px;margin:8px 0}
+.bar-row span{width:110px;color:var(--muted);font-size:.92rem}
+.bar{height:16px;background:var(--accent);border-radius:6px;min-width:2px}
+.score{font-size:2.4rem;font-weight:900;color:var(--green)}
+.chat{height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:6px}
+.msg{max-width:82%;padding:10px 14px;border-radius:14px;white-space:pre-wrap}
+.msg.user{align-self:flex-end;background:var(--accent);color:#fff}
+.msg.bot{align-self:flex-start;background:var(--bg);border:1px solid var(--border)}
+.row{display:flex;gap:10px}.row input{flex:1}.row button{margin-top:0}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+td,th{padding:8px;border-bottom:1px solid var(--border);text-align:left}
+footer{color:var(--muted);text-align:center;margin-top:34px}
+</style></head>
+<body><div class="wrap"><h1>Smart Expense Tracker</h1><p class="sub">Track daily expenses and get smart insights about where your money goes.</p>
+
+<div class="card">
+<label>Expense name</label><input id="name" placeholder="e.g. Lunch"/>
+<label>Amount</label><input id="amount" type="number" min="0" placeholder="500"/>
+<label>Category</label><select id="cat"><option>Food</option><option>Transport</option><option>Shopping</option><option>Bills</option><option>Entertainment</option><option>Other</option></select>
+<button onclick="addExp()">➕ Add Expense</button>
+<button class="secondary" onclick="clearAll()">Clear All</button>
+<div id="summary" style="margin-top:20px"></div>
+<table id="tbl"></table>
+<div class="out" id="insight"></div></div>
+
+<footer>Built by <a href="https://github.com/rb-tech-512">RB Tech</a> · Software Engineering Graduate</footer>
+</div><script>
+let expenses=JSON.parse(localStorage.getItem('rb_expenses')||'[]');
+function save(){localStorage.setItem('rb_expenses',JSON.stringify(expenses));}
+function addExp(){
+ const name=document.getElementById('name').value.trim(), amount=parseFloat(document.getElementById('amount').value), cat=document.getElementById('cat').value;
+ if(!name||!(amount>0)){alert('Enter a name and a valid amount.');return;}
+ expenses.push({name,amount,cat,date:new Date().toLocaleDateString()});save();render();
+ document.getElementById('name').value='';document.getElementById('amount').value='';
+}
+function clearAll(){if(confirm('Delete all expenses?')){expenses=[];save();render();}}
+function render(){
+ const total=expenses.reduce((s,e)=>s+e.amount,0);
+ const byCat={};expenses.forEach(e=>byCat[e.cat]=(byCat[e.cat]||0)+e.amount);
+ const max=Math.max(...Object.values(byCat),1);
+ let html="<h3>Total spent: "+total.toLocaleString()+"</h3>";
+ for(const c in byCat){html+="<div class='bar-row'><span>"+c+"</span><div class='bar' style='width:"+Math.round(byCat[c]/max*260)+"px'></div><b>"+byCat[c].toLocaleString()+"</b></div>";}
+ document.getElementById('summary').innerHTML=expenses.length?html:"<p style='color:var(--muted)'>No expenses yet. Add your first one above.</p>";
+ document.getElementById('tbl').innerHTML=expenses.length?"<tr><th>Name</th><th>Category</th><th>Amount</th><th>Date</th></tr>"+expenses.slice().reverse().map(e=>"<tr><td>"+e.name+"</td><td>"+e.cat+"</td><td>"+e.amount.toLocaleString()+"</td><td>"+e.date+"</td></tr>").join(''):"";
+ const ins=document.getElementById('insight');
+ if(expenses.length){
+   const top=Object.entries(byCat).sort((a,b)=>b[1]-a[1])[0];
+   const pct=Math.round(top[1]/total*100);
+   ins.textContent="🤖 Smart Insight: Your biggest spending is on "+top[0]+" ("+pct+"% of total). "+(pct>50?"Try to reduce "+top[0]+" spending this week to save more.":"Your spending looks balanced. Keep tracking daily!");
+   ins.style.display='block';
+ }else ins.style.display='none';
+}
+render();
+</script></body></html>
