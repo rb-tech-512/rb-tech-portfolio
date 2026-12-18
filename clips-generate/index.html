@@ -4,10 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="author" content="Mr Jafri / RB Tech">
-<meta name="theme-color" content="#e8890c">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0e7c86">
+<meta name="author" content="Mr Jafri / RB Tech">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jafri Clips">
 <title>Jafri Clips Generate</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -234,8 +237,8 @@ input.img-caption:focus{outline:2px solid var(--teal);outline-offset:1px}
 .plans{margin-top:34px}
 .plans h2{font-size:28px;font-weight:900;letter-spacing:-.02em;margin:0 0 6px}
 .plans .sub{color:var(--muted);font-size:15px;line-height:1.6;margin:0 0 20px;max-width:720px}
-.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch}
-@media (max-width:900px){.pgrid{grid-template-columns:1fr}}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch;max-width:920px}
+@media (max-width:760px){.pgrid{grid-template-columns:1fr}}
 .plan{
   background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
   box-shadow:var(--shadow);padding:24px 22px;display:flex;flex-direction:column;position:relative;
@@ -249,6 +252,9 @@ input.img-caption:focus{outline:2px solid var(--teal);outline-offset:1px}
 .plan .price{font-size:38px;font-weight:900;letter-spacing:-.03em;line-height:1.05}
 .plan .price small{font-size:15px;font-weight:700;color:var(--muted);letter-spacing:0}
 .plan .per{color:var(--muted);font-size:13px;font-weight:700;margin:2px 0 16px}
+.plan .offer{display:inline-flex;align-self:flex-start;background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good);border:1px solid color-mix(in srgb,var(--good) 50%,transparent);font-size:14px;font-weight:900;letter-spacing:.02em;padding:7px 13px;border-radius:999px;margin:2px 0 10px}
+.plan .offer-note{color:var(--muted);font-size:14px;font-weight:700;line-height:1.5;margin:-6px 0 14px}
+.plan .offer-note b{color:var(--ink)}
 .plan ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:15px;line-height:1.45}
 .plan li{display:flex;gap:10px;align-items:flex-start}
 .plan li::before{
@@ -355,9 +361,9 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:13px;line-
     <h2>Demo mode — 2 free clips</h2>
     <p class="sub">Check the quality before buying: generate <b>2 free generations</b> with sound on this device — a 10-second prompt clip or a 5-second <b>Image to Video</b> — any style and size, and download them. Write 1 to 5 prompts (10 with Extended Generation; empty boxes are ignored) or upload your photos below.</p>
     <div class="status-card" id="demo-free-counter" aria-live="polite"><span class="big">Free clips left: 2/2</span></div>
-    <div class="lock-note" style="margin-top:14px"><span id="demo-lock-note"><b>After your 2 free clips, buy a plan to continue.</b> Pay by JazzCash, send the payment screenshot on WhatsApp, and you will get an activation code for your Gmail. Then open the client link, enter your Gmail + code, and start generating.</span></div>
+    <div class="lock-note" style="margin-top:14px"><span id="demo-lock-note"><b>After your 2 free clips, choose a plan — First Month FREE.</b> No payment for the first month: contact Mr Jafri on WhatsApp with your Gmail and you will get an activation code for 30 free days. Then open the client link, enter your Gmail + code, and start generating. After 30 days, renew by JazzCash at the regular price.</span></div>
     <div class="mode-actions">
-      <button type="button" class="btn primary" id="demo-buy-btn">Buy a plan</button>
+      <button type="button" class="btn primary" id="demo-buy-btn">See plans — First Month FREE</button>
       <a class="btn teal" href="#client">I already bought — Activate</a>
       <a class="btn" id="demo-wa" href="#" target="_blank" rel="noopener">WhatsApp Mr Jafri</a>
     </div>
@@ -365,7 +371,7 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:13px;line-
 
   <section class="panel mode-panel" id="client-panel" aria-label="Client plan activation" hidden>
     <h2>Activate your plan</h2>
-    <p class="sub">Enter the same Gmail you gave at payment time, plus your activation code. The code works only with that one Gmail. Activation is saved on this device.</p>
+    <p class="sub">Enter the same Gmail you gave Mr Jafri, plus your activation code. The code works only with that one Gmail. Activation is saved on this device.</p>
     <div class="status-card" id="client-status" hidden></div>
     <form id="activate-form">
       <div class="form-grid" style="margin-top:16px">
@@ -374,7 +380,7 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:13px;line-
       </div>
       <div class="mode-actions">
         <button type="submit" class="btn primary" id="activate-btn">Activate plan</button>
-        <button type="button" class="btn" id="client-buy-btn">Buy / renew plan</button>
+        <button type="button" class="btn" id="client-buy-btn">Plans — First Month FREE / renew</button>
         <a class="btn" id="client-wa" href="#" target="_blank" rel="noopener">WhatsApp Mr Jafri</a>
       </div>
     </form>
@@ -413,7 +419,7 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:13px;line-
 
       <div class="dash-sec">
         <h3>Your 3 links</h3>
-        <p class="sub">Share the <b>demo link</b> with everyone. Send the <b>client link</b> with the activation code after payment. Keep the <b>owner link</b> only for yourself. If you change prices or settings, copy and share the new demo/client links so clients see your changes.</p>
+        <p class="sub">Share the <b>demo link</b> with everyone. Send the <b>client link</b> with the activation code (free first month, or after payment for a renewal). Keep the <b>owner link</b> only for yourself. If you change prices or settings, copy and share the new demo/client links so clients see your changes.</p>
         <div class="link-row"><span class="link-label">Demo link</span><input id="link-demo" readonly aria-label="Demo link"><button type="button" class="btn small primary" data-copy-link="link-demo">Copy</button></div>
         <div class="link-row"><span class="link-label">Client link</span><input id="link-client" readonly aria-label="Client link"><button type="button" class="btn small primary" data-copy-link="link-client">Copy</button></div>
         <div class="link-row"><span class="link-label">Owner link</span><input id="link-owner" readonly aria-label="Owner link"><button type="button" class="btn small" data-copy-link="link-owner">Copy</button></div>
@@ -421,12 +427,13 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:13px;line-
 
       <div class="dash-sec">
         <h3>Activate a client plan</h3>
-        <p class="sub">After you receive the JazzCash payment screenshot on WhatsApp, enter the client Gmail, choose the plan and expiry, then send the ready WhatsApp message.</p>
+        <p class="sub">For a new client, choose <b>Free First Month (30 days)</b> — no payment needed. For a renewal, first receive the JazzCash payment screenshot on WhatsApp, then choose <b>Paid</b>. Enter the client Gmail and plan, generate the code, and send the ready WhatsApp message.</p>
         <form id="code-form">
           <div class="form-grid">
             <div class="field"><label for="code-gmail">Client Gmail</label><input id="code-gmail" type="email" inputmode="email" placeholder="client@gmail.com" required><div class="hint">Code will work only with this Gmail.</div></div>
-            <div class="field"><label for="code-plan">Plan</label><select id="code-plan"><option value="basic">Basic</option><option value="pro" selected>Pro</option><option value="premium">Premium</option></select></div>
-            <div class="field"><label for="code-days">Expiry (days)</label><input id="code-days" type="number" min="1" max="365" step="1" value="30" required><div class="hint">30 days for a monthly plan.</div></div>
+            <div class="field"><label for="code-plan">Plan</label><select id="code-plan"><option value="basic">Basic — Rs 1,000 · 10 hours/month</option><option value="pro" selected>Pro — Rs 2,500 · 30 hours/month</option></select></div>
+            <div class="field"><label for="code-type">Code type</label><select id="code-type"><option value="free" selected>Free First Month (30 days)</option><option value="paid">Paid</option></select><div class="hint" id="code-type-hint">Launch offer: no payment for the first month. Client renews by JazzCash after 30 days.</div></div>
+            <div class="field"><label for="code-days">Expiry (days)</label><input id="code-days" type="number" min="1" max="365" step="1" value="30" required disabled><div class="hint" id="code-days-hint">Free First Month is fixed at 30 days.</div></div>
           </div>
           <div class="mode-actions"><button type="submit" class="btn primary">Generate activation code</button></div>
         </form>
@@ -455,11 +462,9 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:13px;line-
         <form id="settings-form">
           <div class="form-grid">
             <div class="field"><label for="set-price-basic">Basic price (Rs/month)</label><input id="set-price-basic" type="number" min="0" step="1" value="1000" required></div>
-            <div class="field"><label for="set-hours-basic">Basic hours per month</label><input id="set-hours-basic" type="number" min="0.5" step="0.5" value="10" required><div class="hint">10 hours = 3,600 clips of 10 seconds, or 7,200 image videos of 5 seconds.</div></div>
-            <div class="field"><label for="set-price-pro">Pro price (Rs/month)</label><input id="set-price-pro" type="number" min="0" step="1" value="2000" required></div>
-            <div class="field"><label for="set-hours-pro">Pro hours per month</label><input id="set-hours-pro" type="number" min="0.5" step="0.5" value="15" required><div class="hint">15 hours = 5,400 clips of 10 seconds, or 10,800 image videos of 5 seconds.</div></div>
-            <div class="field"><label for="set-price-premium">Premium price (Rs/month)</label><input id="set-price-premium" type="number" min="0" step="1" value="3000" required></div>
-            <div class="field"><label for="set-hours-premium">Premium hours per month</label><input id="set-hours-premium" type="number" min="0.5" step="0.5" value="30" required><div class="hint">30 hours = 10,800 clips of 10 seconds, or 21,600 image videos of 5 seconds.</div></div>
+            <div class="field"><label for="set-hours-basic">Basic hours per month</label><input id="set-hours-basic" type="number" min="0.5" step="0.5" value="10" required><div class="hint" id="hint-hours-basic">10 hours = 3,600 clips of 10 seconds, or 7,200 image videos of 5 seconds.</div></div>
+            <div class="field"><label for="set-price-pro">Pro price (Rs/month)</label><input id="set-price-pro" type="number" min="0" step="1" value="2500" required></div>
+            <div class="field"><label for="set-hours-pro">Pro hours per month</label><input id="set-hours-pro" type="number" min="0.5" step="0.5" value="30" required><div class="hint" id="hint-hours-pro">30 hours = 10,800 clips of 10 seconds, or 21,600 image videos of 5 seconds.</div></div>
             <div class="field"><label for="set-whatsapp">WhatsApp number (Mr Jafri)</label><input id="set-whatsapp" type="tel" inputmode="tel" value="03062917512" placeholder="03062917512"></div>
             <div class="field"><label for="set-gmail">Contact Gmail</label><input id="set-gmail" type="email" inputmode="email" value="rbjafri4@gmail.com" placeholder="rbjafri4@gmail.com"></div>
             <div class="field"><label for="set-jazz-name">JazzCash account name</label><input id="set-jazz-name" type="text" value="Rasool Bukhsh" placeholder="Rasool Bukhsh"></div>
@@ -614,13 +619,15 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:13px;line-
 
   <section class="plans" id="plans" aria-label="Monthly plans">
     <h2>Monthly plans</h2>
-    <p class="sub">Simple monthly plans for clients. Every plan has the same features — only the total hours differ. <b>No daily limit — use your hours any time, even in one day.</b> Generate all day and finish your whole monthly hours in one day if you want. Clips are ready for Reels, TikTok and Shorts.</p>
+    <p class="sub">Launch offer: <b>First Month FREE</b> for new clients on both plans — no payment to start. Two simple monthly plans: <b>Basic</b> and <b>Pro</b>. Both plans have the same features — only the total hours differ. <b>No daily limit — use your hours any time, even in one day.</b> Generate all day and finish your whole monthly hours in one day if you want. Clips are ready for Reels, TikTok and Shorts.</p>
     <div class="pgrid">
       <article class="plan">
         <h3>Basic</h3>
+        <span class="offer">First Month FREE</span>
         <div class="price"><span data-price="basic">Rs 1,000</span><small> /month</small></div>
-        <div class="per">Monthly plan · for starters</div>
+        <div class="offer-note"><b>Rs 0 for the first 30 days</b> — then <span data-price="basic">Rs 1,000</span>/month after the first month. For starters.</div>
         <ul>
+          <li><b>First Month FREE</b> — 30 days free, no payment to start; renew by JazzCash after expiry</li>
           <li data-hours-line="basic"><b>10 hours per month</b> — 3,600 clips of 10 seconds, or 7,200 image videos of 5 seconds</li>
           <li><b>Image to Video</b> — upload a photo, get a 5-second video (uses only 5 seconds)</li>
           <li><b>No daily limit</b> — use your hours any time, even in one day</li>
@@ -629,18 +636,20 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:13px;line-
           <li>720p and 1080p quality</li>
           <li>Sound included in every clip</li>
           <li>Caption text on clips</li>
-          <li>Download clips one by one or all as one ZIP</li>
+          <li>Download clips one by one or all as one ZIP — files save as clip-1, clip-2, clip-3…</li>
           <li>No watermark</li>
         </ul>
-        <button type="button" class="btn primary buy-btn" data-buy="basic">Buy Basic on WhatsApp</button>
+        <button type="button" class="btn primary buy-btn" data-buy="basic">Start Basic — First Month FREE</button>
       </article>
       <article class="plan featured">
         <span class="tag">MOST POPULAR</span>
         <h3>Pro</h3>
-        <div class="price"><span data-price="pro">Rs 2,000</span><small> /month</small></div>
-        <div class="per">Monthly plan · for page owners</div>
+        <span class="offer">First Month FREE</span>
+        <div class="price"><span data-price="pro">Rs 2,500</span><small> /month</small></div>
+        <div class="offer-note"><b>Rs 0 for the first 30 days</b> — then <span data-price="pro">Rs 2,500</span>/month after the first month. Maximum hours, for page owners.</div>
         <ul>
-          <li data-hours-line="pro"><b>15 hours per month</b> — 5,400 clips of 10 seconds, or 10,800 image videos of 5 seconds</li>
+          <li><b>First Month FREE</b> — 30 days free, no payment to start; renew by JazzCash after expiry</li>
+          <li data-hours-line="pro"><b>30 hours per month</b> — 10,800 clips of 10 seconds, or 21,600 image videos of 5 seconds</li>
           <li><b>Image to Video</b> — upload a photo, get a 5-second video (uses only 5 seconds)</li>
           <li><b>No daily limit</b> — use your hours any time, even in one day</li>
           <li>Write 1 to 5 prompts (10 with Extended Generation) or upload up to 5 photos</li>
@@ -648,31 +657,13 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:13px;line-
           <li>720p and 1080p quality</li>
           <li>Sound included in every clip</li>
           <li>Caption text on clips</li>
-          <li>Download clips one by one or all as one ZIP</li>
+          <li>Download clips one by one or all as one ZIP — files save as clip-1, clip-2, clip-3…</li>
           <li>No watermark</li>
         </ul>
-        <button type="button" class="btn primary buy-btn" data-buy="pro">Buy Pro on WhatsApp</button>
-      </article>
-      <article class="plan">
-        <h3>Premium</h3>
-        <div class="price"><span data-price="premium">Rs 3,000</span><small> /month</small></div>
-        <div class="per">Monthly plan · maximum hours</div>
-        <ul>
-          <li data-hours-line="premium"><b>30 hours per month</b> — 10,800 clips of 10 seconds, or 21,600 image videos of 5 seconds</li>
-          <li><b>Image to Video</b> — upload a photo, get a 5-second video (uses only 5 seconds)</li>
-          <li><b>No daily limit</b> — use your hours any time, even in one day</li>
-          <li>Write 1 to 5 prompts (10 with Extended Generation) or upload up to 5 photos</li>
-          <li>All styles</li>
-          <li>720p and 1080p quality</li>
-          <li>Sound included in every clip</li>
-          <li>Caption text on clips</li>
-          <li>Download clips one by one or all as one ZIP</li>
-          <li>No watermark</li>
-        </ul>
-        <button type="button" class="btn primary buy-btn" data-buy="premium">Buy Premium on WhatsApp</button>
+        <button type="button" class="btn primary buy-btn" data-buy="pro">Start Pro — First Month FREE</button>
       </article>
     </div>
-    <div class="plans-note"><b>How to buy:</b> Send the plan amount to JazzCash <b data-jazz-name>Rasool Bukhsh</b> — <b data-jazz-number>03264877252</b>. Then send the payment screenshot on WhatsApp to <b>Mr Jafri <span data-whatsapp>03062917512</span></b> with your Gmail. You will get the client link + activation code for that Gmail. Contact Gmail: <b data-contact-gmail>rbjafri4@gmail.com</b>.<br><button type="button" class="btn small copy-jazz-btn">Copy JazzCash number</button></div>
+    <div class="plans-note"><b>How to start (First Month FREE):</b> Choose Basic or Pro and contact <b>Mr Jafri <span data-whatsapp>03062917512</span></b> on WhatsApp with your Gmail — no payment for the first month. You will get the client link + activation code for 30 free days. After 30 days your plan expires; to renew, send the regular plan amount to JazzCash <b data-jazz-name>Rasool Bukhsh</b> — <b data-jazz-number>03264877252</b> and send the payment screenshot on WhatsApp. Contact Gmail: <b data-contact-gmail>rbjafri4@gmail.com</b>.<br><button type="button" class="btn small copy-jazz-btn">Copy JazzCash number</button></div>
   </section>
 
   <footer>Jafri Clips Generate · Animated clips made in your browser — no API cost.<br>Contact: <a id="footer-gmail" href="mailto:rbjafri4@gmail.com">rbjafri4@gmail.com</a> · WhatsApp Mr Jafri <span data-whatsapp>03062917512</span> · <a href="#owner">Owner login</a></footer>
@@ -680,21 +671,22 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:13px;line-
 
 <div class="modal-overlay" id="buy-modal" hidden role="dialog" aria-modal="true" aria-labelledby="buy-title">
   <div class="modal">
-    <h2 id="buy-title">Buy plan</h2>
+    <h2 id="buy-title">Start plan — First Month FREE</h2>
     <p class="sub" id="buy-sub"></p>
     <ol>
-      <li>Send <b id="buy-amount"></b> to JazzCash <b data-jazz-name>Rasool Bukhsh</b>.</li>
-      <li>Send the payment screenshot on WhatsApp to <b>Mr Jafri <span data-whatsapp>03062917512</span></b>, with your Gmail.</li>
-      <li>You will get the client link + activation code. Open the link, enter your Gmail + code, and your plan starts.</li>
+      <li>Contact <b>Mr Jafri <span data-whatsapp>03062917512</span></b> on WhatsApp with your Gmail and your chosen plan. <b>No payment for the first month.</b></li>
+      <li>You will get the client link + activation code for <b>30 free days</b>. Open the link, enter your Gmail + code, and your free month starts.</li>
+      <li>After 30 days your plan expires. To renew, send <b id="buy-amount"></b> to JazzCash <b data-jazz-name>Rasool Bukhsh</b> and send the payment screenshot on WhatsApp.</li>
     </ol>
     <div class="pay-box">
+      <b>For renewal after your free month:</b><br>
       JazzCash account name: <b data-jazz-name>Rasool Bukhsh</b><br>
       JazzCash number: <span class="num" data-jazz-number>03264877252</span><br>
       Contact Gmail: <b data-contact-gmail>rbjafri4@gmail.com</b>
     </div>
     <div class="mode-actions">
       <button type="button" class="btn copy-jazz-btn">Copy JazzCash number</button>
-      <a class="btn primary" id="buy-wa-btn" href="#" target="_blank" rel="noopener">Chat on WhatsApp</a>
+      <a class="btn primary" id="buy-wa-btn" href="#" target="_blank" rel="noopener">Start free month on WhatsApp</a>
       <button type="button" class="btn" id="buy-close-btn">Close</button>
     </div>
   </div>
@@ -742,14 +734,19 @@ function ease(t){ return t*t*(3-2*t); }
 /* ============ App modes: #demo / #client / #owner ============ */
 /* Every plan has the same features — only the monthly hours differ. */
 var PLAN_META = {
-  basic:   { name:"Basic",   batch:10, zip:true, watermark:"", caption:true, styles:null },
-  pro:     { name:"Pro",     batch:10, zip:true, watermark:"", caption:true, styles:null },
-  premium: { name:"Premium", batch:10, zip:true, watermark:"", caption:true, styles:null }
+  basic: { name:"Basic", batch:10, zip:true, watermark:"", caption:true, styles:null },
+  pro:   { name:"Pro",   batch:10, zip:true, watermark:"", caption:true, styles:null }
 };
+/* Older activation codes / saved records from the previous 3-plan setup:
+   that old top-tier plan id is treated as Pro so no existing client breaks.
+   It is never shown in the UI — only Basic and Pro exist now. */
+function normalizePlanId(id){ return id==="premium" ? "pro" : id; }
+function planMeta(id){ return PLAN_META[normalizePlanId(id)]; }
 var CLIPS_PER_HOUR = 360; /* 3600 seconds / 10-second clips */
 var DEFAULT_SETTINGS = {
-  priceBasic:1000, pricePro:2000, pricePremium:3000,
-  hoursBasic:10, hoursPro:15, hoursPremium:30,
+  v:2,
+  priceBasic:1000, pricePro:2500,
+  hoursBasic:10, hoursPro:30,
   whatsapp:"03062917512", contactGmail:"rbjafri4@gmail.com",
   jazzName:"Rasool Bukhsh", jazzNumber:"03264877252",
   announcement:"Animated 10-second clips with sound — made in your browser, no API cost. Choose a plan and start creating today."
@@ -764,13 +761,18 @@ function normalizeSettings(raw){
   function num(v,d,min,max){ v=Number(v); if(!isFinite(v)) v=d; return clamp(Math.round(v),min,max); }
   function numDec(v,d,min,max){ v=Number(v); if(!isFinite(v)||v<=0) v=d; return clamp(Math.round(v*100)/100,min,max); }
   function str(v,d,max){ v=(v===undefined||v===null)? d:String(v); return v.slice(0,max||120); }
+  /* Migrate settings saved under the old 3-plan setup: if Pro still holds the
+     old default (Rs 2,000 / 15 hours), move it to the new Pro (Rs 2,500 / 30
+     hours). Owner-customised values are kept as they are. */
+  var legacy = raw.v!==2; /* settings saved before the 2-plan change have no version marker */
+  var priceProRaw = (legacy && Number(raw.pricePro)===2000) ? DEFAULT_SETTINGS.pricePro : raw.pricePro;
+  var hoursProRaw = (legacy && Number(raw.hoursPro)===15) ? DEFAULT_SETTINGS.hoursPro : raw.hoursPro;
   return {
+    v:2,
     priceBasic:num(raw.priceBasic,DEFAULT_SETTINGS.priceBasic,0,1000000),
-    pricePro:num(raw.pricePro,DEFAULT_SETTINGS.pricePro,0,1000000),
-    pricePremium:num(raw.pricePremium,DEFAULT_SETTINGS.pricePremium,0,1000000),
+    pricePro:num(priceProRaw,DEFAULT_SETTINGS.pricePro,0,1000000),
     hoursBasic:numDec(raw.hoursBasic,DEFAULT_SETTINGS.hoursBasic,0.1,1000),
-    hoursPro:numDec(raw.hoursPro,DEFAULT_SETTINGS.hoursPro,0.1,1000),
-    hoursPremium:numDec(raw.hoursPremium,DEFAULT_SETTINGS.hoursPremium,0.1,1000),
+    hoursPro:numDec(hoursProRaw,DEFAULT_SETTINGS.hoursPro,0.1,1000),
     whatsapp:str(raw.whatsapp,DEFAULT_SETTINGS.whatsapp,24),
     contactGmail:str(raw.contactGmail,DEFAULT_SETTINGS.contactGmail,120),
     jazzName:str(raw.jazzName,DEFAULT_SETTINGS.jazzName,80),
@@ -779,15 +781,20 @@ function normalizeSettings(raw){
   };
 }
 var settings = normalizeSettings(LS.get("jcg_settings_v1"));
+LS.set("jcg_settings_v1",settings); /* persist migrated 2-plan settings */
 var activation = LS.get("jcg_activation_v1");
+if (activation && activation.plan && normalizePlanId(activation.plan)!==activation.plan){
+  activation.plan=normalizePlanId(activation.plan);
+  LS.set("jcg_activation_v1",activation);
+}
 var appMode = "demo";
 var appReady = false;
 var lastCodeRecord = null;
 var ownerUnlocked = false;
 try{ ownerUnlocked = sessionStorage.getItem("jcg_owner_unlocked")==="1"; }catch(e){}
 
-function planPrice(id){ return id==="basic"? settings.priceBasic : id==="pro"? settings.pricePro : settings.pricePremium; }
-function planMonthlyHours(id){ return id==="basic"? settings.hoursBasic : id==="pro"? settings.hoursPro : settings.hoursPremium; }
+function planPrice(id){ return normalizePlanId(id)==="basic"? settings.priceBasic : settings.pricePro; }
+function planMonthlyHours(id){ return normalizePlanId(id)==="basic"? settings.hoursBasic : settings.hoursPro; }
 function clipsForHours(hours){ return Math.floor(hours*CLIPS_PER_HOUR); }
 function imageVideosForHours(hours){ return Math.floor(hours*3600/IMAGE_SECONDS); }
 function planMonthlySeconds(id){ return Math.floor(planMonthlyHours(id)*3600); }
@@ -861,9 +868,9 @@ function b64urlDecode(text){
   while(text.length%4) text+="=";
   return decodeURIComponent(escape(atob(text)));
 }
-function makeActivationCode(gmail,plan,expiryMs){
+function makeActivationCode(gmail,plan,expiryMs,freeFirstMonth){
   var payload=b64urlEncode(JSON.stringify({
-    g:gmail, p:plan, e:Math.floor(expiryMs/1000),
+    g:gmail, p:plan, e:Math.floor(expiryMs/1000), f:freeFirstMonth?1:0,
     n:Math.random().toString(36).slice(2,8)
   }));
   return "JCG1."+payload+"."+signPayload(payload);
@@ -875,11 +882,11 @@ function validateActivationCode(code,gmail){
   if (signPayload(parts[1])!==parts[2].toLowerCase()) return {ok:false,error:"This code is not correct. Please check the code or ask Mr Jafri on WhatsApp."};
   var data;
   try{ data=JSON.parse(b64urlDecode(parts[1])); }catch(e){ return {ok:false,error:"This code is not correct. Please copy the full code and try again."}; }
-  if (!data || !PLAN_META[data.p] || !data.g || !data.e) return {ok:false,error:"This code is not correct. Please ask Mr Jafri on WhatsApp."};
+  if (!data || !planMeta(data.p) || !data.g || !data.e) return {ok:false,error:"This code is not correct. Please ask Mr Jafri on WhatsApp."};
   if (normEmail(data.g)!==normEmail(gmail)) return {ok:false,error:"This code is for a different Gmail. Enter the same Gmail you gave at payment time — the code works only with that one Gmail."};
   var expiryMs=data.e*1000;
   if (expiryMs<=Date.now()) return {ok:false,expired:true,error:"This plan expired on "+fmtDate(expiryMs)+". Please renew your plan on WhatsApp to get a new code."};
-  return {ok:true,data:{gmail:normEmail(data.g),plan:data.p,expiry:expiryMs,code:clean}};
+  return {ok:true,data:{gmail:normEmail(data.g),plan:normalizePlanId(data.p),expiry:expiryMs,free:!!data.f,code:clean}};
 }
 
 /* usage on this device: seconds used in this plan month (no daily limit).
@@ -924,16 +931,16 @@ function renderDemo(){
   var counter=$("#demo-free-counter");
   if (counter) counter.innerHTML='<span class="big">Free clips left: '+left+'/'+DEMO_FREE_TOTAL+'</span>'+
     (left>0? '<div class="muted">Write 1 to 5 prompts below (10 with Extended Generation; empty boxes are ignored) or upload a photo in Image to Video. Each free generation — prompt clip (10 sec) or image video (5 sec) — counts as one.</div>'
-            : '<div class="muted">Your 2 free clips are finished. Buy a plan to continue.</div>');
+            : '<div class="muted">Your 2 free clips are finished. Choose a plan below — First Month FREE for new clients.</div>');
   var lock=$("#demo-lock-note");
   if (lock) lock.innerHTML = left>0
-    ? "<b>After your 2 free clips, buy a plan to continue.</b> Pay by JazzCash, send the payment screenshot on WhatsApp, and you will get an activation code for your Gmail. Then open the client link, enter your Gmail + code, and start generating."
-    : "<b>Your 2 free clips are finished. Buy a plan to continue.</b> Pay by JazzCash, send the payment screenshot on WhatsApp, and you will get an activation code for your Gmail. Then open the client link, enter your Gmail + code, and start generating.";
+    ? "<b>After your 2 free clips, choose a plan — First Month FREE.</b> No payment for the first month: contact Mr Jafri on WhatsApp with your Gmail and you will get an activation code for 30 free days. Then open the client link, enter your Gmail + code, and start generating. After 30 days, renew by JazzCash at the regular price."
+    : "<b>Your 2 free clips are finished. Choose a plan — First Month FREE.</b> No payment for the first month: contact Mr Jafri on WhatsApp with your Gmail and you will get an activation code for 30 free days. Then open the client link, enter your Gmail + code, and start generating. After 30 days, renew by JazzCash at the regular price.";
   if (appMode==="demo"){
     $("#mode-badge").textContent = left>0? "DEMO · "+left+" FREE CLIP"+(left===1?"":"S") : "DEMO · FREE CLIPS FINISHED";
     $("#top-note").textContent = left>0
       ? "Demo mode: "+left+" free clip"+(left===1?"":"s")+" left on this device. Animated clips made in your browser."
-      : "Demo mode: your 2 free clips are finished. Buy a plan to continue.";
+      : "Demo mode: your 2 free clips are finished. Choose a plan — First Month FREE.";
   }
 }
 
@@ -949,23 +956,25 @@ function currentAccess(){
       monthlyHours:0, monthlyClips:0, monthlySeconds:0, freeLeft:freeLeft, freeTotal:DEMO_FREE_TOTAL,
       batch:10, zip:true, watermark:"DEMO · Jafri Clips Generate", caption:true, styles:null };
   }
-  if (!activation || !PLAN_META[activation.plan]){
+  if (!activation || !planMeta(activation.plan)){
     return { unlocked:false, reason:"no-plan", planId:null, planName:"Client",
       monthlyHours:0, monthlyClips:0, monthlySeconds:0,
       batch:0, zip:false, watermark:"", caption:true, styles:null };
   }
-  var meta=PLAN_META[activation.plan];
+  var meta=planMeta(activation.plan);
   var expired = activation.expiry<=Date.now();
-  return { unlocked:!expired, reason:expired?"expired":"client", planId:activation.plan, planName:meta.name,
-    gmail:activation.gmail, expiry:activation.expiry,
+  return { unlocked:!expired, reason:expired?"expired":"client", planId:normalizePlanId(activation.plan), planName:meta.name,
+    gmail:activation.gmail, expiry:activation.expiry, free:!!activation.free,
     monthlyHours:planMonthlyHours(activation.plan), monthlyClips:planMonthlyClips(activation.plan), monthlySeconds:planMonthlySeconds(activation.plan),
     batch:meta.batch, zip:meta.zip, watermark:meta.watermark,
     caption:meta.caption, styles:meta.styles };
 }
 
+/* Canonical public address of the site (GitHub Pages). Owner copy-link
+   buttons and client messages always share this address. */
+var SITE_URL="https://rb-tech-512.github.io/rb-tech-portfolio/clips-generate/";
 function shareLink(mode){
-  var base=location.href.split("#")[0];
-  var link=base+"#"+mode;
+  var link=SITE_URL+"#"+mode;
   if (mode!=="owner" && JSON.stringify(settings)!==JSON.stringify(normalizeSettings(DEFAULT_SETTINGS))){
     var payload=b64urlEncode(JSON.stringify(settings));
     link+="?cfg="+payload+"."+signPayload("cfg:"+payload);
@@ -1000,13 +1009,23 @@ function applySettingsUI(){
       planMonthlyClips(id).toLocaleString("en-US")+" clips of 10 seconds, or "+
       imageVideosForHours(hours).toLocaleString("en-US")+" image videos of 5 seconds";
   });
+  var codePlan=$("#code-plan");
+  if (codePlan){
+    var optBasic=codePlan.querySelector('option[value="basic"]');
+    var optPro=codePlan.querySelector('option[value="pro"]');
+    if (optBasic) optBasic.textContent="Basic — "+fmtRs(settings.priceBasic)+" · "+fmtHoursLimit(settings.hoursBasic)+"/month";
+    if (optPro) optPro.textContent="Pro — "+fmtRs(settings.pricePro)+" · "+fmtHoursLimit(settings.hoursPro)+"/month";
+  }
+  var hintBasic=$("#hint-hours-basic"), hintPro=$("#hint-hours-pro");
+  if (hintBasic) hintBasic.textContent=fmtHoursLimit(settings.hoursBasic)+" = "+planMonthlyClips("basic").toLocaleString("en-US")+" clips of 10 seconds, or "+imageVideosForHours(settings.hoursBasic).toLocaleString("en-US")+" image videos of 5 seconds.";
+  if (hintPro) hintPro.textContent=fmtHoursLimit(settings.hoursPro)+" = "+planMonthlyClips("pro").toLocaleString("en-US")+" clips of 10 seconds, or "+imageVideosForHours(settings.hoursPro).toLocaleString("en-US")+" image videos of 5 seconds.";
   document.querySelectorAll("[data-jazz-name]").forEach(function(el){ el.textContent=settings.jazzName; });
   document.querySelectorAll("[data-jazz-number]").forEach(function(el){ el.textContent=settings.jazzNumber; });
   document.querySelectorAll("[data-whatsapp]").forEach(function(el){ el.textContent=settings.whatsapp; });
   document.querySelectorAll("[data-contact-gmail]").forEach(function(el){ el.textContent=settings.contactGmail; });
   var fg=$("#footer-gmail");
   if (fg){ fg.textContent=settings.contactGmail; fg.href="mailto:"+settings.contactGmail; }
-  var generic="Assalamualaikum Mr Jafri, I want to buy a Jafri Clips Generate plan. Please guide me.";
+  var generic="Assalamualaikum Mr Jafri, I want to start a Jafri Clips Generate plan with the First Month FREE offer. Please guide me. My Gmail is: ";
   var dw=$("#demo-wa"), cw=$("#client-wa");
   if (dw) dw.href=waLink(generic);
   if (cw) cw.href=waLink(generic);
@@ -1055,16 +1074,16 @@ function applyAccess(){
       note.innerHTML="<b>Demo mode:</b> Free clips left: <b>"+access.freeLeft+"/"+access.freeTotal+"</b> on this device. Write 1 to 5 prompts, or 10 with Extended Generation (empty boxes ignored) — only filled prompts generate, one by one.";
       updateCount();
     } else {
-      note.innerHTML="<b>Your 2 free clips are finished. Buy a plan to continue.</b>"+
-        '<div class="mode-actions"><button type="button" class="btn primary" data-demo-buy>Buy a plan</button>'+
-        '<a class="btn teal" href="'+waLink("Assalamualaikum Mr Jafri, I tried my 2 free demo clips and I want to buy a Jafri Clips Generate plan. Please guide me.")+'" target="_blank" rel="noopener">WhatsApp Mr Jafri</a></div>';
-      gen.textContent="Buy a plan to continue";
+      note.innerHTML="<b>Your 2 free clips are finished. Choose a plan — First Month FREE.</b> Basic "+fmtRs(planPrice("basic"))+"/month or Pro "+fmtRs(planPrice("pro"))+"/month after the free month. No payment to start."+
+        '<div class="mode-actions"><button type="button" class="btn primary" data-demo-buy>See plans — First Month FREE</button>'+
+        '<a class="btn teal" href="'+waLink("Assalamualaikum Mr Jafri, I tried my 2 free demo clips and I want to start a Jafri Clips Generate plan with the First Month FREE offer. Please guide me. My Gmail is: ")+'" target="_blank" rel="noopener">WhatsApp Mr Jafri</a></div>';
+      gen.textContent="Choose a plan — First Month FREE";
     }
   } else if (access.reason==="no-plan"){
     note.innerHTML="<b>No active plan on this device.</b> Enter your Gmail + activation code above to unlock generation.";
     gen.textContent="Activate your plan to generate";
   } else if (access.reason==="expired"){
-    note.innerHTML="<b>Your "+access.planName+" plan expired on "+fmtDate(access.expiry)+".</b> Renew on WhatsApp and enter your new code above.";
+    note.innerHTML="<b>Your "+access.planName+" plan expired on "+fmtDate(access.expiry)+".</b>"+(access.free? " Your free first month has ended — renew for <b>"+fmtRs(planPrice(access.planId))+"/month</b> by JazzCash, then enter your new code above." : " Renew on WhatsApp and enter your new code above.");
     gen.textContent="Plan expired — renew to generate";
   } else if (access.reason==="owner-login"){
     note.innerHTML="<b>Owner login needed.</b> Login above to use unlimited generation.";
@@ -1075,7 +1094,7 @@ function applyAccess(){
   } else {
     var usage=getUsageRecord(access.gmail,access.expiry);
     var monthLeft=Math.max(0,access.monthlySeconds-usage.usedSeconds);
-    note.innerHTML="<b>"+access.planName+" plan active</b> till "+fmtDate(access.expiry)+
+    note.innerHTML="<b>"+access.planName+" plan active</b>"+(access.free? " · <b>First month free — renew for "+fmtRs(planPrice(access.planId))+"/month</b> after "+fmtDate(access.expiry) : "")+" till "+fmtDate(access.expiry)+
       " · This month: "+fmtSeconds(usage.usedSeconds)+" used, <b>"+fmtSeconds(monthLeft)+" left</b> of "+fmtHoursLimit(access.monthlyHours)+
       " · Prompt clip = 10 seconds · <b>Image video = 5 seconds</b>"+
       " · <b>No daily limit</b> — use your hours any time, even in one day"+
@@ -1089,11 +1108,11 @@ function applyAccess(){
 function renderClient(){
   var box=$("#client-status"), form=$("#activate-form"), removeWrap=$("#client-remove-wrap");
   if (!box) return;
-  if (!activation || !PLAN_META[activation.plan]){
+  if (!activation || !planMeta(activation.plan)){
     box.hidden=true; form.hidden=false; removeWrap.hidden=true;
     return;
   }
-  var meta=PLAN_META[activation.plan];
+  var meta=planMeta(activation.plan);
   var monthlyHours=planMonthlyHours(activation.plan), monthlyClips=planMonthlyClips(activation.plan);
   var monthlySeconds=planMonthlySeconds(activation.plan);
   var usage=getUsageRecord(activation.gmail,activation.expiry);
@@ -1108,6 +1127,8 @@ function renderClient(){
     '<div class="muted">Gmail: <b>'+activation.gmail+'</b><br>'+
     (expired? 'Expired on <b>'+fmtDate(activation.expiry)+'</b>. Renew on WhatsApp and enter your new code below.'
             : 'Valid till <b>'+fmtDate(activation.expiry)+'</b> ('+daysLeft+' day'+(daysLeft===1?'':'s')+' left)')+'<br>'+
+    (activation.free? (expired? '<b>Your free first month has ended — renew for '+fmtRs(planPrice(activation.plan))+'/month</b> by JazzCash to continue.<br>'
+                               : '<b>First month free — renew for '+fmtRs(planPrice(activation.plan))+'/month</b> after '+fmtDate(activation.expiry)+' to continue.<br>') : '')+
     'This month: <b>'+fmtSeconds(usage.usedSeconds)+' used</b> · <b>'+fmtSeconds(monthLeft)+' left</b> of '+fmtHoursLimit(monthlyHours)+' ('+monthlyClips.toLocaleString("en-US")+' clips of 10 seconds, or '+imageVideosForHours(monthlyHours).toLocaleString("en-US")+' image videos of 5 seconds)<br>'+
     'Prompt clip = 10 seconds · <b>Image video = 5 seconds</b><br>'+
     '<b>No daily limit</b> — use your hours any time, even in one day<br>'+
@@ -1129,10 +1150,8 @@ function setOwnerPassword(pw){
 function fillSettingsInputs(){
   $("#set-price-basic").value=settings.priceBasic;
   $("#set-price-pro").value=settings.pricePro;
-  $("#set-price-premium").value=settings.pricePremium;
   $("#set-hours-basic").value=settings.hoursBasic;
   $("#set-hours-pro").value=settings.hoursPro;
-  $("#set-hours-premium").value=settings.hoursPremium;
   $("#set-whatsapp").value=settings.whatsapp;
   $("#set-gmail").value=settings.contactGmail;
   $("#set-jazz-name").value=settings.jazzName;
@@ -1140,16 +1159,20 @@ function fillSettingsInputs(){
   $("#set-announcement").value=settings.announcement;
 }
 function readyMessage(rec){
+  var planId=normalizePlanId(rec.plan);
+  var free=!!rec.free;
   return "Assalamualaikum! Your Jafri Clips Generate plan is active.\n\n"+
-    "Plan: "+PLAN_META[rec.plan].name+" ("+fmtRs(planPrice(rec.plan))+"/month) — "+fmtHoursLimit(planMonthlyHours(rec.plan))+" of clips per month ("+planMonthlyClips(rec.plan).toLocaleString("en-US")+" clips of 10 seconds)\n"+
+    (free? "First Month FREE — no payment for your first month.\n" : "")+
+    "Plan: "+PLAN_META[planId].name+(free? " (First Month FREE, then "+fmtRs(planPrice(planId))+"/month)" : " ("+fmtRs(planPrice(planId))+"/month)")+" — "+fmtHoursLimit(planMonthlyHours(planId))+" per month ("+planMonthlyClips(planId).toLocaleString("en-US")+" clips of 10 seconds, or "+imageVideosForHours(planMonthlyHours(planId)).toLocaleString("en-US")+" image videos of 5 seconds)\n"+
     "No daily limit — use your hours any time, even in one day. Generate all day until your monthly hours finish.\n"+
-    "Features: write 1 to 10 prompts (empty boxes are ignored), all styles, 720p & 1080p, sound, caption text, ZIP download, no watermark\n"+
+    "Features: Image to Video (5-second videos from your photos), write 1 to 5 prompts (10 with Extended Generation; empty boxes are ignored), all styles, 720p & 1080p, sound, caption text, ZIP download, files save as clip-1, clip-2, no watermark\n"+
     "Gmail: "+rec.gmail+"\n"+
     "Valid till: "+fmtDate(rec.expiry)+"\n\n"+
     "Client link: "+shareLink("client")+"\n"+
     "Activation code: "+rec.code+"\n\n"+
-    "How to start: open the client link, enter your Gmail + this code, tap Activate plan, then write 1 to 10 prompts and generate — empty boxes are ignored, so you can make 1 clip or 10 clips. This code works only with your Gmail.\n\n"+
-    "For renewal, send payment to JazzCash "+settings.jazzName+" "+settings.jazzNumber+" and send the screenshot on WhatsApp to Mr Jafri "+settings.whatsapp+".\n"+
+    "How to start: open the client link, enter your Gmail + this code, tap Activate plan, then upload photos in Image to Video or write 1 to 5 prompts (10 with Extended Generation) and generate — empty boxes are ignored, so you can make 1 clip or 10 clips. This code works only with your Gmail.\n\n"+
+    (free? "After "+fmtDate(rec.expiry)+" your free month ends. To renew for "+fmtRs(planPrice(planId))+"/month, send payment to JazzCash "+settings.jazzName+" "+settings.jazzNumber+" and send the screenshot on WhatsApp to Mr Jafri "+settings.whatsapp+".\n"
+          : "For renewal ("+fmtRs(planPrice(planId))+"/month), send payment to JazzCash "+settings.jazzName+" "+settings.jazzNumber+" and send the screenshot on WhatsApp to Mr Jafri "+settings.whatsapp+".\n")+
     "Contact Gmail: "+settings.contactGmail;
 }
 function renderCodeList(){
@@ -1163,13 +1186,13 @@ function renderCodeList(){
     var item=document.createElement("div"); item.className="code-item";
     var top=document.createElement("div"); top.className="top";
     var title=document.createElement("span");
-    title.textContent=PLAN_META[rec.plan].name+" · "+rec.gmail;
+    title.textContent=planMeta(rec.plan).name+" · "+rec.gmail;
     var pill=document.createElement("span");
     pill.className="pill"+(expired?" expired":"");
     pill.textContent=expired? "EXPIRED":"ACTIVE";
     top.appendChild(title); top.appendChild(pill);
     var meta=document.createElement("div"); meta.className="meta";
-    meta.textContent=fmtHoursLimit(planMonthlyHours(rec.plan))+"/month · no daily limit · Valid till "+fmtDate(rec.expiry)+" · Code: "+rec.code;
+    meta.textContent=(rec.free? "Free First Month · renew "+fmtRs(planPrice(rec.plan))+"/month · " : "Paid · ")+fmtHoursLimit(planMonthlyHours(rec.plan))+"/month · no daily limit · Valid till "+fmtDate(rec.expiry)+" · Code: "+rec.code;
     var acts=document.createElement("div"); acts.className="acts";
     [["copy-code","Copy code"],["copy-msg","Copy WhatsApp message"],["delete","Delete"]].forEach(function(pair){
       var b=document.createElement("button");
@@ -1227,7 +1250,7 @@ function applyMode(mode,initial){
     navMode.textContent="Activate plan"; navMode.setAttribute("data-target","client");
     renderDemo();
   } else if (mode==="client"){
-    badge.textContent= activation && activation.expiry>Date.now()? "CLIENT · "+PLAN_META[activation.plan].name.toUpperCase() : "CLIENT";
+    badge.textContent= activation && activation.expiry>Date.now() && planMeta(activation.plan)? "CLIENT · "+planMeta(activation.plan).name.toUpperCase() : "CLIENT";
     note.textContent="Client mode: enter your Gmail + activation code to generate clips.";
     navMode.textContent="Demo"; navMode.setAttribute("data-target","demo");
   } else {
@@ -1256,12 +1279,13 @@ function parseHash(){
 }
 
 function openBuy(planId){
+  planId=normalizePlanId(planId);
   var meta=PLAN_META[planId];
-  $("#buy-title").textContent="Buy "+meta.name+" plan";
-  $("#buy-sub").textContent=meta.name+" plan: "+fmtHoursLimit(planMonthlyHours(planId))+" of clips per month ("+planMonthlyClips(planId).toLocaleString("en-US")+" clips of 10 seconds). No daily limit — use your hours any time, even in one day. Write 1 to 10 prompts (empty boxes are ignored), all styles, 720p & 1080p, sound, caption text, ZIP download, no watermark.";
-  $("#buy-amount").textContent=fmtRs(planPrice(planId));
+  $("#buy-title").textContent="Start "+meta.name+" — First Month FREE";
+  $("#buy-sub").textContent="First Month FREE: Rs 0 for your first 30 days, then "+fmtRs(planPrice(planId))+"/month after the first month. "+meta.name+" plan: "+fmtHoursLimit(planMonthlyHours(planId))+" per month ("+planMonthlyClips(planId).toLocaleString("en-US")+" clips of 10 seconds, or "+imageVideosForHours(planMonthlyHours(planId)).toLocaleString("en-US")+" image videos of 5 seconds). No daily limit — use your hours any time, even in one day. Image to Video, write 1 to 5 prompts (10 with Extended Generation; empty boxes are ignored), all styles, 720p & 1080p, sound, caption text, ZIP download, files save as clip-1, clip-2, no watermark.";
+  $("#buy-amount").textContent=fmtRs(planPrice(planId))+"/month";
   applySettingsUI();
-  $("#buy-wa-btn").href=waLink("Assalamualaikum Mr Jafri, I want to buy the "+meta.name+" plan ("+fmtRs(planPrice(planId))+"/month, "+fmtHoursLimit(planMonthlyHours(planId))+" of clips per month) for Jafri Clips Generate. My Gmail is: ");
+  $("#buy-wa-btn").href=waLink("Assalamualaikum Mr Jafri, I want to start the "+meta.name+" plan with the First Month FREE offer (then "+fmtRs(planPrice(planId))+"/month, "+fmtHoursLimit(planMonthlyHours(planId))+" per month) for Jafri Clips Generate. My Gmail is: ");
   $("#buy-modal").hidden=false;
   $("#buy-close-btn").focus();
 }
@@ -1305,7 +1329,7 @@ function initApp(){
     if (!result.ok){ showMsg("#client-msg",result.error,false); return; }
     activation=result.data;
     LS.set("jcg_activation_v1",activation);
-    showMsg("#client-msg","Plan activated! Your "+PLAN_META[activation.plan].name+" plan ("+fmtHoursLimit(planMonthlyHours(activation.plan))+" of clips per month, no daily limit — use your hours any time, even in one day) is active till "+fmtDate(activation.expiry)+". Now go to the studio and make clips.",true);
+    showMsg("#client-msg","Plan activated! Your "+planMeta(activation.plan).name+" plan ("+fmtHoursLimit(planMonthlyHours(activation.plan))+" per month, no daily limit — use your hours any time, even in one day) is active till "+fmtDate(activation.expiry)+(activation.free? ". First month free — renew for "+fmtRs(planPrice(activation.plan))+"/month after "+fmtDate(activation.expiry)+" to continue" : "")+". Now go to the studio and make clips.",true);
     toast("Plan activated");
     applyMode("client",true);
     scrollToId("client-panel");
@@ -1354,19 +1378,27 @@ function initApp(){
     });
   });
 
+  $("#code-type").addEventListener("change",function(){
+    var free=this.value==="free";
+    var daysInput=$("#code-days");
+    if (free){ daysInput.value=30; daysInput.disabled=true; }
+    else { daysInput.disabled=false; if (!daysInput.value) daysInput.value=30; }
+    $("#code-days-hint").textContent=free? "Free First Month is fixed at 30 days." : "30 days for a monthly paid plan.";
+    $("#code-type-hint").textContent=free? "Launch offer: no payment for the first month. Client renews by JazzCash after 30 days."
+                                         : "Paid code: generate after receiving the JazzCash payment screenshot.";
+  });
   $("#code-form").addEventListener("submit",function(e){
     e.preventDefault();
     var gmail=normEmail($("#code-gmail").value);
-    var plan=$("#code-plan").value;
-    var days=clamp(Math.round(Number($("#code-days").value)||30),1,365);
+    var plan=normalizePlanId($("#code-plan").value);
+    var freeFirstMonth=$("#code-type").value==="free";
+    var days=freeFirstMonth? 30 : clamp(Math.round(Number($("#code-days").value)||30),1,365);
     if (!validEmail(gmail)){ showMsg("#code-msg","Please enter the client correct Gmail.",false); return; }
-    var expiryDate=new Date();
-    expiryDate.setDate(expiryDate.getDate()+days);
-    expiryDate.setHours(23,59,59,999);
+    var expiryDate=new Date(Date.now()+days*86400000); /* exactly 30 days for Free First Month */
     var rec={
       id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),
-      gmail:gmail, plan:plan, expiry:expiryDate.getTime(),
-      code:makeActivationCode(gmail,plan,expiryDate.getTime()),
+      gmail:gmail, plan:plan, expiry:expiryDate.getTime(), free:freeFirstMonth,
+      code:makeActivationCode(gmail,plan,expiryDate.getTime(),freeFirstMonth),
       created:Date.now()
     };
     var codes=LS.get("jcg_codes_v1")||[];
@@ -1374,7 +1406,7 @@ function initApp(){
     LS.set("jcg_codes_v1",codes);
     lastCodeRecord=rec;
     $("#code-output").hidden=false;
-    $("#code-output-meta").textContent=PLAN_META[plan].name+" plan ("+fmtHoursLimit(planMonthlyHours(plan))+"/month, no daily limit) for "+gmail+" · valid till "+fmtDate(rec.expiry);
+    $("#code-output-meta").textContent=PLAN_META[plan].name+" plan — "+(freeFirstMonth? "Free First Month (30 days), then renew "+fmtRs(planPrice(plan))+"/month" : "Paid")+" ("+fmtHoursLimit(planMonthlyHours(plan))+"/month, no daily limit) for "+gmail+" · valid till "+fmtDate(rec.expiry);
     $("#code-output-code").textContent=rec.code;
     $("#send-whatsapp-btn").href="https://api.whatsapp.com/send?text="+encodeURIComponent(readyMessage(rec));
     showMsg("#code-msg","Code ready. Copy the WhatsApp message and send it to the client.",true);
@@ -1412,8 +1444,9 @@ function initApp(){
   $("#settings-form").addEventListener("submit",function(e){
     e.preventDefault();
     var next=normalizeSettings({
-      priceBasic:$("#set-price-basic").value, pricePro:$("#set-price-pro").value, pricePremium:$("#set-price-premium").value,
-      hoursBasic:$("#set-hours-basic").value, hoursPro:$("#set-hours-pro").value, hoursPremium:$("#set-hours-premium").value,
+      v:2,
+      priceBasic:$("#set-price-basic").value, pricePro:$("#set-price-pro").value,
+      hoursBasic:$("#set-hours-basic").value, hoursPro:$("#set-hours-pro").value,
       whatsapp:$("#set-whatsapp").value.trim(), contactGmail:$("#set-gmail").value.trim(),
       jazzName:$("#set-jazz-name").value.trim(), jazzNumber:$("#set-jazz-number").value.trim(),
       announcement:$("#set-announcement").value.trim()
@@ -1430,7 +1463,7 @@ function initApp(){
     settings=normalizeSettings(DEFAULT_SETTINGS);
     LS.set("jcg_settings_v1",settings);
     fillSettingsInputs(); applySettingsUI(); renderClient(); applyAccess(); updateShareLinks();
-    showMsg("#settings-msg","Settings reset to defaults: Basic Rs 1,000 = 10 hours/month, Pro Rs 2,000 = 15 hours/month, Premium Rs 3,000 = 30 hours/month, no daily limit. WhatsApp 03062917512, JazzCash Rasool Bukhsh 03264877252.",true);
+    showMsg("#settings-msg","Settings reset to defaults: Basic Rs 1,000 = 10 hours/month, Pro Rs 2,500 = 30 hours/month, no daily limit. WhatsApp 03062917512, JazzCash Rasool Bukhsh 03264877252.",true);
     toast("Defaults restored");
   });
   $("#change-password-btn").addEventListener("click",function(){
@@ -4587,6 +4620,12 @@ renderImgGrid();
 
 initApp();
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
 </body>
 </html>

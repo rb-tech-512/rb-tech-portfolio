@@ -1,21 +1,22 @@
 # Jafri Clips Generate
 
-Animated clip studio by **Mr Jafri / RB Tech**. Create 10-second clips from prompts and 5-second videos from images, with sound, preview and download (separately or ZIP).
+Animated clip studio by Mr Jafri / RB Tech. Write a prompt and generate a 10-second animated clip with sound, or upload up to 5 images and turn each into a 5-second Image to Video clip. Download clips one by one (Clip 1, Clip 2, ...) or all together in one ZIP.
 
-## Links
 - Demo: https://rb-tech-512.github.io/rb-tech-portfolio/clips-generate/#demo
 - Client: https://rb-tech-512.github.io/rb-tech-portfolio/clips-generate/#client
 - Owner: https://rb-tech-512.github.io/rb-tech-portfolio/clips-generate/#owner
 
-## Features
-- Image to Video: up to 5 images, each becomes a 5-second animated video with motion styles
-- Prompt to Video: 5 prompts, Extended Generation expands to 10 prompts at a time
-- Cartoon animal scenes, 6 styles, 9:16 / 16:9 / 1:1, 720p / 1080p
-- 2 free demo clips to check quality
-- Monthly plans with hours, no daily limit: Basic Rs 1,000 = 10 hours, Pro Rs 2,000 = 15 hours, Premium Rs 3,000 = 30 hours
-- Image video uses 5 seconds of plan time; prompt clip uses 10 seconds
+## Plans — First Month FREE
+
+- Basic: Rs 1,000/month = 10 hours/month (3,600 ten-second clips or 7,200 five-second image videos)
+- Pro: Rs 2,500/month = 30 hours/month (10,800 ten-second clips or 21,600 five-second image videos)
+
+First month is free for new clients. No daily limit. All plans include Image to Video, 5 prompts with Extended Generation to 10, all styles, 720p/1080p, sound, captions, ZIP download and no watermark.
+
+Demo visitors get 2 free generations to check quality.
 
 ## Contact
+
 - WhatsApp: Mr Jafri — 03062917512
-- Gmail: rbjafri4@gmail.com
 - JazzCash: Rasool Bukhsh — 03264877252
+- Gmail: rbjafri4@gmail.com
