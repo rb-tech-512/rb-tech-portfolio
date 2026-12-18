@@ -342,11 +342,6 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);
 .clone-row .cl-name{font-weight:800;font-size:1.02rem;word-break:break-word}
 .clone-row .cl-meta{color:var(--muted);font-size:.87rem;font-weight:600}
 .clone-row .cl-actions{display:flex;gap:8px;flex-wrap:wrap}
-.quick-gen{flex:1 1 100%;border-top:1px solid var(--line);padding-top:14px;margin-top:2px}
-.quick-gen .qg-title{font-weight:800;margin-bottom:8px}
-.quick-gen textarea{min-height:110px}
-.quick-gen .qg-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
-.quick-gen .qg-row .btn{flex:1 1 200px}
 .consent.attention{border:2px solid var(--accent)}
 @media (max-width:720px){.sample-grid{grid-template-columns:1fr}}
 /* owner app home */
@@ -741,13 +736,15 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);
 
       <section class="card panel-box" aria-label="Your clones">
         <h2>Your clones</h2>
-        <p class="sub">Saved on this device only. Your selected clone shows a paste box and Generate button right below it — paste text and generate immediately.</p>
+        <p class="sub">Saved on this device only. Select a clone here, then make voice in the one section below — <b>Make voice with your clone</b>.</p>
         <div class="clone-list" id="cloneList"></div>
       </section>
 
       <section class="card panel-box" id="cloneGenCard" aria-label="Generate with your clone">
         <h2>Make voice with your clone</h2>
         <p class="sub" id="selectedCloneLine">No clone selected yet — add your clone above first.</p>
+        <p class="sub">This is the only place to paste text: choose the language, paste your text
+          in the big box, set speed and pitch if you want, then tap Generate.</p>
 
         <div class="field">
           <label class="flabel" for="genLang">Language <span class="hint">— your clone will speak this language</span></label>
@@ -755,7 +752,7 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);
           <div class="inline-note" id="genLangNote"></div>
         </div>
 
-        <label class="flabel" for="cloneText">Your text <span class="hint">— Basic: up to 20 minutes at a time · Pro: up to 1 hour at a time</span></label>
+        <label class="flabel" for="cloneText">Paste your text here <span class="hint">— Basic: up to 20 minutes at a time · Pro: up to 1 hour at a time</span></label>
         <textarea id="cloneText" placeholder="Paste any long text here — your clone will speak it…"></textarea>
         <div class="toolbar">
           <button type="button" class="chip-btn" id="clonePasteBtn">Paste</button>
@@ -782,7 +779,8 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);
         </div>
         <p class="inline-note">Long text is made part by part, so the voice never cuts.
           The first part plays as soon as it is ready. Very long text takes time — keep this page open.
-          All voice you make counts in your 20 hours for the month.</p>
+          All voice you make counts in your 20 hours for the month.
+          The voice maker downloads only the first time on this device, then stays saved.</p>
 
         <div class="card player" id="clonePlayer" hidden>
           <div class="status-line"><span class="dot" id="cloneDot"></span><span id="cloneStatus">Ready</span></div>
@@ -945,10 +943,10 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);
           <div class="card step"><div class="num">2</div><h3>Add your clone</h3>
             <p>Write the clone name, select the language, tick
               <i>“This is my voice or I have permission to clone it”</i>, and tap
-              <b>Add Your Clone</b>. A paste box and Generate button appear right below your
-              clone, so you can generate immediately.</p></div>
+              <b>Add Your Clone</b>. Your clone is selected automatically.</p></div>
           <div class="card step"><div class="num">3</div><h3>Generate your voice</h3>
-            <p>Paste your text in the box below your clone and tap Generate. The voice maker
+            <p>In <b>Make voice with your clone</b>, paste your text in the one big box and tap
+              Generate. The voice maker
               downloads only the first time on your device, then stays saved.
               Basic makes up to 20 minutes at a time, Pro up to 1 hour — 20 hours every month in both.
               Listen, then download your voice.</p></div>
@@ -1127,6 +1125,16 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);
           <p class="sub">Client paid? Enter their Gmail, pick Basic or Pro, and make their code.
             The code works only with that Gmail. Add their WhatsApp number and send the code
             straight to their WhatsApp.</p>
+          <div class="field" id="signKeyBox">
+            <label class="flabel" for="signKeyInput">Owner signing key <span class="hint">— one time only, only for you</span></label>
+            <p class="inline-note" style="margin:0 0 8px" id="signKeyStatus">Paste your owner signing key here once.
+              It stays saved only on this device and is needed to make activation codes.
+              Never send this key to any client.</p>
+            <div class="form-grid" style="align-items:end">
+              <input type="password" id="signKeyInput" placeholder="JVC-OWNER-KEY-…" autocomplete="off">
+              <button type="button" class="btn btn-black" id="saveSignKeyBtn">Save Signing Key</button>
+            </div>
+          </div>
           <form id="codeForm">
             <div class="form-grid">
               <div class="field" style="margin:0">
@@ -2194,6 +2202,7 @@ textEl.addEventListener("keydown",function(e){
    it is not bank-level security.
    ================================================================ */
 var LS_ACT="jvc_activation", LS_PW="jvc_owner_pw", LS_CODES="jvc_owner_codes";
+var LS_SIGN_KEY="jvc_owner_sign_key"; /* owner private signing key, this device only */
 var LS_CLIENT="jvc_client_account"; /* {email,pwHash,plan,expiry,code} saved on this device */
 var mode="demo";              /* demo | client | owner */
 var activation=null;          /* {email, plan, expiry, code} */
@@ -2304,27 +2313,66 @@ function claimDeviceSlot(email,expiry){
   return {ok:true,slot:dev.type,device:dev};
 }
 
-/* ---------- signing ---------- */
-var SIGN_KEY=["jvc","rasool","bukhsh","studio","2026","voice","key"].join("-");
+/* ---------- signing ----------
+   Activation codes are signed with ECDSA (P-256). Only the PUBLIC key
+   is in this page, so anyone can check a code but nobody can make a
+   fake one. The matching private key is the owner's signing key: the
+   owner pastes it once in the Owner App and it stays saved only on
+   that device (localStorage), never in the page source. */
+var SIGN_PUBLIC_JWK={kty:"EC",crv:"P-256",x:"MnKeKkNPjQqYy4DkPlBG9_4U7FePICUFafDMePu2YEU",y:"I4myoQGUb1OWhmbcVpYZ5LXCZ_Qwg7wI96QqdXuQ2WQ"};
+var SIGN_SIG_BYTES=64;
 function utf8(str){ return new TextEncoder().encode(str); }
 function fnvBytes(str,n){
   var out=new Uint8Array(n), h1=0x811c9dc5, h2=0x01000193;
   for(var r=0;r<n;r++){
-    var s=SIGN_KEY+"|"+r+"|"+str;
+    var s="jvc|"+r+"|"+str;
     var h=h1^r;
     for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,h2)>>>0; }
     out[r]=(h>>((r%4)*8))&255;
   }
   return out;
 }
+function b64url(bytes){
+  var bin="";
+  bytes.forEach(function(b){ bin+=String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+/* owner private key text (JVC-OWNER-KEY-XXXX-…) -> JWK d value, or "" */
+function ownerKeyD(text){
+  var clean=String(text||"").toUpperCase().replace(/[^A-Z2-7]/g,"");
+  if(clean.indexOf("JVCOWNERKEY")===0) clean=clean.slice(11);
+  var bytes=b32decode(clean);
+  if(!bytes||bytes.length!==32) return "";
+  return b64url(bytes);
+}
 function signPayload(payloadStr){
-  if(window.crypto&&crypto.subtle&&crypto.subtle.importKey){
-    return crypto.subtle.importKey("raw",utf8(SIGN_KEY),{name:"HMAC",hash:"SHA-256"},false,["sign"])
-      .then(function(key){ return crypto.subtle.sign("HMAC",key,utf8(payloadStr)); })
-      .then(function(buf){ return new Uint8Array(buf).slice(0,8); })
-      .catch(function(){ return fnvBytes(payloadStr,8); });
+  var d=ownerKeyD(lsGet(LS_SIGN_KEY)||"");
+  if(!d){
+    return Promise.reject(new Error("First save your owner signing key above — paste it once, tap Save Signing Key, then make the code."));
   }
-  return Promise.resolve(fnvBytes(payloadStr,8));
+  if(!(window.crypto&&crypto.subtle&&crypto.subtle.importKey)){
+    return Promise.reject(new Error("This browser cannot make codes. Please open your owner link in Chrome."));
+  }
+  var jwk={kty:"EC",crv:"P-256",x:SIGN_PUBLIC_JWK.x,y:SIGN_PUBLIC_JWK.y,d:d};
+  return crypto.subtle.importKey("jwk",jwk,{name:"ECDSA",namedCurve:"P-256"},false,["sign"])
+    .then(function(key){
+      return crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},key,utf8(payloadStr));
+    })
+    .then(function(buf){ return new Uint8Array(buf); })
+    .catch(function(){
+      throw new Error("Your saved signing key is not correct. Paste the correct owner signing key above and tap Save Signing Key.");
+    });
+}
+function verifyPayload(payloadStr,sig){
+  if(!(window.crypto&&crypto.subtle&&crypto.subtle.importKey)){
+    return Promise.resolve(false);
+  }
+  return crypto.subtle.importKey("jwk",SIGN_PUBLIC_JWK,
+      {name:"ECDSA",namedCurve:"P-256"},false,["verify"])
+    .then(function(key){
+      return crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},key,sig,utf8(payloadStr));
+    })
+    .catch(function(){ return false; });
 }
 function hashClientPassword(email,pw){
   var s="jvc-client|"+String(email||"").trim().toLowerCase()+"|"+pw;
@@ -2395,14 +2443,28 @@ function makeCode(email,plan,months){
     return {code:groupCode(b32encode(all)), payload:payload};
   });
 }
-/* returns {ok:true,payload} or {ok:false,error} */
-function verifyCode(code,email){
+/* returns {ok:true,payload} or {ok:false,error}.
+   opts.legacySaved is only for restoring a plan that was already
+   activated on this device before the signing upgrade, so existing
+   clients keep their plan until expiry. New sign-ups always need a
+   new code signed with the owner signing key. */
+function verifyCode(code,email,opts){
   var clean=String(code||"").toUpperCase().replace(/[^A-Z2-7]/g,"");
   if(clean.indexOf("JVC")===0) clean=clean.slice(3);
   if(clean.length<20) return Promise.resolve({ok:false,error:"This code looks incomplete. Please paste the full activation code."});
   var bytes=b32decode(clean);
-  if(!bytes||bytes.length<12) return Promise.resolve({ok:false,error:"This activation code is not valid. Please check it and try again."});
-  var pBytes=bytes.slice(0,bytes.length-8), sig=bytes.slice(bytes.length-8);
+  if(bytes&&bytes.length>=20&&bytes.length<SIGN_SIG_BYTES+12&&opts&&opts.legacySaved){
+    try{
+      var legacyArr=JSON.parse(new TextDecoder().decode(bytes.slice(0,bytes.length-8)));
+      if(Array.isArray(legacyArr)&&CODE_PLANS[legacyArr[1]]&&
+         legacyArr[0]===String(email||"").trim().toLowerCase()&&legacyArr[2]*1000>Date.now()){
+        return Promise.resolve({ok:true,legacy:true,
+          payload:{e:legacyArr[0],p:CODE_PLANS[legacyArr[1]],x:legacyArr[2]*1000,n:legacyArr[3]}});
+      }
+    }catch(e){}
+  }
+  if(!bytes||bytes.length<SIGN_SIG_BYTES+12) return Promise.resolve({ok:false,error:"This activation code is not valid. Please check it and try again. If this is an old code, ask Jafri for a new code."});
+  var pBytes=bytes.slice(0,bytes.length-SIGN_SIG_BYTES), sig=bytes.slice(bytes.length-SIGN_SIG_BYTES);
   var payloadStr;
   try{ payloadStr=new TextDecoder().decode(pBytes); }
   catch(e){ return Promise.resolve({ok:false,error:"This activation code is not valid."}); }
@@ -2413,10 +2475,8 @@ function verifyCode(code,email){
     payload={e:arr[0],p:CODE_PLANS[arr[1]],x:arr[2]*1000,n:arr[3]};
   }
   catch(e){ return Promise.resolve({ok:false,error:"This activation code is not valid. Please check it and try again."}); }
-  return signPayload(payloadStr).then(function(expect){
-    var same=expect.length===sig.length;
-    for(var i=0;i<sig.length;i++){ if(expect[i]!==sig[i]) same=false; }
-    if(!same) return {ok:false,error:"This activation code is not valid. It may have been typed wrong or changed."};
+  return verifyPayload(payloadStr,sig).then(function(same){
+    if(!same) return {ok:false,error:"This activation code is not valid. It may have been typed wrong or changed. If this is an old code, ask Jafri for a new code."};
     if(email && payload.e!==String(email).trim().toLowerCase()){
       return {ok:false,error:"This code was made for a different Gmail ("+payload.e+"). Enter that same Gmail, or ask Jafri for a new code."};
     }
@@ -3086,8 +3146,39 @@ $("codeForm").addEventListener("submit",function(e){
       "&body="+encodeURIComponent(readyMessage(rec));
     renderCodes();
     toast("Activation code created for "+email);
+  }).catch(function(err){
+    btn.disabled=false; btn.textContent="Make Activation Code";
+    showMsg("codeMsg",(err&&err.message)?err.message:"The code could not be made. Please try again.");
+    var keyBox=$("signKeyBox");
+    if(keyBox) keyBox.scrollIntoView({behavior:"smooth",block:"center"});
   });
 });
+/* owner signing key: save once on this device, show saved status */
+function refreshSignKeyUI(){
+  var saved=!!ownerKeyD(lsGet(LS_SIGN_KEY)||"");
+  var status=$("signKeyStatus"), input=$("signKeyInput");
+  if(!status||!input) return;
+  status.innerHTML=saved
+    ? "✓ <b>Signing key saved on this device.</b> You can make activation codes. "+
+      "Keep a safe copy of your key — on a new phone you will paste it again. Never send it to any client."
+    : "Paste your owner signing key here once. It stays saved only on this device "+
+      "and is needed to make activation codes. Never send this key to any client.";
+  input.placeholder=saved?"Key saved — paste a new key only to replace it":"JVC-OWNER-KEY-…";
+}
+$("saveSignKeyBtn").addEventListener("click",function(){
+  if(!ownerUnlocked){ toast("Enter your owner password first"); return; }
+  var text=$("signKeyInput").value.trim();
+  if(!ownerKeyD(text)){
+    showMsg("codeMsg","That signing key does not look complete. Paste the full JVC-OWNER-KEY-… key and tap Save Signing Key again.");
+    return;
+  }
+  lsSet(LS_SIGN_KEY,text);
+  $("signKeyInput").value="";
+  refreshSignKeyUI();
+  showMsg("codeMsg","✓ Signing key saved on this device. Now make the client's activation code below.",true);
+  toast("Signing key saved");
+});
+refreshSignKeyUI();
 $("copyCodeBtn").addEventListener("click",function(){
   if(lastMade) copyText(lastMade.code,"Activation code copied");
 });
@@ -3229,7 +3320,7 @@ restoreDeviceFromIdb();
 (function(){
   var saved=lsGet(LS_ACT);
   if(saved&&saved.code){
-    verifyCode(saved.code,saved.email).then(function(res){
+    verifyCode(saved.code,saved.email,{legacySaved:true}).then(function(res){
       if(res.ok){
         activation={email:res.payload.e,plan:res.payload.p,expiry:res.payload.x,code:saved.code,
           deviceId:saved.deviceId||getDevice().id,
@@ -3246,6 +3337,9 @@ restoreDeviceFromIdb();
         activation=null; lsDel(LS_ACT);
         if(res.expired) setTimeout(function(){
           toast("Your plan expired on "+fmtDate(res.payload.x)+" — buy again to continue");
+        },600);
+        else setTimeout(function(){
+          toast("Please Log In with your Gmail and password, or Sign Up with a new code from Jafri");
         },600);
       }
       applyMode();
@@ -3727,18 +3821,12 @@ $("addCloneBtn").addEventListener("click",function(){
     syncSelectedCloneUI();
     $("consentChk").checked=false;
     showMsg("sampleMsg","✓ Clone “"+name+"” added and selected."+langNote+
-      " Paste your text in the box right below your clone and tap Generate.",true);
-    toast("Clone added: "+name+" — paste text below it and generate");
+      " Now paste your text in “Make voice with your clone” below and tap Generate.",true);
+    toast("Clone added: "+name+" — paste text below and generate");
     refreshEngineStatus();
     setTimeout(function(){
-      var quick=$("quickCloneText");
-      if(quick){
-        quick.scrollIntoView({behavior:"smooth",block:"center"});
-        quick.focus();
-      } else {
-        $("cloneGenCard").scrollIntoView({behavior:"smooth",block:"start"});
-        $("cloneText").focus();
-      }
+      $("cloneGenCard").scrollIntoView({behavior:"smooth",block:"start"});
+      $("cloneText").focus();
     },350);
   }).catch(function(err){
     showMsg("sampleMsg",(err&&err.message)?err.message:
@@ -3754,7 +3842,7 @@ $("addCloneBtn").addEventListener("click",function(){
 function renderCloneList(){
   var box=$("cloneList");
   if(!clones.length){
-    box.innerHTML="<div class='empty'>No clones yet. Record or upload a sample above (30 seconds to 1 minute is best — shorter or longer also works), then tap <b>Add Your Clone</b>. A paste box and Generate button will appear right below your clone.</div>";
+    box.innerHTML="<div class='empty'>No clones yet. Record or upload a sample above (30 seconds to 1 minute is best — shorter or longer also works), then tap <b>Add Your Clone</b>. After that, paste text and generate in “Make voice with your clone” below.</div>";
     return;
   }
   box.innerHTML=clones.map(function(c){
@@ -3770,44 +3858,8 @@ function renderCloneList(){
       (sel?"":"<button type='button' class='small-btn' data-select-clone='"+esc(c.id)+"'>Select</button>")+
       "<button type='button' class='small-btn' data-delete-clone='"+esc(c.id)+"'>Delete</button>"+
       "</div>"+
-      (sel?
-        "<div class='quick-gen'>"+
-        "<div class='qg-title'>Paste your text — generate in "+esc(c.name)+"'s voice</div>"+
-        "<textarea id='quickCloneText' placeholder='Paste any long text here — your clone will speak it…'></textarea>"+
-        "<div class='qg-row'>"+
-        "<button type='button' class='btn btn-ghost' id='quickPasteBtn'>Paste</button>"+
-        "<button type='button' class='btn btn-black' id='quickGenBtn'>▶&nbsp; Generate in My Clone Voice</button>"+
-        "</div>"+
-        "<p class='inline-note'>Basic: up to 20 minutes at a time · Pro: up to 1 hour at a time · "+
-        "20 hours every month. Language, speed and pitch are in “Generate with your clone” below. "+
-        "The voice maker downloads only the first time on this device, then stays saved.</p>"+
-        "</div>"
-      :"")+
       "</div>";
   }).join("");
-  var quick=$("quickCloneText");
-  if(quick){
-    quick.value=$("cloneText").value;
-    quick.addEventListener("input",function(){
-      $("cloneText").value=quick.value;
-      updateCloneStats();
-    });
-    $("quickPasteBtn").addEventListener("click",function(){
-      if(navigator.clipboard&&navigator.clipboard.readText){
-        navigator.clipboard.readText().then(function(t){
-          if(t){
-            quick.value=t; $("cloneText").value=t; updateCloneStats();
-            toast("Text pasted — now tap Generate");
-          } else toast("Clipboard is empty");
-        }).catch(function(){ quick.focus(); toast("Long-press in the text box and tap Paste"); });
-      } else { quick.focus(); toast("Long-press in the text box and tap Paste"); }
-    });
-    $("quickGenBtn").addEventListener("click",function(){
-      $("cloneText").value=quick.value;
-      updateCloneStats();
-      $("cloneGenBtn").click();
-    });
-  }
   box.querySelectorAll("[data-select-clone]").forEach(function(b){
     b.addEventListener("click",function(){
       selectedCloneId=b.dataset.selectClone;
@@ -3836,8 +3888,8 @@ function renderCloneList(){
 function syncSelectedCloneUI(){
   var c=selectedClone();
   if(c){
-    $("selectedCloneLine").innerHTML="Selected clone: <b>"+esc(c.name)+"</b> — paste text in any "+
-      "clone language and generate. Your clone speaks the language you select below.";
+    $("selectedCloneLine").innerHTML="Selected clone: <b>"+esc(c.name)+"</b> — your voice will "+
+      "be made in this clone. It speaks the language you select below.";
     $("genLang").value=c.lang;
   } else {
     $("selectedCloneLine").textContent="No clone selected yet — add your clone above first.";
@@ -3858,11 +3910,7 @@ function updateCloneStats(){
   $("cloneStats").innerHTML="<b>"+words.toLocaleString()+"</b> words · about <b>"+
     fmtTime(estSeconds(chars,+$("cloneRate").value))+"</b> of voice";
 }
-$("cloneText").addEventListener("input",function(){
-  updateCloneStats();
-  var quick=$("quickCloneText");
-  if(quick&&quick.value!==$("cloneText").value) quick.value=$("cloneText").value;
-});
+$("cloneText").addEventListener("input",updateCloneStats);
 $("cloneRate").addEventListener("input",function(){
   $("cloneRateVal").textContent=(+$("cloneRate").value).toFixed(2)+"×"; updateCloneStats();
 });
@@ -3872,7 +3920,7 @@ $("clonePitch").addEventListener("input",function(){
 $("clonePasteBtn").addEventListener("click",function(){
   if(navigator.clipboard&&navigator.clipboard.readText){
     navigator.clipboard.readText().then(function(t){
-      if(t){ $("cloneText").value=t; updateCloneStats(); toast("Text pasted"); }
+      if(t){ $("cloneText").value=t; updateCloneStats(); toast("Text pasted — now tap Generate"); }
       else toast("Clipboard is empty");
     }).catch(function(){ $("cloneText").focus(); toast("Long-press in the text box and tap Paste"); });
   } else { $("cloneText").focus(); toast("Long-press in the text box and tap Paste"); }
