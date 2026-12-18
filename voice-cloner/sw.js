@@ -1,18 +1,77 @@
-const CACHE = 'jafri-owner-v1';
-const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
-self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
+// Jafri Voice Cloner service worker
+// Network-first: a newly pushed version is picked up automatically on the
+// next open. Adds cross-origin isolation headers so the voice engine can
+// use multiple WASM threads. Never deletes the saved voice-maker cache.
+const PAGE_CACHE = "jvc-page-v3";
+
+self.addEventListener("install", (event) => {
+  self.skipWaiting();
 });
-self.addEventListener('activate', (event) => {
-  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
-});
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  event.respondWith(
-    fetch(event.request).then((response) => {
-      const copy = response.clone();
-      caches.open(CACHE).then((cache) => cache.put(event.request, copy)).catch(() => {});
-      return response;
-    }).catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys
+          .filter((k) => k.startsWith("jvc-page-") && k !== PAGE_CACHE)
+          .map((k) => caches.delete(k))
+      );
+      await self.clients.claim();
+    })()
   );
+});
+
+function withIsolationHeaders(response) {
+  if (!response || response.type === "opaque") return response;
+  const headers = new Headers(response.headers);
+  headers.set("Cross-Origin-Opener-Policy", "same-origin");
+  headers.set("Cross-Origin-Embedder-Policy", "credentialless");
+  headers.set("Cross-Origin-Resource-Policy", "cross-origin");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  const sameOrigin = url.origin === self.location.origin;
+
+  if (sameOrigin && (req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith("/"))) {
+    event.respondWith(
+      (async () => {
+        try {
+          const fresh = await fetch(req, { cache: "no-store" });
+          const cache = await caches.open(PAGE_CACHE);
+          cache.put(req, fresh.clone());
+          return withIsolationHeaders(fresh);
+        } catch (e) {
+          const cached = await caches.match(req, { ignoreSearch: true });
+          if (cached) return withIsolationHeaders(cached);
+          throw e;
+        }
+      })()
+    );
+    return;
+  }
+
+  if (sameOrigin) {
+    event.respondWith(
+      (async () => {
+        try {
+          return withIsolationHeaders(await fetch(req));
+        } catch (e) {
+          const cached = await caches.match(req, { ignoreSearch: true });
+          if (cached) return withIsolationHeaders(cached);
+          throw e;
+        }
+      })()
+    );
+  }
+  // Cross-origin requests (voice engine models) pass through untouched so
+  // their own persistent cache keeps working.
 });
