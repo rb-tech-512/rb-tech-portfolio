@@ -2,7 +2,7 @@
 // Network-first: a newly pushed version is picked up automatically on the
 // next open. Adds cross-origin isolation headers so the voice engine can
 // use multiple WASM threads. Never deletes the saved voice-maker cache.
-const PAGE_CACHE = "jvc-page-v4";
+const PAGE_CACHE = "jvc-page-v5";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
