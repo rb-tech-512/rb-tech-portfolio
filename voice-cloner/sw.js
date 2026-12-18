@@ -1,8 +1,12 @@
 // Jafri Voice Cloner service worker
-// Network-first: a newly pushed version is picked up automatically on the
-// next open. Adds cross-origin isolation headers so the voice engine can
-// use multiple WASM threads. Never deletes the saved voice-maker cache.
-const PAGE_CACHE = "jvc-page-v7";
+// Cache-first with background refresh (stale-while-revalidate):
+// the saved page opens instantly, so the installed app never sits
+// on a long splash screen waiting for a slow network. A fresh copy
+// is fetched in the background and the page's own version check
+// reloads once (when the user is not busy) to pick it up.
+// Adds cross-origin isolation headers so the voice engine can use
+// multiple WASM threads. Never deletes the saved voice-maker cache.
+const PAGE_CACHE = "jvc-page-v8";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
@@ -46,43 +50,29 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   const sameOrigin = url.origin === self.location.origin;
+  if (!sameOrigin) return; // voice engine models: untouched, own cache
 
-  if (sameOrigin && (req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith("/"))) {
-    event.respondWith(
-      (async () => {
-        try {
-          const fresh = await fetch(req, { cache: "no-store" });
-          const cache = await caches.open(PAGE_CACHE);
-          cache.put(req, fresh.clone());
-          return withIsolationHeaders(fresh);
-        } catch (e) {
-          const cached = await caches.match(req, { ignoreSearch: true });
-          if (cached) return withIsolationHeaders(cached);
-          throw e;
-        }
-      })()
-    );
-    return;
-  }
+  // Version checks must always see the live page, never the cache.
+  if (url.searchParams.has("vcheck")) return;
 
-  if (sameOrigin) {
-    event.respondWith(
-      (async () => {
-        try {
-          const fresh = await fetch(req);
-          // keep a saved copy of app files (icon, manifest) so the
-          // installed owner app also opens offline
-          const cache = await caches.open(PAGE_CACHE);
-          cache.put(req, fresh.clone());
-          return withIsolationHeaders(fresh);
-        } catch (e) {
-          const cached = await caches.match(req, { ignoreSearch: true });
-          if (cached) return withIsolationHeaders(cached);
-          throw e;
-        }
-      })()
-    );
-  }
-  // Cross-origin requests (voice engine models) pass through untouched so
-  // their own persistent cache keeps working.
+  event.respondWith(
+    (async () => {
+      const cache = await caches.open(PAGE_CACHE);
+      const cached = await cache.match(req, { ignoreSearch: true });
+      const network = fetch(req, { cache: "no-store" })
+        .then((fresh) => {
+          if (fresh && fresh.ok) cache.put(req, fresh.clone());
+          return fresh;
+        })
+        .catch(() => null);
+      if (cached) {
+        // Dashboard right away; fresh copy lands in the background.
+        event.waitUntil(network);
+        return withIsolationHeaders(cached);
+      }
+      const fresh = await network;
+      if (fresh) return withIsolationHeaders(fresh);
+      throw new Error("offline and nothing saved yet");
+    })()
+  );
 });
