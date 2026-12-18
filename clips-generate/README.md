@@ -8,12 +8,20 @@ Animated clip studio by Mr Jafri / RB Tech. Write a prompt and generate a 10-sec
 
 ## Plans — First Month FREE
 
-- Basic: Rs 1,000/month = 10 hours/month (3,600 ten-second clips or 7,200 five-second image videos)
-- Pro: Rs 2,500/month = 30 hours/month (10,800 ten-second clips or 21,600 five-second image videos)
+### Basic — Rs 1,000/month
+- 10 hours/month (3,600 ten-second clips or 7,200 five-second image videos)
+- Image to Video: up to 5 images, Zoom In / Zoom Out / Pan motions
+- Prompt to Video: 5 prompts at a time
+- 720p quality, sound, captions, ZIP download, no watermark, no daily limit
 
-First month is free for new clients. No daily limit. All plans include Image to Video, 5 prompts with Extended Generation to 10, all styles, 720p/1080p, sound, captions, ZIP download and no watermark.
+### Pro — Rs 2,500/month (Most Popular)
+- 30 hours/month (10,800 ten-second clips or 21,600 five-second image videos) — 3x Basic
+- Image to Video: up to 5 images, all motions including Cinematic and Sparkle
+- Prompt to Video: Extended Generation, 10 prompts at a time
+- 1080p Full HD, all styles, sound, captions, ZIP download, no watermark, no daily limit
+- Priority WhatsApp support
 
-Demo visitors get 2 free generations to check quality.
+First month is free for new clients. Demo visitors get 2 free generations to check quality.
 
 ## Contact
 

@@ -238,6 +238,9 @@ input.img-caption:focus{outline:2px solid var(--teal);outline-offset:1px}
 .plans h2{font-size:28px;font-weight:900;letter-spacing:-.02em;margin:0 0 6px}
 .plans .sub{color:var(--muted);font-size:15px;line-height:1.6;margin:0 0 20px;max-width:720px}
 .pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch;max-width:920px}
+.pgrid>*{min-width:0}
+.plan{min-width:0;overflow-wrap:break-word}
+.plan .tag{max-width:calc(100% - 40px)}
 @media (max-width:760px){.pgrid{grid-template-columns:1fr}}
 .plan{
   background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
@@ -266,6 +269,15 @@ input.img-caption:focus{outline:2px solid var(--teal);outline-offset:1px}
 @media (prefers-color-scheme: dark){
   .plan li::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234ade80' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")}
 }
+.plan .who{color:var(--muted);font-size:14px;font-weight:700;line-height:1.5;margin:0 0 14px}
+.plan li.locked{color:var(--muted)}
+.plan li.locked::before{background:color-mix(in srgb,#e5484d 14%,transparent);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e5484d' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E")}
+.pro-badge{display:inline-block;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:900;letter-spacing:.05em;padding:2px 8px;border-radius:999px;vertical-align:2px;margin-left:4px;white-space:nowrap}
+.plan.featured{box-shadow:0 18px 44px color-mix(in srgb,var(--accent) 26%,transparent)}
+.seg button.pro-locked,#extended-toggle.pro-locked{opacity:.72;border-style:dashed}
+.seg button .pro-tag,#extended-toggle .pro-tag{display:inline-block;background:var(--accent);color:var(--accent-ink);font-size:10px;font-weight:900;letter-spacing:.05em;padding:1px 7px;border-radius:999px;margin-left:5px;vertical-align:2px}
+.lock-hint{font-size:13px;color:var(--muted);font-weight:700;line-height:1.5;margin-top:8px}
+.lock-hint b{color:var(--ink)}
 .plans-note{
   margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;
   padding:14px 16px;font-size:14px;line-height:1.6;color:var(--muted);font-weight:600;
@@ -489,7 +501,7 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:13px;line-
 
   <section class="panel img-panel" id="image-studio" aria-label="Image to video">
     <h2>Image to Video — 5-second videos</h2>
-    <p class="sub">Upload up to 5 photos from your gallery and turn each one into a <b>5-second animated video</b> with smooth zoom and pan motion, light glow, floating sparkles and background sound. Each image video uses only <b>5 seconds</b> of your plan hours — half of a 10-second prompt clip. Tap a photo to preview its motion in the preview below. Five photos make five 5-second videos — 25 seconds total.</p>
+    <p class="sub">Upload up to 5 photos from your gallery and turn each one into a <b>5-second animated video</b> with smooth motion and background sound. <b>Basic:</b> Zoom In, Zoom Out and Pan. <b>Pro:</b> all motions, including Cinematic and Sparkle. Each image video uses only <b>5 seconds</b> of your plan hours — half of a 10-second prompt clip. Tap a photo to preview its motion in the preview below. Five photos make five 5-second videos — 25 seconds total.</p>
 
     <div class="label" id="img-motion-label">Motion style</div>
     <div class="seg" id="img-motion-seg" role="group" aria-labelledby="img-motion-label">
@@ -499,6 +511,7 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:13px;line-
       <button type="button" data-motion="cinematic" aria-pressed="false">Cinematic</button>
       <button type="button" data-motion="sparkle" aria-pressed="false">Sparkle</button>
     </div>
+    <div class="lock-hint" id="motion-hint"></div>
 
     <div class="row2">
       <div>
@@ -535,7 +548,7 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:13px;line-
   <div class="studio" id="studio">
     <section class="panel" id="prompt-panel" aria-label="Clip studio controls">
       <h2>Make 10-second clips</h2>
-      <p class="sub">Write 1 to 5 prompts — or tap <b>Extended Generation</b> for 10 prompt boxes. Empty boxes are ignored. Each clip is 10 seconds with matching sound, made right here on your phone or computer — nothing is uploaded anywhere.</p>
+      <p class="sub">Write 1 to 5 prompts — <b>Pro plan</b> users tap <b>Extended Generation</b> for 10 prompt boxes at a time. Empty boxes are ignored. Each clip is 10 seconds with matching sound, made right here on your phone or computer — nothing is uploaded anywhere.</p>
 
       <div class="label" id="style-label">Style</div>
       <div class="seg" id="style-seg" role="group" aria-labelledby="style-label">
@@ -559,9 +572,10 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:13px;line-
         <div>
           <div class="label"><label for="quality">Quality</label></div>
           <select class="quality" id="quality">
-            <option value="720" selected>720p — fast, best for phone</option>
-            <option value="1080">1080p — sharper, slower</option>
+            <option value="720" selected>720p HD — fast, best for phone</option>
+            <option value="1080">1080p Full HD — sharper (Pro plan)</option>
           </select>
+          <div class="lock-hint" id="quality-hint"></div>
         </div>
       </div>
 
@@ -577,7 +591,7 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:13px;line-
       <div class="label">Your prompts <span id="prompt-count" style="color:var(--muted);font-weight:600"></span></div>
       <p class="prompt-help" id="prompt-help"><b>Write 1 to 5 prompts. Empty boxes are ignored.</b> Fill only 1 box to make 1 clip, or fill all 5 to make 5 clips — they generate one by one in order. Tap <b>Extended Generation</b> below for 10 prompt boxes. You can also tap <b>Generate this clip</b> on any single prompt.</p>
       <div class="prompts" id="prompts"></div>
-      <div class="extended-row"><button type="button" class="btn" id="extended-toggle" aria-expanded="false">Extended Generation — show 10 prompt boxes</button></div>
+      <div class="extended-row"><button type="button" class="btn" id="extended-toggle" aria-expanded="false">Extended Generation — show 10 prompt boxes</button><div class="lock-hint" id="extended-hint"></div></div>
 
       <div class="warn" id="support-warn" role="alert"></div>
 
@@ -618,47 +632,52 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:13px;line-
   </section>
 
   <section class="plans" id="plans" aria-label="Monthly plans">
-    <h2>Monthly plans</h2>
-    <p class="sub">Launch offer: <b>First Month FREE</b> for new clients on both plans — no payment to start. Two simple monthly plans: <b>Basic</b> and <b>Pro</b>. Both plans have the same features — only the total hours differ. <b>No daily limit — use your hours any time, even in one day.</b> Generate all day and finish your whole monthly hours in one day if you want. Clips are ready for Reels, TikTok and Shorts.</p>
+    <h2>Monthly plans — Basic vs Pro</h2>
+    <p class="sub">Launch offer: <b>First Month FREE</b> on both plans — no payment to start. <b>Basic</b> is for starters: 10 hours, 720p, 5 prompts at a time. <b>Pro</b> gives <b>3x the hours (30)</b>, <b>1080p Full HD</b>, <b>Extended Generation (10 prompts at a time)</b>, <b>Cinematic + Sparkle motions</b> and priority support. <b>No daily limit on either plan</b> — use your hours any time, even in one day. Clips are ready for Reels, TikTok and Shorts.</p>
     <div class="pgrid">
       <article class="plan">
         <h3>Basic</h3>
         <span class="offer">First Month FREE</span>
         <div class="price"><span data-price="basic">Rs 1,000</span><small> /month</small></div>
-        <div class="offer-note"><b>Rs 0 for the first 30 days</b> — then <span data-price="basic">Rs 1,000</span>/month after the first month. For starters.</div>
+        <div class="offer-note"><b>Rs 0 for the first 30 days</b> — then <span data-price="basic">Rs 1,000</span>/month after the first month.</div>
+        <p class="who">For starters and small pages — everything you need to begin posting daily.</p>
         <ul>
           <li><b>First Month FREE</b> — 30 days free, no payment to start; renew by JazzCash after expiry</li>
           <li data-hours-line="basic"><b>10 hours per month</b> — 3,600 clips of 10 seconds, or 7,200 image videos of 5 seconds</li>
-          <li><b>Image to Video</b> — upload a photo, get a 5-second video (uses only 5 seconds)</li>
-          <li><b>No daily limit</b> — use your hours any time, even in one day</li>
-          <li>Write 1 to 5 prompts (10 with Extended Generation) or upload up to 5 photos</li>
-          <li>All styles</li>
-          <li>720p and 1080p quality</li>
-          <li>Sound included in every clip</li>
-          <li>Caption text on clips</li>
-          <li>Download clips one by one or all as one ZIP — files save as clip-1, clip-2, clip-3…</li>
-          <li>No watermark</li>
+          <li>About <b>120 clips a day</b> for a full month</li>
+          <li><b>Prompt to Video:</b> 5 prompts at a time (empty boxes ignored)</li>
+          <li><b>Image to Video:</b> up to 5 photos at a time, each a 5-second video — Zoom In, Zoom Out and Pan motions</li>
+          <li><b>720p HD</b> quality</li>
+          <li>All 6 styles — Cinematic, Cartoon, Nature, City, Story, Neon</li>
+          <li>Sound + caption text in every clip</li>
+          <li>Download one by one or all as one ZIP — files save as clip-1, clip-2, clip-3…</li>
+          <li>No watermark · <b>no daily limit</b></li>
+          <li class="locked">Extended Generation — 10 prompts at a time <span class="pro-badge">PRO</span></li>
+          <li class="locked">1080p Full HD quality <span class="pro-badge">PRO</span></li>
+          <li class="locked">Cinematic + Sparkle image motions <span class="pro-badge">PRO</span></li>
+          <li class="locked">Priority WhatsApp support <span class="pro-badge">PRO</span></li>
         </ul>
         <button type="button" class="btn primary buy-btn" data-buy="basic">Start Basic — First Month FREE</button>
       </article>
       <article class="plan featured">
-        <span class="tag">MOST POPULAR</span>
+        <span class="tag">MOST POPULAR · BEST VALUE</span>
         <h3>Pro</h3>
         <span class="offer">First Month FREE</span>
         <div class="price"><span data-price="pro">Rs 2,500</span><small> /month</small></div>
-        <div class="offer-note"><b>Rs 0 for the first 30 days</b> — then <span data-price="pro">Rs 2,500</span>/month after the first month. Maximum hours, for page owners.</div>
+        <div class="offer-note"><b>Rs 0 for the first 30 days</b> — then <span data-price="pro">Rs 2,500</span>/month after the first month.</div>
+        <p class="who">For page owners and creators posting a lot — <b>3x the hours of Basic</b>, sharper video, faster batches.</p>
         <ul>
           <li><b>First Month FREE</b> — 30 days free, no payment to start; renew by JazzCash after expiry</li>
           <li data-hours-line="pro"><b>30 hours per month</b> — 10,800 clips of 10 seconds, or 21,600 image videos of 5 seconds</li>
-          <li><b>Image to Video</b> — upload a photo, get a 5-second video (uses only 5 seconds)</li>
-          <li><b>No daily limit</b> — use your hours any time, even in one day</li>
-          <li>Write 1 to 5 prompts (10 with Extended Generation) or upload up to 5 photos</li>
-          <li>All styles</li>
-          <li>720p and 1080p quality</li>
-          <li>Sound included in every clip</li>
-          <li>Caption text on clips</li>
-          <li>Download clips one by one or all as one ZIP — files save as clip-1, clip-2, clip-3…</li>
-          <li>No watermark</li>
+          <li>About <b>360 clips a day</b> for a full month — <b>3x Basic</b></li>
+          <li><b>Prompt to Video:</b> 5 prompts, or <b>Extended Generation — 10 prompts at a time</b></li>
+          <li><b>Image to Video:</b> up to 5 photos at a time, each a 5-second video — <b>all motions</b>: Zoom In, Zoom Out, Pan, <b>Cinematic and Sparkle</b></li>
+          <li><b>1080p Full HD</b> quality (720p also available)</li>
+          <li>All 6 styles — Cinematic, Cartoon, Nature, City, Story, Neon</li>
+          <li>Sound + caption text in every clip</li>
+          <li>Download one by one or all as one ZIP — files save as clip-1, clip-2, clip-3…</li>
+          <li>No watermark · <b>no daily limit</b></li>
+          <li><b>Priority WhatsApp support</b> — your messages answered first</li>
         </ul>
         <button type="button" class="btn primary buy-btn" data-buy="pro">Start Pro — First Month FREE</button>
       </article>
@@ -674,7 +693,7 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:13px;line-
     <h2 id="buy-title">Start plan — First Month FREE</h2>
     <p class="sub" id="buy-sub"></p>
     <ol>
-      <li>Contact <b>Mr Jafri <span data-whatsapp>03062917512</span></b> on WhatsApp with your Gmail and your chosen plan. <b>No payment for the first month.</b></li>
+      <li id="buy-step1">Contact <b>Mr Jafri <span data-whatsapp>03062917512</span></b> on WhatsApp with your Gmail and your chosen plan. <b>No payment for the first month.</b></li>
       <li>You will get the client link + activation code for <b>30 free days</b>. Open the link, enter your Gmail + code, and your free month starts.</li>
       <li>After 30 days your plan expires. To renew, send <b id="buy-amount"></b> to JazzCash <b data-jazz-name>Rasool Bukhsh</b> and send the payment screenshot on WhatsApp.</li>
     </ol>
@@ -732,11 +751,21 @@ function lerp(a,b,t){ return a+(b-a)*t; }
 function ease(t){ return t*t*(3-2*t); }
 
 /* ============ App modes: #demo / #client / #owner ============ */
-/* Every plan has the same features — only the monthly hours differ. */
+/* Basic vs Pro — real feature differences, enforced in the studio:
+   Basic: 5 prompts at a time, 720p, Zoom/Pan image motions.
+   Pro:   Extended Generation (10 prompts), 1080p Full HD, all image
+          motions including Cinematic + Sparkle, priority support. */
 var PLAN_META = {
-  basic: { name:"Basic", batch:10, zip:true, watermark:"", caption:true, styles:null },
-  pro:   { name:"Pro",   batch:10, zip:true, watermark:"", caption:true, styles:null }
+  basic: { name:"Basic", batch:5,  zip:true, watermark:"", caption:true, styles:null,
+           extended:false, maxQuality:"720",  proMotions:false, priority:false },
+  pro:   { name:"Pro",   batch:10, zip:true, watermark:"", caption:true, styles:null,
+           extended:true,  maxQuality:"1080", proMotions:true,  priority:true }
 };
+function planFeatureText(id){
+  return normalizePlanId(id)==="basic"
+    ? "5 prompts at a time · 720p HD · Image to Video with Zoom In / Zoom Out / Pan motions · all 6 styles · sound + caption · ZIP download · no watermark · no daily limit (Extended Generation, 1080p Full HD and Cinematic/Sparkle motions are Pro features)"
+    : "Extended Generation — 10 prompts at a time · 1080p Full HD · Image to Video with all motions including Cinematic + Sparkle · all 6 styles · sound + caption · ZIP download · no watermark · no daily limit · priority WhatsApp support";
+}
 /* Older activation codes / saved records from the previous 3-plan setup:
    that old top-tier plan id is treated as Pro so no existing client breaks.
    It is never shown in the UI — only Basic and Pro exist now. */
@@ -948,18 +977,18 @@ function currentAccess(){
   if (appMode==="owner"){
     return { unlocked:ownerUnlocked, reason:ownerUnlocked?"owner":"owner-login", planId:"owner", planName:"Owner",
       monthlyHours:Infinity, monthlyClips:Infinity, monthlySeconds:Infinity,
-      batch:10, zip:true, watermark:"", caption:true, styles:null };
+      batch:10, zip:true, watermark:"", caption:true, styles:null, extended:true, maxQuality:"1080", proMotions:true, priority:true };
   }
   if (appMode==="demo"){
     var freeLeft=demoFreeLeft();
     return { unlocked:freeLeft>0, reason:"demo", planId:null, planName:"Demo",
       monthlyHours:0, monthlyClips:0, monthlySeconds:0, freeLeft:freeLeft, freeTotal:DEMO_FREE_TOTAL,
-      batch:10, zip:true, watermark:"DEMO · Jafri Clips Generate", caption:true, styles:null };
+      batch:10, zip:true, watermark:"DEMO · Jafri Clips Generate", caption:true, styles:null, extended:true, maxQuality:"1080", proMotions:true, priority:false };
   }
   if (!activation || !planMeta(activation.plan)){
     return { unlocked:false, reason:"no-plan", planId:null, planName:"Client",
       monthlyHours:0, monthlyClips:0, monthlySeconds:0,
-      batch:0, zip:false, watermark:"", caption:true, styles:null };
+      batch:0, zip:false, watermark:"", caption:true, styles:null, extended:true, maxQuality:"1080", proMotions:true, priority:false };
   }
   var meta=planMeta(activation.plan);
   var expired = activation.expiry<=Date.now();
@@ -967,7 +996,9 @@ function currentAccess(){
     gmail:activation.gmail, expiry:activation.expiry, free:!!activation.free,
     monthlyHours:planMonthlyHours(activation.plan), monthlyClips:planMonthlyClips(activation.plan), monthlySeconds:planMonthlySeconds(activation.plan),
     batch:meta.batch, zip:meta.zip, watermark:meta.watermark,
-    caption:meta.caption, styles:meta.styles };
+    caption:meta.caption, styles:meta.styles,
+    extended:meta.extended, maxQuality:meta.maxQuality,
+    proMotions:meta.proMotions, priority:meta.priority };
 }
 
 /* Canonical public address of the site (GitHub Pages). Owner copy-link
@@ -1057,9 +1088,45 @@ function applyAccess(){
   if (!appReady) return;
   var access=currentAccess();
   state.watermark=access.watermark;
-  /* every plan: all styles, 720p & 1080p, caption, ZIP, no watermark */
+  /* Basic locks: Extended Generation, 1080p, Cinematic/Sparkle motions.
+     Pro, owner and demo (2 free generations) keep everything. */
+  var isBasic = access.planId==="basic";
   var q=$("#quality");
-  if (q) q.querySelectorAll("option").forEach(function(op){ op.disabled=false; });
+  if (q){
+    q.querySelectorAll("option").forEach(function(op){ op.disabled=false; });
+    if (isBasic && state.quality==="1080"){ state.quality="720"; q.value="720"; }
+  }
+  var qHint=$("#quality-hint");
+  if (qHint) qHint.innerHTML = isBasic
+    ? "<b>Basic plan: 720p HD.</b> 1080p Full HD is a <b>Pro</b> feature — tap it to upgrade."
+    : (access.planId==="pro" ? "<b>Pro plan: 1080p Full HD unlocked.</b>" : "");
+  document.querySelectorAll("#img-motion-seg button").forEach(function(b){
+    var m=b.getAttribute("data-motion");
+    var proOnly=(m==="cinematic"||m==="sparkle");
+    b.classList.toggle("pro-locked", isBasic && proOnly);
+    if (proOnly) b.innerHTML=(m==="cinematic"?"Cinematic":"Sparkle")+(isBasic?' <span class="pro-tag">PRO</span>':"");
+  });
+  if (isBasic && (state.imgMotion==="cinematic"||state.imgMotion==="sparkle")){
+    state.imgMotion="zoomin";
+    document.querySelectorAll("#img-motion-seg button").forEach(function(b){
+      b.setAttribute("aria-pressed", b.getAttribute("data-motion")==="zoomin"?"true":"false");
+    });
+  }
+  var mHint=$("#motion-hint");
+  if (mHint) mHint.innerHTML = isBasic
+    ? "<b>Basic plan:</b> Zoom In, Zoom Out and Pan. <b>Cinematic + Sparkle</b> motions are <b>Pro</b> — tap one to upgrade."
+    : (access.planId==="pro" ? "<b>Pro plan: all motions unlocked</b>, including Cinematic + Sparkle." : "");
+  if (isBasic && state.extended && typeof setExtended==="function") setExtended(false);
+  var extBtn=$("#extended-toggle");
+  if (extBtn){
+    extBtn.classList.toggle("pro-locked", isBasic);
+    if (isBasic) extBtn.innerHTML='Extended Generation — 10 prompt boxes <span class="pro-tag">PRO</span>';
+    else if (!state.extended) extBtn.textContent="Extended Generation — show 10 prompt boxes";
+  }
+  var eHint=$("#extended-hint");
+  if (eHint) eHint.innerHTML = isBasic
+    ? "<b>Basic plan: 5 prompts at a time.</b> Extended Generation (10 prompts) is a <b>Pro</b> feature — tap the button to upgrade."
+    : (access.planId==="pro" ? "<b>Pro plan: Extended Generation unlocked</b> — 10 prompts at a time." : "");
   var capBtn=$("#caption-toggle");
   if (capBtn) capBtn.disabled=false;
   document.querySelectorAll("#style-seg button").forEach(function(b){
@@ -1098,7 +1165,7 @@ function applyAccess(){
       " · This month: "+fmtSeconds(usage.usedSeconds)+" used, <b>"+fmtSeconds(monthLeft)+" left</b> of "+fmtHoursLimit(access.monthlyHours)+
       " · Prompt clip = 10 seconds · <b>Image video = 5 seconds</b>"+
       " · <b>No daily limit</b> — use your hours any time, even in one day"+
-      " · write 1 to 5 prompts, or 10 with Extended Generation (empty boxes ignored) · all styles · 720p &amp; 1080p · ZIP download · no watermark.";
+      " · "+planFeatureText(access.planId)+".";
     updateCount();
   }
   refreshZipButton();
@@ -1132,9 +1199,10 @@ function renderClient(){
     'This month: <b>'+fmtSeconds(usage.usedSeconds)+' used</b> · <b>'+fmtSeconds(monthLeft)+' left</b> of '+fmtHoursLimit(monthlyHours)+' ('+monthlyClips.toLocaleString("en-US")+' clips of 10 seconds, or '+imageVideosForHours(monthlyHours).toLocaleString("en-US")+' image videos of 5 seconds)<br>'+
     'Prompt clip = 10 seconds · <b>Image video = 5 seconds</b><br>'+
     '<b>No daily limit</b> — use your hours any time, even in one day<br>'+
-    'Write 1 to 5 prompts, or 10 with Extended Generation (empty boxes ignored) · all styles · 720p &amp; 1080p · sound · caption text · ZIP download · no watermark</div>'+
+    planFeatureText(activation.plan)+'</div>'+
     '<div class="usage-bar" aria-label="Monthly hours used"><i style="width:'+clamp(monthlySeconds?usage.usedSeconds/monthlySeconds*100:0,0,100)+'%"></i></div>'+
-    (expired?'':'<button type="button" class="btn primary" id="client-go-studio" style="margin-top:10px">Go to studio — make clips</button>');
+    (expired?'':'<button type="button" class="btn primary" id="client-go-studio" style="margin-top:10px">Go to studio — make clips</button>')+
+    (!expired && normalizePlanId(activation.plan)==="basic" ? ' <button type="button" class="btn teal" id="client-upgrade" style="margin-top:10px">Upgrade to Pro — 30 hours, 1080p, 10 prompts</button>' : '');
 }
 
 function ownerPasswordRecord(){ return LS.get("jcg_owner_pw_v1"); }
@@ -1165,12 +1233,12 @@ function readyMessage(rec){
     (free? "First Month FREE — no payment for your first month.\n" : "")+
     "Plan: "+PLAN_META[planId].name+(free? " (First Month FREE, then "+fmtRs(planPrice(planId))+"/month)" : " ("+fmtRs(planPrice(planId))+"/month)")+" — "+fmtHoursLimit(planMonthlyHours(planId))+" per month ("+planMonthlyClips(planId).toLocaleString("en-US")+" clips of 10 seconds, or "+imageVideosForHours(planMonthlyHours(planId)).toLocaleString("en-US")+" image videos of 5 seconds)\n"+
     "No daily limit — use your hours any time, even in one day. Generate all day until your monthly hours finish.\n"+
-    "Features: Image to Video (5-second videos from your photos), write 1 to 5 prompts (10 with Extended Generation; empty boxes are ignored), all styles, 720p & 1080p, sound, caption text, ZIP download, files save as clip-1, clip-2, no watermark\n"+
+    "Features: "+planFeatureText(planId)+". Image to Video: up to 5 photos at a time, each a 5-second video. Files save as clip-1, clip-2.\n"+
     "Gmail: "+rec.gmail+"\n"+
     "Valid till: "+fmtDate(rec.expiry)+"\n\n"+
     "Client link: "+shareLink("client")+"\n"+
     "Activation code: "+rec.code+"\n\n"+
-    "How to start: open the client link, enter your Gmail + this code, tap Activate plan, then upload photos in Image to Video or write 1 to 5 prompts (10 with Extended Generation) and generate — empty boxes are ignored, so you can make 1 clip or 10 clips. This code works only with your Gmail.\n\n"+
+    "How to start: open the client link, enter your Gmail + this code, tap Activate plan, then upload photos in Image to Video or write your prompts ("+(planId==="basic"?"1 to 5 prompts at a time":"1 to 5 prompts, or 10 with Extended Generation")+"; empty boxes are ignored) and generate. This code works only with your Gmail.\n\n"+
     (free? "After "+fmtDate(rec.expiry)+" your free month ends. To renew for "+fmtRs(planPrice(planId))+"/month, send payment to JazzCash "+settings.jazzName+" "+settings.jazzNumber+" and send the screenshot on WhatsApp to Mr Jafri "+settings.whatsapp+".\n"
           : "For renewal ("+fmtRs(planPrice(planId))+"/month), send payment to JazzCash "+settings.jazzName+" "+settings.jazzNumber+" and send the screenshot on WhatsApp to Mr Jafri "+settings.whatsapp+".\n")+
     "Contact Gmail: "+settings.contactGmail;
@@ -1278,14 +1346,24 @@ function parseHash(){
   return {mode:"demo",cfg:cfg};
 }
 
-function openBuy(planId){
+function openBuy(planId,upgrade){
   planId=normalizePlanId(planId);
   var meta=PLAN_META[planId];
-  $("#buy-title").textContent="Start "+meta.name+" — First Month FREE";
-  $("#buy-sub").textContent="First Month FREE: Rs 0 for your first 30 days, then "+fmtRs(planPrice(planId))+"/month after the first month. "+meta.name+" plan: "+fmtHoursLimit(planMonthlyHours(planId))+" per month ("+planMonthlyClips(planId).toLocaleString("en-US")+" clips of 10 seconds, or "+imageVideosForHours(planMonthlyHours(planId)).toLocaleString("en-US")+" image videos of 5 seconds). No daily limit — use your hours any time, even in one day. Image to Video, write 1 to 5 prompts (10 with Extended Generation; empty boxes are ignored), all styles, 720p & 1080p, sound, caption text, ZIP download, files save as clip-1, clip-2, no watermark.";
+  $("#buy-title").textContent=upgrade? "Upgrade to Pro — unlock everything" : "Start "+meta.name+" — First Month FREE";
+  $("#buy-sub").textContent=(upgrade
+      ? "This is a Pro feature. Pro unlocks Extended Generation (10 prompts at a time), 1080p Full HD, Cinematic + Sparkle image motions, priority WhatsApp support and 30 hours per month (3x Basic). "
+      : "First Month FREE: Rs 0 for your first 30 days, then "+fmtRs(planPrice(planId))+"/month after the first month. ")
+    +meta.name+" plan: "+fmtHoursLimit(planMonthlyHours(planId))+" per month ("+planMonthlyClips(planId).toLocaleString("en-US")+" clips of 10 seconds, or "+imageVideosForHours(planMonthlyHours(planId)).toLocaleString("en-US")+" image videos of 5 seconds). Features: "+planFeatureText(planId)+". Files save as clip-1, clip-2.";
   $("#buy-amount").textContent=fmtRs(planPrice(planId))+"/month";
+  var step1=$("#buy-step1");
+  if (step1) step1.innerHTML=upgrade
+    ? "Contact <b>Mr Jafri <span data-whatsapp>"+settings.whatsapp+"</span></b> on WhatsApp and say you want to <b>upgrade to Pro</b>."
+    : "Contact <b>Mr Jafri <span data-whatsapp>"+settings.whatsapp+"</span></b> on WhatsApp with your Gmail and your chosen plan. <b>No payment for the first month.</b>";
   applySettingsUI();
-  $("#buy-wa-btn").href=waLink("Assalamualaikum Mr Jafri, I want to start the "+meta.name+" plan with the First Month FREE offer (then "+fmtRs(planPrice(planId))+"/month, "+fmtHoursLimit(planMonthlyHours(planId))+" per month) for Jafri Clips Generate. My Gmail is: ");
+  $("#buy-wa-btn").textContent=upgrade? "Upgrade to Pro on WhatsApp" : "Start free month on WhatsApp";
+  $("#buy-wa-btn").href=waLink(upgrade
+    ? "Assalamualaikum Mr Jafri, I am on the Basic plan and I want to upgrade to Pro ("+fmtRs(planPrice("pro"))+"/month, "+fmtHoursLimit(planMonthlyHours("pro"))+" per month, Extended Generation, 1080p Full HD, Cinematic + Sparkle motions) for Jafri Clips Generate. My Gmail is: "
+    : "Assalamualaikum Mr Jafri, I want to start the "+meta.name+" plan with the First Month FREE offer (then "+fmtRs(planPrice(planId))+"/month, "+fmtHoursLimit(planMonthlyHours(planId))+" per month) for Jafri Clips Generate. My Gmail is: ");
   $("#buy-modal").hidden=false;
   $("#buy-close-btn").focus();
 }
@@ -1319,6 +1397,7 @@ function initApp(){
 
   $("#client-status").addEventListener("click",function(e){
     if (e.target.id==="client-go-studio") scrollToId("studio");
+    if (e.target.id==="client-upgrade") openBuy("pro",true);
   });
   $("#activate-form").addEventListener("submit",function(e){
     e.preventDefault();
@@ -1329,7 +1408,7 @@ function initApp(){
     if (!result.ok){ showMsg("#client-msg",result.error,false); return; }
     activation=result.data;
     LS.set("jcg_activation_v1",activation);
-    showMsg("#client-msg","Plan activated! Your "+planMeta(activation.plan).name+" plan ("+fmtHoursLimit(planMonthlyHours(activation.plan))+" per month, no daily limit — use your hours any time, even in one day) is active till "+fmtDate(activation.expiry)+(activation.free? ". First month free — renew for "+fmtRs(planPrice(activation.plan))+"/month after "+fmtDate(activation.expiry)+" to continue" : "")+". Now go to the studio and make clips.",true);
+    showMsg("#client-msg","Plan activated! Your "+planMeta(activation.plan).name+" plan ("+fmtHoursLimit(planMonthlyHours(activation.plan))+" per month, no daily limit — use your hours any time, even in one day. Features: "+planFeatureText(activation.plan)+") is active till "+fmtDate(activation.expiry)+(activation.free? ". First month free — renew for "+fmtRs(planPrice(activation.plan))+"/month after "+fmtDate(activation.expiry)+" to continue" : "")+". Now go to the studio and make clips.",true);
     toast("Plan activated");
     applyMode("client",true);
     scrollToId("client-panel");
@@ -3754,14 +3833,18 @@ function setExtended(on){
     : "<b>Write 1 to 5 prompts. Empty boxes are ignored.</b> Fill only 1 box to make 1 clip, or fill all 5 to make 5 clips — they generate one by one in order. Tap <b>Extended Generation</b> below for 10 prompt boxes. You can also tap <b>Generate this clip</b> on any single prompt.";
   updateCount();
 }
-$("#extended-toggle").addEventListener("click",function(){ setExtended(!state.extended); });
+$("#extended-toggle").addEventListener("click",function(){
+  if (currentAccess().planId==="basic"){ openBuy("pro",true); return; }
+  setExtended(!state.extended);
+});
 var examplesBox=$("#examples");
 EXAMPLES.forEach(function(ex){
   var b=document.createElement("button"); b.type="button"; b.textContent=ex;
   b.addEventListener("click",function(){
     var target=-1;
     for(var i=0;i<promptLimit();i++){ if(!promptEls[i].value.trim()){ target=i; break; } }
-    if (target===-1 && !state.extended){ setExtended(true); target=5; }
+    if (target===-1 && !state.extended && currentAccess().planId!=="basic"){ setExtended(true); target=5; }
+    else if (target===-1 && currentAccess().planId==="basic"){ toast("Basic plan: 5 prompts at a time. Extended Generation (10) is Pro."); }
     if (target===-1) target=0;
     promptEls[target].value=ex;
     setStatus(target,"Ready","");
@@ -3792,6 +3875,7 @@ function wireSeg(id,attr,fn){
   var box=$(id);
   box.addEventListener("click",function(e){
     var btn=e.target.closest("button"); if(!btn||state.generating) return;
+    if (btn.classList.contains("pro-locked")){ openBuy("pro",true); return; }
     box.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", b===btn? "true":"false"); });
     fn(btn.getAttribute(attr));
   });
@@ -3804,6 +3888,11 @@ wireSeg("#ratio-seg","data-ratio",function(v){
   sizePreviewCanvas(); refreshPreviewScene();
 });
 $("#quality").addEventListener("change",function(){
+  if (this.value==="1080" && currentAccess().planId==="basic"){
+    this.value="720"; state.quality="720";
+    openBuy("pro",true);
+    return;
+  }
   state.quality=this.value;
 });
 function wireToggle(id,key,label){
@@ -4280,6 +4369,7 @@ async function generateList(indices){
     }
     return;
   }
+  if (access.planId==="basic" && state.quality==="1080"){ state.quality="720"; $("#quality").value="720"; }
   /* Only filled prompts generate, one by one in order — empty boxes are ignored. */
   var jobs=indices.filter(function(i){ return i<promptLimit() && promptEls[i].value.trim(); });
   if (!jobs.length){
@@ -4477,7 +4567,10 @@ function updateImageAccessUI(){
   } else if (access.planId==="owner"){
     note.innerHTML="<b>Owner mode:</b> unlimited image videos. Each photo becomes a 5-second video with sound.";
   } else {
-    note.innerHTML="<b>"+access.planName+" plan:</b> "+fmtSeconds(remainingSeconds(access))+" left this month. <b>Image video = 5 seconds</b> deducted per photo (prompt clip = 10 seconds). No daily limit.";
+    note.innerHTML="<b>"+access.planName+" plan:</b> "+fmtSeconds(remainingSeconds(access))+" left this month. <b>Image video = 5 seconds</b> deducted per photo (prompt clip = 10 seconds). No daily limit. "+
+      (access.planId==="basic"
+        ? "Motions: Zoom In, Zoom Out, Pan. <b>Cinematic + Sparkle are Pro.</b>"
+        : "<b>All motions unlocked</b>, including Cinematic + Sparkle.");
   }
   if (!state.generating)
     btn.textContent=n? "Generate "+n+" image video"+(n===1?"":"s")+" ("+(n*IMAGE_SECONDS)+" sec)" : "Generate image videos";
@@ -4541,6 +4634,7 @@ async function generateImages(){
     else { overall.textContent="Activate your plan first: enter your Gmail + activation code above."; scrollToId("client-panel"); }
     return;
   }
+  if (access.planId==="basic" && (state.imgMotion==="cinematic"||state.imgMotion==="sparkle")) state.imgMotion="zoomin";
   var jobs=state.imgItems.filter(function(item){ return item.img && item.img.naturalWidth; });
   if (!jobs.length){
     overall.textContent="Upload at least 1 photo first — tap the upload box above and choose from your gallery.";
