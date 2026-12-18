@@ -365,6 +365,18 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);
 .home-btn.primary .hb-sub{color:rgba(26,18,5,.75)}
 .quick-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
 @media (max-width:720px){.home-grid{grid-template-columns:1fr}}
+/* share links (owner only) */
+.share-list{display:grid;gap:12px}
+.share-row{border:1px solid var(--line);border-radius:15px;padding:16px 18px;background:var(--panel2)}
+.share-row.warn{border-color:var(--danger)}
+.share-row .sr-title{font-weight:800;font-size:1.02rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.share-row .sr-desc{color:var(--muted);font-size:.92rem;margin:4px 0 0}
+.share-row .sr-desc .warn-text{color:var(--danger);font-weight:800}
+.share-row .sr-url{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;color:var(--accent2);
+  word-break:break-all;background:var(--panel);border:1px dashed var(--line);border-radius:11px;
+  padding:11px 13px;margin:11px 0}
+.share-row .sr-actions{display:flex;gap:8px;flex-wrap:wrap}
+.share-row .sr-actions .btn{flex:1 1 180px}
 
 @media (max-width:980px){
   .studio-grid{grid-template-columns:1fr}
@@ -436,8 +448,8 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);
         <button type="button" data-copy-hash="#client"><span>Client link (buyers)</span><code>#client</code></button>
         <button type="button" data-copy-hash="#owner"><span>Owner link (only you)</span><code>#owner</code></button>
       </div>
-      <p class="inline-note" style="padding:8px 4px 0">Add the ending to your website link.
-        Example: your-link<b>#demo</b></p>
+      <p class="inline-note" style="padding:8px 4px 0">Tap a link to copy the full link,
+        ready to send.</p>
     </div>
 
     <div class="side-foot">
@@ -1047,6 +1059,49 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);
             <button type="button" class="small-btn" data-goto="tts">🔊 Text to Speech</button>
             <button type="button" class="small-btn" id="homeClientsBtn">👥 Clients List</button>
             <button type="button" class="small-btn" id="homeSettingsBtn">⚙️ Settings</button>
+            <button type="button" class="small-btn" id="homeShareBtn">🔗 My 3 Links</button>
+          </div>
+        </section>
+
+        <section class="card panel-box" id="shareLinksCard" aria-label="Share links">
+          <h2>🔗 Share Links</h2>
+          <p class="sub">Your three website links, ready to copy and send. This section is only in your owner app — users never see it.</p>
+          <div class="share-list">
+            <div class="share-row">
+              <div class="sr-title">👁️ Demo Link <span class="pill on">For everyone</span></div>
+              <p class="sr-desc">Send this link to people. They will see the demo and can buy a plan.</p>
+              <div class="sr-url">https://rb-tech-512.github.io/rb-tech-portfolio/voice-cloner/#demo</div>
+              <div class="sr-actions">
+                <button type="button" class="btn btn-amber" id="copyDemoLinkBtn">Copy Demo Link</button>
+                <a class="btn btn-green" id="waDemoBtn" href="#" target="_blank" rel="noopener">Share on WhatsApp</a>
+              </div>
+            </div>
+            <div class="share-row">
+              <div class="sr-title">✅ Client Link <span class="pill">After payment</span></div>
+              <p class="sr-desc">Give this link after payment. The client opens it, signs up with their Gmail and your activation code, and their plan becomes active.</p>
+              <div class="sr-url">https://rb-tech-512.github.io/rb-tech-portfolio/voice-cloner/#client</div>
+              <div class="sr-actions">
+                <button type="button" class="btn btn-black" id="copyClientLinkBtn">Copy Client Link</button>
+              </div>
+            </div>
+            <div class="share-row warn">
+              <div class="sr-title">🔒 Owner Link <span class="pill off">Private</span></div>
+              <p class="sr-desc"><span class="warn-text">Only for you. Never share this link.</span>
+                This link opens your owner app, where you make activation codes.</p>
+              <div class="sr-url">https://rb-tech-512.github.io/rb-tech-portfolio/voice-cloner/#owner</div>
+              <div class="sr-actions">
+                <button type="button" class="btn btn-ghost" id="copyOwnerLinkBtn">Copy Owner Link</button>
+              </div>
+            </div>
+            <div class="share-row">
+              <div class="sr-title">💬 Ready Message for WhatsApp</div>
+              <p class="sr-desc">A ready message with the demo link, both plans and your WhatsApp number.
+                Copy it and paste it on WhatsApp, your status, or your Facebook Pages.</p>
+              <div class="sr-actions" style="margin-top:11px">
+                <button type="button" class="btn btn-amber" id="copyReadyMsgBtn">Copy Ready Message</button>
+                <a class="btn btn-green" id="waReadyBtn" href="#" target="_blank" rel="noopener">Send Ready Message on WhatsApp</a>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -1155,11 +1210,11 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);
             </div>
             <div id="changePwMsg"></div>
           </form>
-          <div class="side-label" style="padding-left:0">Your three links — add the ending to your website link</div>
+          <div class="side-label" style="padding-left:0">Your three links — tap to copy the full link</div>
           <div class="controls" style="margin-top:0">
-            <button type="button" class="small-btn" data-copy-hash="#demo">Copy #demo (public)</button>
-            <button type="button" class="small-btn" data-copy-hash="#client">Copy #client (buyers)</button>
-            <button type="button" class="small-btn" data-copy-hash="#owner">Copy #owner (only you)</button>
+            <button type="button" class="small-btn" data-copy-hash="#demo">Copy Demo Link</button>
+            <button type="button" class="small-btn" data-copy-hash="#client">Copy Client Link</button>
+            <button type="button" class="small-btn" data-copy-hash="#owner">Copy Owner Link (only you)</button>
           </div>
           <div class="side-label" style="padding-left:0;margin-top:18px">Fingerprint / Face unlock</div>
           <p class="inline-note" id="bioStatus" style="margin-top:0">Checking this phone…</p>
@@ -2661,10 +2716,47 @@ document.querySelectorAll(".nav-btn").forEach(function(b){
 document.querySelectorAll("[data-goto]").forEach(function(b){
   b.addEventListener("click",function(){ showView(b.dataset.goto); });
 });
+/* ---------- share links (owner app only) ---------- */
+var SITE_LINKS={
+  demo:"https://rb-tech-512.github.io/rb-tech-portfolio/voice-cloner/#demo",
+  client:"https://rb-tech-512.github.io/rb-tech-portfolio/voice-cloner/#client",
+  owner:"https://rb-tech-512.github.io/rb-tech-portfolio/voice-cloner/#owner"
+};
+function promoMessage(){
+  return "🎙️ *Jafri Voice Cloner* — Make voice from text, in your own voice!\n\n"+
+    "Clone your voice and make long voices easily — stories, videos and more.\n\n"+
+    "💳 *Plans (monthly):*\n"+
+    "• Basic — Rs 1,200/month (up to 20 minutes at a time)\n"+
+    "• Pro — Rs 2,500/month (up to 1 hour at a time)\n"+
+    "Both plans: Text to Speech + Clone Voice, 20 hours of voice every month.\n\n"+
+    "👁️ See the demo here:\n"+SITE_LINKS.demo+"\n\n"+
+    "📲 To buy a plan, message on WhatsApp: 03062917512";
+}
 document.querySelectorAll("[data-copy-hash]").forEach(function(b){
   b.addEventListener("click",function(){
-    copyText(b.dataset.copyHash,"Copied "+b.dataset.copyHash+" — add it to the end of your website link");
+    var key=b.dataset.copyHash.replace("#","");
+    copyText(SITE_LINKS[key]||b.dataset.copyHash,
+      key==="owner" ? "Owner link copied — only for you, never share it"
+      : key==="client" ? "Client link copied — give it after payment"
+      : "Demo link copied — send it to people");
   });
+});
+$("copyDemoLinkBtn").addEventListener("click",function(){
+  copyText(SITE_LINKS.demo,"Demo link copied — send it to people");
+});
+$("copyClientLinkBtn").addEventListener("click",function(){
+  copyText(SITE_LINKS.client,"Client link copied — give it after payment");
+});
+$("copyOwnerLinkBtn").addEventListener("click",function(){
+  copyText(SITE_LINKS.owner,"Owner link copied — only for you, never share it");
+});
+$("copyReadyMsgBtn").addEventListener("click",function(){
+  copyText(promoMessage(),"Ready message copied — paste it on WhatsApp");
+});
+$("waDemoBtn").href="https://wa.me/?text="+encodeURIComponent(promoMessage());
+$("waReadyBtn").href="https://wa.me/?text="+encodeURIComponent(promoMessage());
+$("homeShareBtn").addEventListener("click",function(){
+  $("shareLinksCard").scrollIntoView({behavior:"smooth",block:"start"});
 });
 function goClient(){
   if(mode!=="client"){ location.hash="#client"; }
