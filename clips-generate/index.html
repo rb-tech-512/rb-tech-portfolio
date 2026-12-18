@@ -4,14 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./icon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#0e7c86">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Jafri Clips">
 <meta name="author" content="Mr Jafri / RB Tech">
-<meta name="description" content="Jafri Clips Generate by Mr Jafri / RB Tech — write a prompt and make 10-second animated clips with sound.">
+<meta name="theme-color" content="#e8890c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
 <title>Jafri Clips Generate</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -64,6 +60,20 @@ button{min-height:44px;cursor:pointer}
 
 /* layout */
 .studio{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;margin-top:20px;align-items:start}
+.studio.solo{grid-template-columns:minmax(0,560px);justify-content:center}
+.generating-banner{
+  margin-top:20px;display:flex;gap:12px;align-items:center;
+  background:color-mix(in srgb,var(--accent) 16%,var(--panel));
+  border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);
+  border-radius:14px;padding:14px 16px;font-weight:800;font-size:15px;line-height:1.55;
+}
+.generating-banner .spin{
+  flex:none;width:26px;height:26px;border-radius:50%;
+  border:3px solid color-mix(in srgb,var(--accent) 35%,transparent);
+  border-top-color:var(--accent);animation:genspin 0.8s linear infinite;
+}
+@keyframes genspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.generating-banner .spin{animation:none}}
 @media (max-width:960px){.studio{grid-template-columns:minmax(0,1fr)}}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
 .panel h2{margin:0 0 4px;font-size:22px;font-weight:800;letter-spacing:-.01em}
@@ -107,6 +117,9 @@ select.quality{
 .prompt-help{margin:0 0 10px;color:var(--muted);font-size:14px;line-height:1.55;font-weight:600}
 .prompt-help b{color:var(--ink)}
 .prompts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.pcard.ext-hidden{display:none}
+.extended-row{margin-top:14px}
+.extended-row .btn{width:100%;min-height:52px;font-size:16px;border-radius:13px}
 @media (max-width:680px){.prompts{grid-template-columns:1fr}}
 .pcard{border:1px solid var(--line);background:var(--panel2);border-radius:14px;padding:12px}
 .pcard .phead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
@@ -166,6 +179,40 @@ select.quality{
 .rec i{width:10px;height:10px;border-radius:50%;background:#e5484d;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.25}}
 @media (prefers-reduced-motion: reduce){.rec i{animation:none} html{scroll-behavior:auto}}
+
+
+/* image to video */
+.img-panel{margin-top:20px}
+.img-drop{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  border:2px dashed color-mix(in srgb,var(--teal) 60%,transparent);
+  background:color-mix(in srgb,var(--teal) 8%,transparent);
+  border-radius:16px;padding:26px 16px;text-align:center;cursor:pointer;min-height:118px;
+}
+.img-drop:hover{background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.img-drop .big{font-size:19px;font-weight:900}
+.img-drop .small{color:var(--muted);font-size:14px;font-weight:600;line-height:1.5}
+.img-drop input{display:none}
+.img-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px;margin-top:14px}
+.img-grid:empty{display:none}
+.img-thumb{border:1px solid var(--line);background:var(--panel2);border-radius:14px;overflow:hidden;position:relative}
+.img-thumb.selected{border:2px solid var(--accent)}
+.img-thumb img{width:100%;height:118px;object-fit:cover;display:block;cursor:pointer}
+.img-thumb .meta{padding:8px 10px;font-size:12px;font-weight:700;color:var(--muted);line-height:1.45;word-break:break-word}
+.img-thumb .meta b{color:var(--ink)}
+.img-thumb .rm{
+  position:absolute;top:6px;right:6px;width:34px;height:34px;min-height:34px;border-radius:50%;
+  border:none;background:rgba(5,8,12,.72);color:#fff;font-weight:900;font-size:16px;line-height:1;
+  display:flex;align-items:center;justify-content:center;
+}
+.img-thumb .bar{height:6px;background:var(--line);display:none}
+.img-thumb .bar.on{display:block}
+.img-thumb .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--accent))}
+input.img-caption{
+  width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;
+  background:var(--chip);padding:10px 12px;font-weight:600;font-size:15px;
+}
+input.img-caption:focus{outline:2px solid var(--teal);outline-offset:1px}
 
 /* results */
 .results{margin-top:20px}
@@ -306,7 +353,7 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:13px;line-
 
   <section class="panel mode-panel" id="demo-panel" aria-label="Demo mode">
     <h2>Demo mode — 2 free clips</h2>
-    <p class="sub">Check the quality before buying: generate <b>2 free 10-second clips</b> with sound on this device, any style and size, and download them. Write 1 to 10 prompts — empty boxes are ignored.</p>
+    <p class="sub">Check the quality before buying: generate <b>2 free generations</b> with sound on this device — a 10-second prompt clip or a 5-second <b>Image to Video</b> — any style and size, and download them. Write 1 to 5 prompts (10 with Extended Generation; empty boxes are ignored) or upload your photos below.</p>
     <div class="status-card" id="demo-free-counter" aria-live="polite"><span class="big">Free clips left: 2/2</span></div>
     <div class="lock-note" style="margin-top:14px"><span id="demo-lock-note"><b>After your 2 free clips, buy a plan to continue.</b> Pay by JazzCash, send the payment screenshot on WhatsApp, and you will get an activation code for your Gmail. Then open the client link, enter your Gmail + code, and start generating.</span></div>
     <div class="mode-actions">
@@ -408,11 +455,11 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:13px;line-
         <form id="settings-form">
           <div class="form-grid">
             <div class="field"><label for="set-price-basic">Basic price (Rs/month)</label><input id="set-price-basic" type="number" min="0" step="1" value="1000" required></div>
-            <div class="field"><label for="set-hours-basic">Basic hours per month</label><input id="set-hours-basic" type="number" min="0.5" step="0.5" value="10" required><div class="hint">10 hours = 3,600 clips of 10 seconds.</div></div>
+            <div class="field"><label for="set-hours-basic">Basic hours per month</label><input id="set-hours-basic" type="number" min="0.5" step="0.5" value="10" required><div class="hint">10 hours = 3,600 clips of 10 seconds, or 7,200 image videos of 5 seconds.</div></div>
             <div class="field"><label for="set-price-pro">Pro price (Rs/month)</label><input id="set-price-pro" type="number" min="0" step="1" value="2000" required></div>
-            <div class="field"><label for="set-hours-pro">Pro hours per month</label><input id="set-hours-pro" type="number" min="0.5" step="0.5" value="15" required><div class="hint">15 hours = 5,400 clips of 10 seconds.</div></div>
+            <div class="field"><label for="set-hours-pro">Pro hours per month</label><input id="set-hours-pro" type="number" min="0.5" step="0.5" value="15" required><div class="hint">15 hours = 5,400 clips of 10 seconds, or 10,800 image videos of 5 seconds.</div></div>
             <div class="field"><label for="set-price-premium">Premium price (Rs/month)</label><input id="set-price-premium" type="number" min="0" step="1" value="3000" required></div>
-            <div class="field"><label for="set-hours-premium">Premium hours per month</label><input id="set-hours-premium" type="number" min="0.5" step="0.5" value="30" required><div class="hint">30 hours = 10,800 clips of 10 seconds.</div></div>
+            <div class="field"><label for="set-hours-premium">Premium hours per month</label><input id="set-hours-premium" type="number" min="0.5" step="0.5" value="30" required><div class="hint">30 hours = 10,800 clips of 10 seconds, or 21,600 image videos of 5 seconds.</div></div>
             <div class="field"><label for="set-whatsapp">WhatsApp number (Mr Jafri)</label><input id="set-whatsapp" type="tel" inputmode="tel" value="03062917512" placeholder="03062917512"></div>
             <div class="field"><label for="set-gmail">Contact Gmail</label><input id="set-gmail" type="email" inputmode="email" value="rbjafri4@gmail.com" placeholder="rbjafri4@gmail.com"></div>
             <div class="field"><label for="set-jazz-name">JazzCash account name</label><input id="set-jazz-name" type="text" value="Rasool Bukhsh" placeholder="Rasool Bukhsh"></div>
@@ -433,10 +480,57 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:13px;line-
     </div>
   </section>
 
+  <div class="generating-banner" id="generating-banner" hidden role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span><span id="generating-banner-text">Generating…</span></div>
+
+  <section class="panel img-panel" id="image-studio" aria-label="Image to video">
+    <h2>Image to Video — 5-second videos</h2>
+    <p class="sub">Upload up to 5 photos from your gallery and turn each one into a <b>5-second animated video</b> with smooth zoom and pan motion, light glow, floating sparkles and background sound. Each image video uses only <b>5 seconds</b> of your plan hours — half of a 10-second prompt clip. Tap a photo to preview its motion in the preview below. Five photos make five 5-second videos — 25 seconds total.</p>
+
+    <div class="label" id="img-motion-label">Motion style</div>
+    <div class="seg" id="img-motion-seg" role="group" aria-labelledby="img-motion-label">
+      <button type="button" data-motion="zoomin" aria-pressed="true">Zoom In</button>
+      <button type="button" data-motion="zoomout" aria-pressed="false">Zoom Out</button>
+      <button type="button" data-motion="pan" aria-pressed="false">Pan</button>
+      <button type="button" data-motion="cinematic" aria-pressed="false">Cinematic</button>
+      <button type="button" data-motion="sparkle" aria-pressed="false">Sparkle</button>
+    </div>
+
+    <div class="row2">
+      <div>
+        <div class="label" id="img-ratio-label">Size</div>
+        <div class="seg" id="img-ratio-seg" role="group" aria-labelledby="img-ratio-label">
+          <button type="button" data-imgratio="9:16" aria-pressed="true">9:16 Reel</button>
+          <button type="button" data-imgratio="16:9" aria-pressed="false">16:9 Wide</button>
+          <button type="button" data-imgratio="1:1" aria-pressed="false">1:1 Square</button>
+        </div>
+      </div>
+      <div>
+        <div class="label"><label for="img-caption">Caption text on video (optional)</label></div>
+        <input class="img-caption" id="img-caption" type="text" maxlength="90" placeholder="e.g. My beautiful day">
+      </div>
+    </div>
+
+    <div class="label">Your photos <span id="img-count" style="color:var(--muted);font-weight:600"></span></div>
+    <label class="img-drop" for="img-file-input">
+      <span class="big">Tap to upload photos</span>
+      <span class="small">From your phone gallery or files · JPG, PNG or WebP · up to 5 photos at a time<br>Each photo becomes its own 5-second video, generated one by one.</span>
+      <input id="img-file-input" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+    </label>
+    <div class="img-grid" id="img-grid"></div>
+
+    <div class="access-note" id="img-access-note"></div>
+    <div class="actionbar">
+      <button type="button" class="btn primary" id="img-generate">Generate image videos</button>
+      <button type="button" class="btn danger" id="img-stop" hidden>Stop</button>
+      <button type="button" class="btn" id="img-clear">Clear photos</button>
+      <div class="overall" id="img-overall" aria-live="polite"></div>
+    </div>
+  </section>
+
   <div class="studio" id="studio">
-    <section class="panel" aria-label="Clip studio controls">
+    <section class="panel" id="prompt-panel" aria-label="Clip studio controls">
       <h2>Make 10-second clips</h2>
-      <p class="sub">Write 1 to 10 prompts. Empty boxes are ignored. Each clip is 10 seconds with matching sound, made right here on your phone or computer — nothing is uploaded anywhere.</p>
+      <p class="sub">Write 1 to 5 prompts — or tap <b>Extended Generation</b> for 10 prompt boxes. Empty boxes are ignored. Each clip is 10 seconds with matching sound, made right here on your phone or computer — nothing is uploaded anywhere.</p>
 
       <div class="label" id="style-label">Style</div>
       <div class="seg" id="style-seg" role="group" aria-labelledby="style-label">
@@ -476,8 +570,9 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:13px;line-
       <div class="examples" id="examples"></div>
 
       <div class="label">Your prompts <span id="prompt-count" style="color:var(--muted);font-weight:600"></span></div>
-      <p class="prompt-help"><b>Write 1 to 10 prompts. Empty boxes are ignored.</b> Fill only 1 box to make 1 clip, or fill all 10 to make 10 clips — they generate one by one in order. You can also tap <b>Generate this clip</b> on any single prompt to make clips one by one.</p>
+      <p class="prompt-help" id="prompt-help"><b>Write 1 to 5 prompts. Empty boxes are ignored.</b> Fill only 1 box to make 1 clip, or fill all 5 to make 5 clips — they generate one by one in order. Tap <b>Extended Generation</b> below for 10 prompt boxes. You can also tap <b>Generate this clip</b> on any single prompt.</p>
       <div class="prompts" id="prompts"></div>
+      <div class="extended-row"><button type="button" class="btn" id="extended-toggle" aria-expanded="false">Extended Generation — show 10 prompt boxes</button></div>
 
       <div class="warn" id="support-warn" role="alert"></div>
 
@@ -504,6 +599,7 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:13px;line-
     </section>
   </div>
 
+
   <section class="panel results" id="results-section" aria-label="Finished clips">
     <div class="results-head">
       <h2>Your clips</h2>
@@ -511,7 +607,7 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:13px;line-
     </div>
     <p class="sub" style="margin-top:6px">Play each clip here, download one by one, or take them all in a single ZIP file. <span id="zip-note"></span></p>
     <div id="results-area">
-      <div class="empty" id="results-empty">No clips yet.<br>Write 1 to 10 prompts above (empty boxes are ignored) and tap <b>Generate clips</b> — your first clip takes about 10 seconds.</div>
+      <div class="empty" id="results-empty">No clips yet.<br>Write 1 to 5 prompts above, or 10 with Extended Generation (empty boxes are ignored), or upload up to 5 photos in Image to Video. Tap <b>Generate</b> — a prompt clip takes about 10 seconds, an image video about 5 seconds.</div>
       <div class="rgrid" id="results-grid"></div>
     </div>
   </section>
@@ -525,9 +621,10 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:13px;line-
         <div class="price"><span data-price="basic">Rs 1,000</span><small> /month</small></div>
         <div class="per">Monthly plan · for starters</div>
         <ul>
-          <li data-hours-line="basic"><b>10 hours of clips per month</b> — 3,600 clips of 10 seconds</li>
+          <li data-hours-line="basic"><b>10 hours per month</b> — 3,600 clips of 10 seconds, or 7,200 image videos of 5 seconds</li>
+          <li><b>Image to Video</b> — upload a photo, get a 5-second video (uses only 5 seconds)</li>
           <li><b>No daily limit</b> — use your hours any time, even in one day</li>
-          <li>Write 1 to 10 prompts — empty boxes are ignored</li>
+          <li>Write 1 to 5 prompts (10 with Extended Generation) or upload up to 5 photos</li>
           <li>All styles</li>
           <li>720p and 1080p quality</li>
           <li>Sound included in every clip</li>
@@ -543,9 +640,10 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:13px;line-
         <div class="price"><span data-price="pro">Rs 2,000</span><small> /month</small></div>
         <div class="per">Monthly plan · for page owners</div>
         <ul>
-          <li data-hours-line="pro"><b>15 hours of clips per month</b> — 5,400 clips of 10 seconds</li>
+          <li data-hours-line="pro"><b>15 hours per month</b> — 5,400 clips of 10 seconds, or 10,800 image videos of 5 seconds</li>
+          <li><b>Image to Video</b> — upload a photo, get a 5-second video (uses only 5 seconds)</li>
           <li><b>No daily limit</b> — use your hours any time, even in one day</li>
-          <li>Write 1 to 10 prompts — empty boxes are ignored</li>
+          <li>Write 1 to 5 prompts (10 with Extended Generation) or upload up to 5 photos</li>
           <li>All styles</li>
           <li>720p and 1080p quality</li>
           <li>Sound included in every clip</li>
@@ -560,9 +658,10 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:13px;line-
         <div class="price"><span data-price="premium">Rs 3,000</span><small> /month</small></div>
         <div class="per">Monthly plan · maximum hours</div>
         <ul>
-          <li data-hours-line="premium"><b>30 hours of clips per month</b> — 10,800 clips of 10 seconds</li>
+          <li data-hours-line="premium"><b>30 hours per month</b> — 10,800 clips of 10 seconds, or 21,600 image videos of 5 seconds</li>
+          <li><b>Image to Video</b> — upload a photo, get a 5-second video (uses only 5 seconds)</li>
           <li><b>No daily limit</b> — use your hours any time, even in one day</li>
-          <li>Write 1 to 10 prompts — empty boxes are ignored</li>
+          <li>Write 1 to 5 prompts (10 with Extended Generation) or upload up to 5 photos</li>
           <li>All styles</li>
           <li>720p and 1080p quality</li>
           <li>Sound included in every clip</li>
@@ -606,19 +705,24 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:13px;line-
 /* ============ Jafri Clips Generate — private in-browser clip studio ============ */
 var $ = function(s){ return document.querySelector(s); };
 var CLIP_SECONDS = 10;
+var IMAGE_SECONDS = 5; /* image-to-video length; deducts 5 seconds from plan hours */
 var state = {
   style: "cinematic", ratio: "9:16", quality: "720",
   sound: true, caption: true,
-  generating: false, cancel: false,
+  generating: false, cancel: false, generatingKind: null,
   results: {}, /* index -> {blob,url,ext,prompt,poster,ratio} */
   watermark: "DEMO · Jafri Clips Generate",
-  audioCtx: null
+  audioCtx: null,
+  imgMotion: "zoomin", imgRatio: "9:16", imgCaption: "",
+  imgItems: [], /* {id,file,name,url,img,status} */
+  previewImageId: null, extended: false, resultSeq: 0
 };
 var EXAMPLES = [
   "GTA style police car chase in neon city at night, rain",
   "Old man walking alone in a village at sunset, emotional story",
   "Ocean beach waves and a small boat, golden sunset",
-  "Cartoon cat running in a colorful forest with butterflies",
+  "Cartoon cat chasing a cartoon mouse running in a green jungle",
+  "Cute cartoon rabbit and fox running in a green forest",
   "Rocket flying to a ring planet in space with stars",
   "Mountain lake at sunrise with birds, peaceful nature",
   "Romantic couple under the moon, love story night",
@@ -685,19 +789,22 @@ try{ ownerUnlocked = sessionStorage.getItem("jcg_owner_unlocked")==="1"; }catch(
 function planPrice(id){ return id==="basic"? settings.priceBasic : id==="pro"? settings.pricePro : settings.pricePremium; }
 function planMonthlyHours(id){ return id==="basic"? settings.hoursBasic : id==="pro"? settings.hoursPro : settings.hoursPremium; }
 function clipsForHours(hours){ return Math.floor(hours*CLIPS_PER_HOUR); }
+function imageVideosForHours(hours){ return Math.floor(hours*3600/IMAGE_SECONDS); }
+function planMonthlySeconds(id){ return Math.floor(planMonthlyHours(id)*3600); }
 function planMonthlyClips(id){ return clipsForHours(planMonthlyHours(id)); }
 function fmtHoursValue(hours){
   var n=Math.round(hours*100)/100;
   return (n%1===0)? String(n) : String(n).replace(/0+$/,"").replace(/\.$/,"");
 }
 function fmtHoursLimit(hours){ return fmtHoursValue(hours)+(Number(hours)===1? " hour":" hours"); }
-function fmtClipDuration(clips){
-  var sec=Math.max(0,Math.round(clips))*CLIP_SECONDS;
+function fmtSeconds(secIn){
+  var sec=Math.max(0,Math.round(secIn));
   var h=Math.floor(sec/3600), m=Math.floor((sec%3600)/60), s=sec%60;
   if (h>0) return h+"h "+m+"m"+(s? " "+s+"s":"");
   if (m>0) return m+"m"+(s? " "+s+"s":"");
   return s+" sec";
 }
+function fmtClipDuration(clips){ return fmtSeconds(clips*CLIP_SECONDS); }
 function fmtRs(n){ return "Rs " + Number(n).toLocaleString("en-US"); }
 function fmtDate(ms){ return new Date(ms).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}); }
 function validEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v||""); }
@@ -775,23 +882,32 @@ function validateActivationCode(code,gmail){
   return {ok:true,data:{gmail:normEmail(data.g),plan:data.p,expiry:expiryMs,code:clean}};
 }
 
-/* usage on this device: clips made in this plan month (no daily limit).
+/* usage on this device: seconds used in this plan month (no daily limit).
+   Prompt clip = 10 seconds, image-to-video = 5 seconds.
    The month is tied to the activation expiry, so a renewed code starts fresh hours. */
 function todayKey(){ var d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
 function getUsageRecord(gmail,expiry){
   var key=gmail+"|"+expiry;
-  var u=LS.get("jcg_usage_v2");
-  if (!u || u.key!==key){
-    var seed=0, old=LS.get("jcg_usage_v1");
-    if (old && old.gmail===gmail && old.date===todayKey()) seed=Number(old.count)||0;
-    return {key:key,monthCount:seed};
+  var u=LS.get("jcg_usage_v3");
+  if (u && u.key===key) return {key:key,usedSeconds:Math.max(0,Number(u.usedSeconds)||0)};
+  var seed=0, v2=LS.get("jcg_usage_v2");
+  if (v2 && v2.key===key) seed=(Number(v2.monthCount)||0)*CLIP_SECONDS;
+  else {
+    var old=LS.get("jcg_usage_v1");
+    if (old && old.gmail===gmail && old.date===todayKey()) seed=(Number(old.count)||0)*CLIP_SECONDS;
   }
-  return {key:key,monthCount:Number(u.monthCount)||0};
+  return {key:key,usedSeconds:seed};
 }
-function incUsage(gmail,expiry){
+function incUsage(gmail,expiry,seconds){
   var u=getUsageRecord(gmail,expiry);
-  u.monthCount++;
-  LS.set("jcg_usage_v2",u);
+  u.usedSeconds+= (seconds||CLIP_SECONDS);
+  LS.set("jcg_usage_v3",u);
+  return u;
+}
+function remainingSeconds(access){
+  if (!access || access.planId==="owner") return Infinity;
+  var usage=getUsageRecord(access.gmail,access.expiry);
+  return Math.max(0,(access.monthlySeconds||0)-usage.usedSeconds);
 }
 
 /* demo free clips: 2 per device, remembered in localStorage */
@@ -807,7 +923,7 @@ function renderDemo(){
   var left=demoFreeLeft();
   var counter=$("#demo-free-counter");
   if (counter) counter.innerHTML='<span class="big">Free clips left: '+left+'/'+DEMO_FREE_TOTAL+'</span>'+
-    (left>0? '<div class="muted">Write 1 to 10 prompts below (empty boxes are ignored) and tap Generate. Each free clip is 10 seconds with sound.</div>'
+    (left>0? '<div class="muted">Write 1 to 5 prompts below (10 with Extended Generation; empty boxes are ignored) or upload a photo in Image to Video. Each free generation — prompt clip (10 sec) or image video (5 sec) — counts as one.</div>'
             : '<div class="muted">Your 2 free clips are finished. Buy a plan to continue.</div>');
   var lock=$("#demo-lock-note");
   if (lock) lock.innerHTML = left>0
@@ -824,25 +940,25 @@ function renderDemo(){
 function currentAccess(){
   if (appMode==="owner"){
     return { unlocked:ownerUnlocked, reason:ownerUnlocked?"owner":"owner-login", planId:"owner", planName:"Owner",
-      monthlyHours:Infinity, monthlyClips:Infinity,
+      monthlyHours:Infinity, monthlyClips:Infinity, monthlySeconds:Infinity,
       batch:10, zip:true, watermark:"", caption:true, styles:null };
   }
   if (appMode==="demo"){
     var freeLeft=demoFreeLeft();
     return { unlocked:freeLeft>0, reason:"demo", planId:null, planName:"Demo",
-      monthlyHours:0, monthlyClips:0, freeLeft:freeLeft, freeTotal:DEMO_FREE_TOTAL,
+      monthlyHours:0, monthlyClips:0, monthlySeconds:0, freeLeft:freeLeft, freeTotal:DEMO_FREE_TOTAL,
       batch:10, zip:true, watermark:"DEMO · Jafri Clips Generate", caption:true, styles:null };
   }
   if (!activation || !PLAN_META[activation.plan]){
     return { unlocked:false, reason:"no-plan", planId:null, planName:"Client",
-      monthlyHours:0, monthlyClips:0,
+      monthlyHours:0, monthlyClips:0, monthlySeconds:0,
       batch:0, zip:false, watermark:"", caption:true, styles:null };
   }
   var meta=PLAN_META[activation.plan];
   var expired = activation.expiry<=Date.now();
   return { unlocked:!expired, reason:expired?"expired":"client", planId:activation.plan, planName:meta.name,
     gmail:activation.gmail, expiry:activation.expiry,
-    monthlyHours:planMonthlyHours(activation.plan), monthlyClips:planMonthlyClips(activation.plan),
+    monthlyHours:planMonthlyHours(activation.plan), monthlyClips:planMonthlyClips(activation.plan), monthlySeconds:planMonthlySeconds(activation.plan),
     batch:meta.batch, zip:meta.zip, watermark:meta.watermark,
     caption:meta.caption, styles:meta.styles };
 }
@@ -880,8 +996,9 @@ function applySettingsUI(){
   });
   document.querySelectorAll("[data-hours-line]").forEach(function(el){
     var id=el.getAttribute("data-hours-line"), hours=planMonthlyHours(id);
-    el.innerHTML="<b>"+fmtHoursLimit(hours)+" of clips per month</b> — "+
-      planMonthlyClips(id).toLocaleString("en-US")+" clips of 10 seconds";
+    el.innerHTML="<b>"+fmtHoursLimit(hours)+" per month</b> — "+
+      planMonthlyClips(id).toLocaleString("en-US")+" clips of 10 seconds, or "+
+      imageVideosForHours(hours).toLocaleString("en-US")+" image videos of 5 seconds";
   });
   document.querySelectorAll("[data-jazz-name]").forEach(function(el){ el.textContent=settings.jazzName; });
   document.querySelectorAll("[data-jazz-number]").forEach(function(el){ el.textContent=settings.jazzNumber; });
@@ -935,7 +1052,7 @@ function applyAccess(){
   if (access.reason==="demo"){
     renderDemo();
     if (access.freeLeft>0){
-      note.innerHTML="<b>Demo mode:</b> Free clips left: <b>"+access.freeLeft+"/"+access.freeTotal+"</b> on this device. Write 1 to 10 prompts (empty boxes ignored) — only filled prompts generate, one by one.";
+      note.innerHTML="<b>Demo mode:</b> Free clips left: <b>"+access.freeLeft+"/"+access.freeTotal+"</b> on this device. Write 1 to 5 prompts, or 10 with Extended Generation (empty boxes ignored) — only filled prompts generate, one by one.";
       updateCount();
     } else {
       note.innerHTML="<b>Your 2 free clips are finished. Buy a plan to continue.</b>"+
@@ -953,18 +1070,20 @@ function applyAccess(){
     note.innerHTML="<b>Owner login needed.</b> Login above to use unlimited generation.";
     gen.textContent="Owner login to generate";
   } else if (access.planId==="owner"){
-    note.innerHTML="<b>Owner mode:</b> unlimited generation, no daily limit, write 1 to 10 prompts (empty boxes ignored), all styles, 720p &amp; 1080p, ZIP, no watermark.";
+    note.innerHTML="<b>Owner mode:</b> unlimited generation, no daily limit, write 1 to 5 prompts, or 10 with Extended Generation (empty boxes ignored), all styles, 720p &amp; 1080p, ZIP, no watermark.";
     updateCount();
   } else {
     var usage=getUsageRecord(access.gmail,access.expiry);
-    var monthLeft=Math.max(0,access.monthlyClips-usage.monthCount);
+    var monthLeft=Math.max(0,access.monthlySeconds-usage.usedSeconds);
     note.innerHTML="<b>"+access.planName+" plan active</b> till "+fmtDate(access.expiry)+
-      " · This month: "+fmtClipDuration(usage.monthCount)+" used, <b>"+fmtClipDuration(monthLeft)+" left</b> of "+fmtHoursLimit(access.monthlyHours)+
+      " · This month: "+fmtSeconds(usage.usedSeconds)+" used, <b>"+fmtSeconds(monthLeft)+" left</b> of "+fmtHoursLimit(access.monthlyHours)+
+      " · Prompt clip = 10 seconds · <b>Image video = 5 seconds</b>"+
       " · <b>No daily limit</b> — use your hours any time, even in one day"+
-      " · write 1 to 10 prompts (empty boxes ignored) · all styles · 720p &amp; 1080p · ZIP download · no watermark.";
+      " · write 1 to 5 prompts, or 10 with Extended Generation (empty boxes ignored) · all styles · 720p &amp; 1080p · ZIP download · no watermark.";
     updateCount();
   }
   refreshZipButton();
+  if (typeof updateImageAccessUI==="function") updateImageAccessUI();
 }
 
 function renderClient(){
@@ -976,8 +1095,9 @@ function renderClient(){
   }
   var meta=PLAN_META[activation.plan];
   var monthlyHours=planMonthlyHours(activation.plan), monthlyClips=planMonthlyClips(activation.plan);
+  var monthlySeconds=planMonthlySeconds(activation.plan);
   var usage=getUsageRecord(activation.gmail,activation.expiry);
-  var monthLeft=Math.max(0,monthlyClips-usage.monthCount);
+  var monthLeft=Math.max(0,monthlySeconds-usage.usedSeconds);
   var expired=activation.expiry<=Date.now();
   var daysLeft=Math.max(0,Math.ceil((activation.expiry-Date.now())/86400000));
   box.hidden=false; removeWrap.hidden=false;
@@ -988,10 +1108,11 @@ function renderClient(){
     '<div class="muted">Gmail: <b>'+activation.gmail+'</b><br>'+
     (expired? 'Expired on <b>'+fmtDate(activation.expiry)+'</b>. Renew on WhatsApp and enter your new code below.'
             : 'Valid till <b>'+fmtDate(activation.expiry)+'</b> ('+daysLeft+' day'+(daysLeft===1?'':'s')+' left)')+'<br>'+
-    'This month: <b>'+fmtClipDuration(usage.monthCount)+' used</b> · <b>'+fmtClipDuration(monthLeft)+' left</b> of '+fmtHoursLimit(monthlyHours)+' ('+monthlyClips.toLocaleString("en-US")+' clips of 10 seconds)<br>'+
+    'This month: <b>'+fmtSeconds(usage.usedSeconds)+' used</b> · <b>'+fmtSeconds(monthLeft)+' left</b> of '+fmtHoursLimit(monthlyHours)+' ('+monthlyClips.toLocaleString("en-US")+' clips of 10 seconds, or '+imageVideosForHours(monthlyHours).toLocaleString("en-US")+' image videos of 5 seconds)<br>'+
+    'Prompt clip = 10 seconds · <b>Image video = 5 seconds</b><br>'+
     '<b>No daily limit</b> — use your hours any time, even in one day<br>'+
-    'Write 1 to 10 prompts (empty boxes ignored) · all styles · 720p &amp; 1080p · sound · caption text · ZIP download · no watermark</div>'+
-    '<div class="usage-bar" aria-label="Monthly hours used"><i style="width:'+clamp(monthlyClips?usage.monthCount/monthlyClips*100:0,0,100)+'%"></i></div>'+
+    'Write 1 to 5 prompts, or 10 with Extended Generation (empty boxes ignored) · all styles · 720p &amp; 1080p · sound · caption text · ZIP download · no watermark</div>'+
+    '<div class="usage-bar" aria-label="Monthly hours used"><i style="width:'+clamp(monthlySeconds?usage.usedSeconds/monthlySeconds*100:0,0,100)+'%"></i></div>'+
     (expired?'':'<button type="button" class="btn primary" id="client-go-studio" style="margin-top:10px">Go to studio — make clips</button>');
 }
 
@@ -1337,38 +1458,123 @@ function initApp(){
 
 
 /* ---------- scene detection ---------- */
+var ANIMAL_WORDS = {
+  cat:["cat","cats","kitten","kitty","billi"],
+  mouse:["mouse","choha","chuha","chooha","choohay","rat"],
+  rabbit:["rabbit","rabbits","bunny","khargosh"],
+  fox:["fox","lomri","lomdi"],
+  dog:["dog","dogs","puppy","pup","kutta"],
+  deer:["deer","hiran"],
+  horse:["horse","ghora"],
+  lion:["lion","sher"],
+  tiger:["tiger","cheetah"],
+  elephant:["elephant","hathi"],
+  monkey:["monkey","bandar"],
+  bear:["bear","bhalu"],
+  wolf:["wolf","bheriya"],
+  frog:["frog","mendak"],
+  duck:["duck","batakh"],
+  bird:["bird","parrot","tota","sparrow"]
+};
+var ANIMAL_NAMES = { cat:"Cat", mouse:"Mouse", rabbit:"Rabbit", fox:"Fox", dog:"Dog",
+  deer:"Deer", horse:"Horse", lion:"Lion", tiger:"Tiger", elephant:"Elephant",
+  monkey:"Monkey", bear:"Bear", wolf:"Wolf", frog:"Frog", duck:"Duck", bird:"Bird" };
+/* prey runs ahead (right), chaser behind (left) */
+var PREY_RANK = { mouse:0, rabbit:1, duck:2, frog:2, bird:2, cat:3, dog:4, fox:5,
+  wolf:6, deer:3, monkey:3, horse:4, bear:6, lion:7, tiger:7, elephant:4 };
+
 function detectScene(prompt, style){
   var p = " " + (prompt||"").toLowerCase() + " ";
   function has(words){ for(var i=0;i<words.length;i++){ if(p.indexOf(words[i])>-1) return true; } return false; }
+  function wordIndex(w){
+    var m = new RegExp("\\b"+w+"\\b").exec(p);
+    return m ? m.index : -1;
+  }
+  function chaseWordEarly(txt){ return /chase|chasing|running|bhag|daud/.test(txt); }
+  function hasW(words){ for(var i=0;i<words.length;i++){ if(wordIndex(words[i])>-1) return true; } return false; }
+  /* named animals, in the order the prompt mentions them */
+  var found = [];
+  Object.keys(ANIMAL_WORDS).forEach(function(kind){
+    var best = -1;
+    ANIMAL_WORDS[kind].forEach(function(w){
+      var i = wordIndex(w);
+      if (i>-1 && (best<0 || i<best)) best = i;
+    });
+    if (best>-1) found.push({kind:kind, at:best});
+  });
+  /* a passing mention of birds does not hijack a landscape scene */
+  if (!(has(["cartoon","animation","animated"]) || style==="cartoon" || chaseWordEarly(p)))
+    found = found.filter(function(x){ return x.kind!=="bird"; });
+  found.sort(function(a,b){ return a.at-b.at; });
+  var animals = found.map(function(x){ return x.kind; });
+
+  var jungleWord = has(["jungle"]);
+  var forestWord = (has(["forest","nature","garden","park","flowers","flower","woods"]) || hasW(["tree","trees"]));
+  var villageWord = has(["village","gaon","farm","cottage"]);
+  var cityWord = has(["city","street","traffic","building","neon city","highway","urban","town road"]);
+  var chaseWord = has(["chase","chasing","chases","running","run ","runs","bhag","daud","race","racing","pursuit","after the","behind"]);
   var f = {
     rain: has(["rain","baarish","barish","storm","thunder"]),
-    snow: has(["snow","winter","barf","frozen","ice"]),
+    snow: has(["snow","winter","barf","frozen"]) || hasW(["ice"]),
     night: has(["night","raat","midnight","moon","stars","dark"]),
     sunset: has(["sunset","sunrise","golden","evening","shaam","dusk","dawn"]),
-    car: has(["car","gta","police","chase","race","racing","bike","motorcycle","truck","drive","driving","road","street"]),
-    animal: has(["cat","dog","deer","horse","lion","tiger","elephant","bird","animal","camel","rabbit","fox","wolf","butterfly","butterflies"]),
+    animals: animals,
+    animal: animals.length>0 || has(["animal","camel","butterfly","butterflies"]),
+    chase: chaseWord && animals.length>0,
+    animalChase: animals.length>=2 || (animals.length===1 && chaseWord),
+    jungle: jungleWord,
     oldman: has(["old man","oldman","elderly","baba","grandfather","dada","lonely","alone"]),
     couple: has(["couple","love","romantic","romance","wedding","girl and boy","husband","wife"]),
-    police: has(["police","cop"])
+    police: has(["police","cop"]),
+    cartoon: has(["cartoon","animation","animated"]) || style==="cartoon"
   };
+  /* a "chase" with animals is an animal chase, never a car chase */
+  f.car = (hasW(["car","gta","police","bike","motorcycle","truck","drive","driving","road","street"]) || has(["car chase"])) &&
+          animals.length===0 ||
+          (has(["race","racing"]) && animals.length===0);
+
+  /* setting for animal scenes: jungle always wins, then village, forest, city */
+  var setting = "meadow";
+  if (jungleWord) setting = "jungle";
+  else if (villageWord) setting = "village";
+  else if (forestWord) setting = "forest";
+  else if (cityWord) setting = "city";
+  else if (style==="nature") setting = "forest";
+  else if (style==="city") setting = "city";
+  else if (animals.length) setting = "forest";
+
   var base = "landscape", name = "Golden landscape";
-  if (has(["space","rocket","planet","galaxy","astronaut","moon landing","alien","universe"])) { base="space"; name="Space journey"; }
-  else if (has(["ocean","beach","sea","wave","boat","ship","island","samandar","river","waterfall","lake shore"])) { base="ocean"; name="Ocean & beach"; }
-  else if (has(["desert","dune","cactus","sahara","camel","sand"])) { base="desert"; name="Desert dunes"; }
-  else if (has(["horror","haunted","ghost","scary","bhoot","dark house","graveyard","zombie"])) { base="horror"; name="Haunted night"; }
-  else if (has(["product","perfume","bottle","phone ad","shoe","watch ad","advertisement","commercial","brand"])) { base="product"; name="Product showcase"; }
-  else if (has(["city","gta","street","traffic","building","neon city","town road","highway","police","car chase","urban"])) { base="city"; name="City street"; }
-  else if (has(["village","gaon","farm","field","cottage","old man","elderly","story","kahani"])) { base="village"; name="Village story"; }
+  var extreme = null;
+  if (has(["space","rocket","planet","galaxy","astronaut","moon landing","alien","universe"])) extreme = ["space","Space journey"];
+  else if ((has(["ocean","beach","wave","boat","ship","island","samandar","river","waterfall","lake shore"]) || hasW(["sea"]))) extreme = ["ocean","Ocean & beach"];
+  else if ((has(["desert","dune","cactus","sahara","camel"]) || hasW(["sand"]))) extreme = ["desert","Desert dunes"];
+  else if (has(["horror","haunted","ghost","scary","bhoot","dark house","graveyard","zombie"])) extreme = ["horror","Haunted night"];
+  else if (has(["product","perfume","bottle","phone ad","shoe","watch ad","advertisement","commercial","brand"])) extreme = ["product","Product showcase"];
+
+  if (animals.length && !extreme) {
+    /* Named cartoon animals always win over village/story/city detection. */
+    base = "animals";
+    var names = animals.slice(0,3).map(function(k){ return ANIMAL_NAMES[k]; });
+    var who = names.length===1 ? names[0] :
+      names.slice(0,-1).join(", ") + " & " + names[names.length-1].toLowerCase();
+    var where = setting==="jungle" ? "jungle" : setting==="forest" ? "forest" :
+      setting==="village" ? "village" : setting==="city" ? "city" : "meadow";
+    name = who + " " + where + (f.animalChase ? " chase" : "");
+    if (animals.length===1 && !f.animalChase) name = (f.cartoon?"Cartoon ":"") + names[0].toLowerCase() + " in the " + where;
+    name = name.charAt(0).toUpperCase() + name.slice(1);
+  }
+  else if (extreme) { base = extreme[0]; name = extreme[1]; }
+  else if (jungleWord) { base="forest"; name="Jungle"; }
+  else if (villageWord || has(["old man","elderly","story","kahani","field"])) { base="village"; name="Village story"; }
   else if (has(["mountain","pahad","peak","valley","lake","hill"])) { base="mountain"; name="Mountain lake"; }
-  else if (has(["forest","jungle","tree","nature","garden","park","flower","green"])) { base="forest"; name="Forest nature"; }
-  else if (f.car) { base="city"; name="City street"; }
+  else if (forestWord) { base="forest"; name="Forest nature"; }
+  else if (cityWord || f.car) { base="city"; name="City street"; }
   else if (f.couple) { base="love"; name="Love story"; }
   else if (f.animal) { base="forest"; name="Animal in nature"; }
   else if (has(["cartoon","animation","animated","cute","kids","children"])) { base="cartoon"; name="Cartoon world"; }
-  if (has(["cartoon","animation","animated"]) && base!=="space") { f.cartoon=true; }
-  if (style==="cartoon") f.cartoon = true;
+
   if (style==="neon") { f.night = true; }
-  if (style==="city" && (base==="landscape")) { base="city"; name="City street"; }
+  if (style==="city" && base==="landscape") { base="city"; name="City street"; }
   if (style==="nature" && base==="landscape") { base="forest"; name="Forest nature"; }
   if (style==="story" && base==="landscape") { base="village"; name="Village story"; }
   if (base==="horror" || base==="space") f.night = true;
@@ -1376,7 +1582,7 @@ function detectScene(prompt, style){
   else if (f.snow) name += " · snow";
   else if (f.night && base!=="horror" && base!=="space") name += " · night";
   else if (f.sunset) name += " · sunset";
-  return { base:base, name:name, flags:f, seed:hashStr((prompt||DEFAULT_PROMPT).toLowerCase()) };
+  return { base:base, name:name, flags:f, setting:setting, seed:hashStr((prompt||DEFAULT_PROMPT).toLowerCase()) };
 }
 
 /* ---------- palettes ---------- */
@@ -1389,10 +1595,10 @@ function palette(scene, style){
   else if (f.rain) pal = { sky:["#334155","#52677d","#7d93a8"], far:"#47596b", mid:"#35485a", ground:"#24313f", accent:"#fbbf24", sun:"#e2e8f0" };
   else if (f.snow) pal = { sky:["#7fb2d9","#bcd9ee","#eef6fc"], far:"#9db8cc", mid:"#c7dbe9", ground:"#f4f9fd", accent:"#e8890c", sun:"#fff7d6" };
   else if (f.sunset || base==="desert" || base==="ocean") pal = { sky:["#2e2a63","#b34a6e","#f59e4c"], far:"#6d3a5e", mid:"#4a2c4e", ground:"#2c1e33", accent:"#ffd166", sun:"#ffdf8e" };
-  else if (base==="forest" || base==="mountain" || style==="nature") pal = { sky:["#3d8bc2","#7ec3e8","#cdeffd"], far:"#5b8a72", mid:"#3c6b52", ground:"#274d38", accent:"#ffd166", sun:"#fff3b0" };
+  else if (base==="forest" || base==="animals" || base==="mountain" || style==="nature") pal = { sky:["#2f9be0","#6fd0f5","#d8f7ff"], far:"#5ec46a", mid:"#3da34d", ground:"#2c7a3c", accent:"#ffd166", sun:"#fff3b0" };
   else if (base==="product") pal = { sky:["#14100c","#2a1f14","#4a3319"], far:"#33261a", mid:"#241a12", ground:"#171008", accent:"#f5c451", sun:"#ffe9b0" };
   else pal = { sky:["#2f6fb4","#6fb3e0","#cfeafb"], far:"#7d94ad", mid:"#54687f", ground:"#33414f", accent:"#f59e0b", sun:"#fff3b0" };
-  if (style==="cartoon") { pal.sky=["#38b6e8","#7ad9f7","#d8f7ff"]; if(!f.night){ pal.far="#5ec46a"; pal.mid="#3da34d"; pal.ground="#2c7a3c"; } pal.accent="#ff5d8f"; }
+  if (style==="cartoon" && !f.night && !f.sunset) { pal.sky=["#2fb3ec","#74dcf7","#dcf9ff"]; pal.far="#5ec46a"; pal.mid="#3da34d"; pal.ground="#2c7a3c"; pal.accent="#ff5d8f"; }
   if (style==="story" && !f.night) { pal.sky=["#7a5a8c","#c47a6d","#f2b879"]; pal.far="#7a5560"; pal.mid="#5c4048"; pal.ground="#3d2c30"; pal.accent="#ffd9a0"; }
   if (style==="neon") { pal.accent="#ff2ea6"; }
   return pal;
@@ -1775,6 +1981,928 @@ function drawButterfly(ctx,x,y,s,color,t){
   ctx.restore();
 }
 
+/* ---------- cartoon animal characters ---------- */
+var SPECIES = {
+  cat:    {body:"#f6a21e",dark:"#d97c06",light:"#fff1d6",belly:"#ffe7bd",ear:"pointy",tail:"cat",freq:11,scale:1,iris:"#2e9e5b",stripes:"#c96a10"},
+  mouse:  {body:"#a7b4c6",dark:"#7c8ca3",light:"#eef3fa",belly:"#f6f9fd",ear:"roundBig",tail:"mouse",freq:17,scale:0.72,iris:"#3a2a1c"},
+  rabbit: {body:"#f4ead9",dark:"#d9c2a4",light:"#ffffff",belly:"#ffffff",ear:"long",tail:"puff",freq:8.5,scale:0.84,iris:"#5b3a22",hop:true},
+  fox:    {body:"#f2701d",dark:"#c24e0e",light:"#fff4e6",belly:"#fff4e6",ear:"pointyDark",tail:"fox",freq:11,scale:1,iris:"#3a2a1c",blackLegs:true},
+  dog:    {body:"#ecb26c",dark:"#b97f3c",light:"#fff6e8",belly:"#fff1dc",ear:"floppy",tail:"dog",freq:11,scale:1,iris:"#4a2f18",spot:"#a96a2e"},
+  deer:   {body:"#b57f47",dark:"#8a5a30",light:"#f8ead2",belly:"#f8ead2",ear:"deer",tail:"puff",freq:10,scale:1,iris:"#3a2a1c",spots:true,antlers:true},
+  horse:  {body:"#96603a",dark:"#5f3c22",light:"#ecd6ba",belly:"#b07f52",ear:"pointy",tail:"horse",freq:10,scale:1.06,iris:"#3a2a1c",mane:"#4a2e18"},
+  lion:   {body:"#e6ac3e",dark:"#bd8422",light:"#ffecbe",belly:"#ffecbe",ear:"round",tail:"lion",freq:10,scale:1.06,iris:"#6b4510",maneBig:"#c96a10"},
+  tiger:  {body:"#f58d20",dark:"#cf6d0d",light:"#fff3e0",belly:"#fff3e0",ear:"round",tail:"cat",freq:11,scale:1.06,iris:"#2e7d4f",stripes:"#3a2a1c"},
+  elephant:{body:"#9db0c4",dark:"#7288a2",light:"#e2ebf5",belly:"#b4c3d4",ear:"elephant",tail:"thin",freq:7,scale:1.16,iris:"#26313f",trunk:true},
+  monkey: {body:"#a06c42",dark:"#6f4826",light:"#f4dfc2",belly:"#f4dfc2",ear:"round",tail:"monkey",freq:12,scale:0.86,iris:"#3a2a1c",faceLight:true},
+  bear:   {body:"#90643f",dark:"#63422a",light:"#ecd4b6",belly:"#cda87c",ear:"round",tail:"puff",freq:9,scale:1.08,iris:"#2e1f12"},
+  wolf:   {body:"#8494ab",dark:"#55637a",light:"#e9eff7",belly:"#e2eaf4",ear:"pointy",tail:"fox",freq:11,scale:1,iris:"#2e4a6b"},
+  frog:   {body:"#52c45e",dark:"#2f9440",light:"#dcf8c9",belly:"#efffd9",ear:"frog",tail:"none",freq:8,scale:0.72,iris:"#26313f",hop:true},
+  duck:   {body:"#ffd94d",dark:"#efa91f",light:"#fff6cf",belly:"#fff6cf",ear:"none",tail:"duck",freq:14,scale:0.76,iris:"#3a2a1c",beak:true,wing:true},
+  bird:   {body:"#4db6e8",dark:"#2b84b8",light:"#e6f6ff",belly:"#ffffff",ear:"none",tail:"bird",freq:14,scale:0.76,iris:"#26313f",beak:true,wing:true}
+};
+function ell(ctx,x,y,rx,ry,rot){ ctx.beginPath(); ctx.ellipse(x,y,rx,ry,rot||0,0,Math.PI*2); }
+function bodyGrad(ctx,s,top,mid,bot){
+  var g=ctx.createLinearGradient(0,-s*0.95,0,0);
+  g.addColorStop(0,top); g.addColorStop(0.55,mid); g.addColorStop(1,bot);
+  return g;
+}
+
+function drawCartoonAnimal(ctx,kind,x,groundY,s,t,phase){
+  var c=SPECIES[kind]||SPECIES.cat;
+  var a=t*c.freq+phase;
+  var hopLift=c.hop? Math.abs(Math.sin(a)) : 0;
+  var bob=c.hop? hopLift*s*0.34 : Math.abs(Math.sin(a+0.6))*s*0.065;
+  var pitch=c.hop? Math.cos(a)*0.16 : Math.sin(a)*0.045;
+  var stretch=1+(c.hop? Math.sin(a*2)*0.03 : Math.sin(a)*0.035);
+  /* soft shadow */
+  var shScale=1-hopLift*0.35-(bob/s)*0.5;
+  var sg=ctx.createRadialGradient(x,groundY+s*0.03,0,x,groundY+s*0.03,s*0.55*shScale);
+  sg.addColorStop(0,"rgba(10,30,15,"+(0.34-hopLift*0.14)+")");
+  sg.addColorStop(1,"rgba(10,30,15,0)");
+  ctx.fillStyle=sg; ell(ctx,x,groundY+s*0.03,s*0.55*shScale,s*0.10*shScale); ctx.fill();
+
+  ctx.save();
+  ctx.translate(x,groundY-bob);
+  ctx.rotate(pitch*0.55);
+  ctx.scale(stretch,2-stretch>1.06?1:1-(stretch-1)*0.7);
+  ctx.lineCap="round"; ctx.lineJoin="round";
+  var outline="rgba(74,44,16,0.30)";
+
+  function leg(hipX,off,color,width,footColor){
+    var aa=a+off;
+    var footX,footY;
+    if (c.hop){
+      footX=hipX+(hopLift>0.45? -s*0.10 : s*0.16)+Math.cos(aa)*s*0.08;
+      footY=-s*0.04-(1-hopLift)*s*0.02;
+    } else {
+      footX=hipX+Math.cos(aa)*s*0.35;
+      footY=-s*0.035-Math.max(0,Math.sin(aa))*s*0.23;
+    }
+    var kneeX=(hipX+footX)/2+s*0.09, kneeY=(-s*0.40+footY)/2+s*0.03;
+    ctx.strokeStyle=color; ctx.lineWidth=width;
+    ctx.beginPath(); ctx.moveTo(hipX,-s*0.40); ctx.quadraticCurveTo(kneeX,kneeY,footX,footY); ctx.stroke();
+    ctx.fillStyle=footColor||color;
+    ell(ctx,footX+s*0.045,footY+s*0.01,s*0.105,s*0.052); ctx.fill();
+    ctx.strokeStyle=outline; ctx.lineWidth=s*0.014;
+    ctx.beginPath(); ctx.moveTo(footX+s*0.09,footY-s*0.02); ctx.lineTo(footX+s*0.09,footY+s*0.035); ctx.stroke();
+  }
+  function thinLeg(hipX,off,color){
+    var aa=a+off;
+    var footX=hipX+Math.cos(aa)*s*0.26, footY=-s*0.02-Math.max(0,Math.sin(aa))*s*0.16;
+    ctx.strokeStyle=color; ctx.lineWidth=s*0.045;
+    ctx.beginPath(); ctx.moveTo(hipX,-s*0.34); ctx.lineTo(footX,footY); ctx.stroke();
+    ctx.fillStyle=color;
+    ctx.beginPath(); ctx.moveTo(footX-s*0.05,footY+s*0.03); ctx.lineTo(footX+s*0.16,footY+s*0.03);
+    ctx.lineTo(footX+s*0.05,footY-s*0.035); ctx.closePath(); ctx.fill();
+  }
+
+  /* ---- tail (behind body) ---- */
+  var wave=Math.sin(t*6+phase)*s*0.07;
+  if (c.tail==="cat"){
+    ctx.strokeStyle=c.body; ctx.lineWidth=s*0.15;
+    ctx.beginPath(); ctx.moveTo(-s*0.42,-s*0.55);
+    ctx.quadraticCurveTo(-s*0.78,-s*0.72,-s*0.72+wave,-s*1.12); ctx.stroke();
+    ctx.strokeStyle=c.stripes||c.dark; ctx.lineWidth=s*0.155;
+    [-0.86,-1.0].forEach(function(ty,i){
+      ctx.beginPath(); ctx.moveTo(-s*0.76+wave*(i*0.6),s*ty); ctx.lineTo(-s*0.63+wave*(i*0.6),s*(ty+0.05)); ctx.stroke();
+    });
+    ctx.fillStyle=c.light; circle(ctx,-s*0.72+wave,-s*1.12,s*0.075); ctx.fill();
+  } else if (c.tail==="mouse"){
+    for(var ti=0;ti<7;ti++){
+      var tt=ti/6;
+      var tx=-s*0.40-tt*s*0.62, ty=-s*0.42-Math.sin(tt*2.6+t*7+phase)*s*0.10-tt*s*0.06;
+      ctx.fillStyle=ti%2? "#f2a7b8":"#f7bcc9";
+      circle(ctx,tx,ty,s*(0.045-tt*0.026)); ctx.fill();
+    }
+  } else if (c.tail==="fox"){
+    ctx.save(); ctx.translate(-s*0.44,-s*0.58); ctx.rotate(-0.5+Math.sin(t*5+phase)*0.14);
+    var tg=ctx.createLinearGradient(0,0,-s*0.55,0);
+    tg.addColorStop(0,c.body); tg.addColorStop(0.62,c.body); tg.addColorStop(0.8,c.light); tg.addColorStop(1,c.light);
+    ctx.fillStyle=tg;
+    ctx.beginPath(); ctx.moveTo(0,-s*0.13);
+    ctx.quadraticCurveTo(-s*0.42,-s*0.30,-s*0.58,0);
+    ctx.quadraticCurveTo(-s*0.42,s*0.30,0,s*0.13);
+    ctx.quadraticCurveTo(s*0.08,0,0,-s*0.13); ctx.fill();
+    ctx.strokeStyle=outline; ctx.lineWidth=s*0.016; ctx.stroke();
+    ctx.restore();
+  } else if (c.tail==="dog"){
+    ctx.strokeStyle=c.body; ctx.lineWidth=s*0.13;
+    ctx.beginPath(); ctx.moveTo(-s*0.42,-s*0.58);
+    ctx.quadraticCurveTo(-s*0.66,-s*0.86,-s*0.52+Math.sin(t*13+phase)*s*0.12,-s*1.02); ctx.stroke();
+    ctx.fillStyle=c.light; circle(ctx,-s*0.52+Math.sin(t*13+phase)*s*0.12,-s*1.02,s*0.07); ctx.fill();
+  } else if (c.tail==="puff"){
+    ctx.fillStyle=c.light;
+    circle(ctx,-s*0.46,-s*0.52,s*0.13); ctx.fill();
+    circle(ctx,-s*0.52,-s*0.62,s*0.10); ctx.fill();
+    circle(ctx,-s*0.40,-s*0.63,s*0.09); ctx.fill();
+  } else if (c.tail==="horse"){
+    ctx.strokeStyle=c.mane||c.dark; ctx.lineWidth=s*0.14;
+    ctx.beginPath(); ctx.moveTo(-s*0.44,-s*0.62);
+    ctx.quadraticCurveTo(-s*0.68,-s*0.40,-s*0.60+wave,-s*0.08); ctx.stroke();
+  } else if (c.tail==="lion"){
+    ctx.strokeStyle=c.body; ctx.lineWidth=s*0.09;
+    ctx.beginPath(); ctx.moveTo(-s*0.44,-s*0.55);
+    ctx.quadraticCurveTo(-s*0.74,-s*0.66,-s*0.70+wave,-s*0.98); ctx.stroke();
+    ctx.fillStyle=c.maneBig||c.dark; circle(ctx,-s*0.70+wave,-s*1.0,s*0.11); ctx.fill();
+  } else if (c.tail==="monkey"){
+    ctx.strokeStyle=c.dark; ctx.lineWidth=s*0.07;
+    ctx.beginPath(); ctx.moveTo(-s*0.42,-s*0.55);
+    ctx.quadraticCurveTo(-s*0.85,-s*0.75,-s*0.78+wave,-s*1.08);
+    ctx.quadraticCurveTo(-s*0.74+wave,-s*1.24,-s*0.58+wave,-s*1.16); ctx.stroke();
+  } else if (c.tail==="thin"){
+    ctx.strokeStyle=c.dark; ctx.lineWidth=s*0.05;
+    ctx.beginPath(); ctx.moveTo(-s*0.46,-s*0.60);
+    ctx.quadraticCurveTo(-s*0.56,-s*0.36,-s*0.50+wave,-s*0.16); ctx.stroke();
+    ctx.fillStyle=c.dark; circle(ctx,-s*0.50+wave,-s*0.14,s*0.06); ctx.fill();
+  } else if (c.tail==="duck"||c.tail==="bird"){
+    ctx.fillStyle=c.dark;
+    for(var fi=-1;fi<=1;fi++){
+      ctx.save(); ctx.translate(-s*0.40,-s*0.60); ctx.rotate(fi*0.38+Math.sin(t*9+phase)*0.08);
+      ell(ctx,-s*0.16,0,s*0.19,s*0.06); ctx.fill(); ctx.restore();
+    }
+  }
+
+  /* ---- far legs ---- */
+  var legW = c.trunk? s*0.21 : s*0.115;
+  var farColor = c.blackLegs? "#4a3220" : c.dark;
+  var nearColor = c.blackLegs? "#5b3d26" : c.body;
+  if (c.beak){ thinLeg(-s*0.10,0.4,"#f08c1e"); }
+  else if (kind==="frog"){
+    ctx.fillStyle=c.dark; ell(ctx,-s*0.34,-s*0.30,s*0.24,s*0.15,-0.5); ctx.fill();
+    ell(ctx,-s*0.30,-s*0.05,s*0.20,s*0.055); ctx.fill();
+  }
+  else { leg(-s*0.30,2.7+0.5,farColor,legW,c.light); leg(s*0.27,0.5,farColor,legW,c.light); }
+
+  /* ---- body ---- */
+  var bodyRx=s*(kind==="mouse"?0.44:kind==="rabbit"?0.41:0.47);
+  var bodyRy=s*(c.trunk?0.36:0.305);
+  var bodyCy=-s*0.52;
+  ctx.fillStyle=bodyGrad(ctx,s,c.light,c.body,c.dark);
+  ell(ctx,0,bodyCy,bodyRx,bodyRy); ctx.fill();
+  ctx.save();
+  ell(ctx,0,bodyCy,bodyRx,bodyRy); ctx.clip();
+  /* belly */
+  ctx.fillStyle=c.belly; ctx.globalAlpha=0.95;
+  ell(ctx,s*0.10,bodyCy+s*0.17,bodyRx*0.72,bodyRy*0.62); ctx.fill();
+  ctx.globalAlpha=1;
+  if (c.stripes){
+    ctx.strokeStyle=c.stripes; ctx.globalAlpha=0.75; ctx.lineWidth=s*0.055;
+    [-0.30,-0.13,0.04,0.20].forEach(function(sx){
+      ctx.beginPath(); ctx.moveTo(s*sx,bodyCy-bodyRy*1.05);
+      ctx.quadraticCurveTo(s*(sx+0.07),bodyCy-bodyRy*0.2,s*sx,bodyCy+bodyRy*0.45); ctx.stroke();
+    });
+    ctx.globalAlpha=1;
+  }
+  if (c.spots){
+    ctx.fillStyle="rgba(255,244,220,0.9)";
+    [[-0.28,-0.66],[-0.08,-0.74],[0.14,-0.64],[-0.18,-0.50],[0.05,-0.46]].forEach(function(sp){
+      ell(ctx,s*sp[0],s*sp[1],s*0.055,s*0.04); ctx.fill();
+    });
+  }
+  if (c.spot){
+    ctx.fillStyle=c.spot; ctx.globalAlpha=0.85;
+    ell(ctx,-s*0.16,bodyCy-s*0.10,s*0.20,s*0.15,0.4); ctx.fill();
+    ctx.globalAlpha=1;
+  }
+  /* glossy top light */
+  ctx.fillStyle="rgba(255,255,255,0.28)";
+  ell(ctx,-s*0.08,bodyCy-bodyRy*0.62,bodyRx*0.55,bodyRy*0.30,-0.15); ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle=outline; ctx.lineWidth=s*0.018;
+  ell(ctx,0,bodyCy,bodyRx,bodyRy); ctx.stroke();
+  /* chest fluff */
+  ctx.fillStyle=c.light;
+  circle(ctx,s*0.40,-s*0.44,s*0.11); ctx.fill();
+  circle(ctx,s*0.34,-s*0.34,s*0.09); ctx.fill();
+
+  /* wing */
+  if (c.wing){
+    ctx.save(); ctx.translate(-s*0.02,-s*0.56); ctx.rotate(-0.35+Math.sin(t*13+phase)*0.4);
+    ctx.fillStyle=c.dark; ell(ctx,-s*0.10,0,s*0.27,s*0.13,-0.25); ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,0.35)"; ell(ctx,-s*0.14,-s*0.04,s*0.18,s*0.06,-0.25); ctx.fill();
+    ctx.restore();
+  }
+
+  /* ---- near legs ---- */
+  if (c.beak){ thinLeg(s*0.08,0.4+Math.PI,"#f59e0b"); }
+  else if (kind==="frog"){
+    ctx.fillStyle=c.body; ell(ctx,-s*0.26,-s*0.28,s*0.26,s*0.16,-0.5); ctx.fill();
+    ctx.strokeStyle=outline; ctx.lineWidth=s*0.015; ell(ctx,-s*0.26,-s*0.28,s*0.26,s*0.16,-0.5); ctx.stroke();
+    ctx.fillStyle=c.light; ell(ctx,-s*0.18,-s*0.045,s*0.22,s*0.06); ctx.fill();
+    ctx.strokeStyle=c.dark; ctx.lineWidth=s*0.07;
+    ctx.beginPath(); ctx.moveTo(s*0.30,-s*0.36); ctx.lineTo(s*0.42,-s*0.04); ctx.stroke();
+    ctx.fillStyle=c.light; ell(ctx,s*0.46,-s*0.035,s*0.10,s*0.045); ctx.fill();
+  }
+  else if (kind==="rabbit"){
+    /* big hind foot + small front paws */
+    ctx.fillStyle=c.body; ell(ctx,-s*0.28,-s*0.34,s*0.24,s*0.17,-0.45); ctx.fill();
+    ctx.strokeStyle=outline; ctx.lineWidth=s*0.015; ell(ctx,-s*0.28,-s*0.34,s*0.24,s*0.17,-0.45); ctx.stroke();
+    ctx.fillStyle=c.light;
+    ell(ctx,-s*0.16+(hopLift>0.5?-s*0.12:s*0.05),-s*0.045,s*0.24,s*0.065); ctx.fill();
+    leg(s*0.26,0.2,c.body,s*0.09,c.light);
+  }
+  else { leg(-s*0.30,2.7,nearColor,legW,c.light); leg(s*0.28,0,nearColor,legW,c.light); }
+  if (c.trunk){
+    ctx.fillStyle=c.light;
+    [-0.30,0.28].forEach(function(lx){
+      for(var tn=-1;tn<=1;tn++){ circle(ctx,s*lx+tn*s*0.055,-s*0.035,s*0.028); ctx.fill(); }
+    });
+  }
+
+  /* ---- head ---- */
+  var hx=s*0.52, hy=-s*0.80, hr=s*(c.trunk?0.34:kind==="mouse"?0.275:0.29);
+  if (kind==="frog"){ hx=s*0.42; hy=-s*0.72; hr=s*0.30; }
+  var headBob=Math.sin(a+0.9)*s*0.02;
+  hy+=headBob;
+  /* mane behind head */
+  if (c.maneBig){
+    ctx.fillStyle=c.maneBig;
+    for(var mi=0;mi<14;mi++){
+      var ma=mi/14*Math.PI*2+Math.sin(t*4+phase)*0.03;
+      circle(ctx,hx+Math.cos(ma)*hr*1.12,hy+Math.sin(ma)*hr*1.12,hr*0.42); ctx.fill();
+    }
+    ctx.fillStyle=c.dark;
+    for(var mj=0;mj<14;mj+=2){
+      var mb=mj/14*Math.PI*2+0.22;
+      circle(ctx,hx+Math.cos(mb)*hr*1.22,hy+Math.sin(mb)*hr*1.22,hr*0.26); ctx.fill();
+    }
+  }
+  if (c.mane){
+    ctx.fillStyle=c.mane;
+    ctx.beginPath(); ctx.moveTo(hx-hr*0.4,hy-hr*1.05);
+    ctx.quadraticCurveTo(hx-hr*1.5,hy-hr*0.2,hx-hr*1.35,hy+hr*1.25);
+    ctx.quadraticCurveTo(hx-hr*0.75,hy+hr*0.7,hx-hr*0.55,hy-hr*0.2);
+    ctx.closePath(); ctx.fill();
+  }
+  /* ears behind head */
+  function pointyEar(ex,ey,rot,scale,inner){
+    ctx.save(); ctx.translate(ex,ey); ctx.rotate(rot); ctx.scale(scale,scale);
+    ctx.fillStyle=c.ear==="pointyDark"? "#4a3220":c.body;
+    ctx.beginPath(); ctx.moveTo(-s*0.11,s*0.08);
+    ctx.quadraticCurveTo(-s*0.10,-s*0.16,0,-s*0.24);
+    ctx.quadraticCurveTo(s*0.12,-s*0.13,s*0.11,s*0.08);
+    ctx.quadraticCurveTo(0,s*0.14,-s*0.11,s*0.08); ctx.fill();
+    ctx.strokeStyle=outline; ctx.lineWidth=s*0.016; ctx.stroke();
+    if (inner){ ctx.fillStyle="#ffb3c7";
+      ctx.beginPath(); ctx.moveTo(-s*0.055,s*0.05);
+      ctx.quadraticCurveTo(-s*0.045,-s*0.10,0,-s*0.16);
+      ctx.quadraticCurveTo(s*0.06,-s*0.08,s*0.055,s*0.05);
+      ctx.quadraticCurveTo(0,s*0.09,-s*0.055,s*0.05); ctx.fill(); }
+    ctx.restore();
+  }
+  function roundEar(ex,ey,r,innerColor){
+    ctx.fillStyle=c.body; circle(ctx,ex,ey,r); ctx.fill();
+    ctx.strokeStyle=outline; ctx.lineWidth=s*0.016; circle(ctx,ex,ey,r); ctx.stroke();
+    ctx.fillStyle=innerColor||"#ffb3c7"; circle(ctx,ex,ey,r*0.58); ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,0.45)"; circle(ctx,ex-r*0.25,ey-r*0.3,r*0.2); ctx.fill();
+  }
+  var earFlop=Math.sin(a+1.4)*0.10;
+  if (c.ear==="pointy"||c.ear==="pointyDark"){
+    pointyEar(hx-hr*0.55,hy-hr*0.78,-0.28+earFlop,0.92,true);
+    pointyEar(hx+hr*0.38,hy-hr*0.92,0.16+earFlop,1.05,true);
+  } else if (c.ear==="roundBig"){
+    roundEar(hx-hr*0.72,hy-hr*0.72,s*0.165);
+    roundEar(hx+hr*0.30,hy-hr*1.0,s*0.185);
+  } else if (c.ear==="round"){
+    roundEar(hx-hr*0.68,hy-hr*0.70,s*0.105,c.faceLight?c.light:"#ffb3c7");
+    roundEar(hx+hr*0.42,hy-hr*0.92,s*0.115,c.faceLight?c.light:"#ffb3c7");
+  } else if (c.ear==="long"){
+    [-0.45,0.28].forEach(function(off,i){
+      ctx.save(); ctx.translate(hx+hr*off,hy-hr*0.85);
+      ctx.rotate(-0.55+Math.sin(a+1.2+i*0.7)*0.22);
+      ctx.fillStyle=i? c.body:c.dark;
+      ell(ctx,0,-s*0.24,s*0.085,s*0.27); ctx.fill();
+      ctx.strokeStyle=outline; ctx.lineWidth=s*0.015; ell(ctx,0,-s*0.24,s*0.085,s*0.27); ctx.stroke();
+      ctx.fillStyle="#ffb3c7"; ell(ctx,0,-s*0.24,s*0.045,s*0.20); ctx.fill();
+      ctx.restore();
+    });
+  } else if (c.ear==="floppy"){
+    ctx.save(); ctx.translate(hx-hr*0.55,hy-hr*0.55);
+    ctx.rotate(0.25+Math.sin(a+1.6)*0.30);
+    ctx.fillStyle=c.spot||c.dark;
+    ell(ctx,-s*0.05,s*0.14,s*0.115,s*0.24,0.25); ctx.fill();
+    ctx.strokeStyle=outline; ctx.lineWidth=s*0.016; ell(ctx,-s*0.05,s*0.14,s*0.115,s*0.24,0.25); ctx.stroke();
+    ctx.restore();
+  } else if (c.ear==="deer"){
+    roundEar(hx-hr*0.75,hy-hr*0.55,s*0.10);
+    if (c.antlers){
+      ctx.strokeStyle="#7a5230"; ctx.lineCap="round";
+      [[-0.35,0],[0.15,0.06]].forEach(function(o){
+        ctx.lineWidth=s*0.045;
+        ctx.beginPath(); ctx.moveTo(hx+hr*o[0],hy-hr*0.85);
+        ctx.quadraticCurveTo(hx+hr*(o[0]-0.25),hy-hr*1.45,hx+hr*(o[0]-0.55),hy-hr*1.75); ctx.stroke();
+        ctx.lineWidth=s*0.035;
+        ctx.beginPath(); ctx.moveTo(hx+hr*(o[0]-0.18),hy-hr*1.3);
+        ctx.lineTo(hx+hr*(o[0]+0.12),hy-hr*1.62); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(hx+hr*(o[0]-0.38),hy-hr*1.58);
+        ctx.lineTo(hx+hr*(o[0]-0.30),hy-hr*1.95); ctx.stroke();
+      });
+    }
+  } else if (c.ear==="elephant"){
+    ctx.save(); ctx.translate(hx-hr*0.55,hy-hr*0.1); ctx.rotate(Math.sin(t*4+phase)*0.10);
+    ctx.fillStyle=c.dark; ell(ctx,-s*0.10,0,s*0.24,s*0.32,0.25); ctx.fill();
+    ctx.fillStyle="#e8c9cf"; ell(ctx,-s*0.08,s*0.02,s*0.16,s*0.23,0.25); ctx.fill();
+    ctx.restore();
+  }
+
+  /* head ball */
+  var hg=ctx.createRadialGradient(hx-hr*0.35,hy-hr*0.45,hr*0.2,hx,hy,hr*1.25);
+  hg.addColorStop(0,c.light); hg.addColorStop(0.45,c.body); hg.addColorStop(1,c.dark);
+  ctx.fillStyle=hg; circle(ctx,hx,hy,hr); ctx.fill();
+  ctx.strokeStyle=outline; ctx.lineWidth=s*0.018; circle(ctx,hx,hy,hr); ctx.stroke();
+  if (c.faceLight){
+    ctx.fillStyle=c.light;
+    ell(ctx,hx+hr*0.18,hy+hr*0.08,hr*0.72,hr*0.78); ctx.fill();
+  }
+  if (c.spot && kind==="dog"){
+    ctx.fillStyle=c.spot; ctx.globalAlpha=0.9;
+    ell(ctx,hx-hr*0.42,hy-hr*0.42,hr*0.5,hr*0.42,0.5); ctx.fill();
+    ctx.globalAlpha=1;
+  }
+  if (c.stripes){
+    ctx.strokeStyle=c.stripes; ctx.globalAlpha=0.8; ctx.lineWidth=s*0.035; ctx.lineCap="round";
+    [-0.3,0,0.3].forEach(function(off){
+      ctx.beginPath(); ctx.moveTo(hx+hr*off,hy-hr*0.98);
+      ctx.lineTo(hx+hr*off*0.8,hy-hr*0.66); ctx.stroke();
+    });
+    ctx.globalAlpha=1;
+  }
+  /* cheeks / muzzle */
+  var muzzleX=hx+hr*0.52, muzzleY=hy+hr*0.34;
+  if (kind==="mouse"){
+    ctx.fillStyle=c.light;
+    ctx.beginPath(); ctx.moveTo(hx+hr*0.25,hy-hr*0.05);
+    ctx.quadraticCurveTo(hx+hr*1.35,hy+hr*0.28,hx+hr*1.42,hy+hr*0.42);
+    ctx.quadraticCurveTo(hx+hr*0.9,hy+hr*0.78,hx+hr*0.2,hy+hr*0.72);
+    ctx.closePath(); ctx.fill();
+    muzzleX=hx+hr*1.05; muzzleY=hy+hr*0.42;
+  } else if (kind==="fox"||kind==="wolf"){
+    ctx.fillStyle=c.light;
+    ctx.beginPath(); ctx.moveTo(hx-hr*0.15,hy+hr*0.15);
+    ctx.quadraticCurveTo(hx+hr*0.7,hy+hr*0.05,hx+hr*1.38,hy+hr*0.42);
+    ctx.quadraticCurveTo(hx+hr*0.75,hy+hr*0.92,hx-hr*0.05,hy+hr*0.95);
+    ctx.quadraticCurveTo(hx-hr*0.55,hy+hr*0.55,hx-hr*0.15,hy+hr*0.15);
+    ctx.fill();
+    muzzleX=hx+hr*1.02; muzzleY=hy+hr*0.45;
+  } else if (!c.beak && !c.trunk && kind!=="frog"){
+    ctx.fillStyle=c.light;
+    ell(ctx,muzzleX,muzzleY,hr*0.58,hr*0.44); ctx.fill();
+    ell(ctx,hx+hr*0.08,hy+hr*0.48,hr*0.5,hr*0.4); ctx.fill();
+  }
+  /* blush */
+  ctx.fillStyle="rgba(255,120,150,0.45)";
+  ell(ctx,hx-hr*0.28,hy+hr*0.38,hr*0.24,hr*0.15); ctx.fill();
+
+  /* trunk / beak */
+  if (c.trunk){
+    var sway=Math.sin(t*4.5+phase)*s*0.05;
+    ctx.strokeStyle=c.body; ctx.lineWidth=s*0.17;
+    ctx.beginPath(); ctx.moveTo(hx+hr*0.72,hy+hr*0.25);
+    ctx.quadraticCurveTo(hx+hr*1.25+sway,hy+hr*0.95,hx+hr*1.02+sway,hy+hr*1.62); ctx.stroke();
+    ctx.strokeStyle=c.dark; ctx.lineWidth=s*0.03; ctx.globalAlpha=0.5;
+    [0.75,1.05,1.35].forEach(function(off){
+      ctx.beginPath(); ctx.moveTo(hx+hr*(0.95+off*0.12)+sway*off*0.6,hy+hr*off);
+      ctx.lineTo(hx+hr*(1.18+off*0.1)+sway*off*0.6,hy+hr*(off+0.08)); ctx.stroke();
+    });
+    ctx.globalAlpha=1;
+    ctx.fillStyle="#fff8ea";
+    ctx.beginPath(); ctx.moveTo(hx+hr*0.55,hy+hr*0.78);
+    ctx.quadraticCurveTo(hx+hr*1.05,hy+hr*1.0,hx+hr*1.12,hy+hr*0.82);
+    ctx.quadraticCurveTo(hx+hr*0.8,hy+hr*0.72,hx+hr*0.55,hy+hr*0.78); ctx.fill();
+  }
+  if (c.beak){
+    var openB=0.5+0.5*Math.sin(t*7+phase);
+    ctx.fillStyle="#f59e0b";
+    ctx.beginPath(); ctx.moveTo(hx+hr*0.55,hy+hr*0.05);
+    ctx.quadraticCurveTo(hx+hr*1.45,hy+hr*0.18,hx+hr*1.5,hy+hr*0.34);
+    ctx.quadraticCurveTo(hx+hr*0.95,hy+hr*0.42,hx+hr*0.55,hy+hr*0.36); ctx.closePath(); ctx.fill();
+    ctx.fillStyle="#e07f10";
+    ctx.beginPath(); ctx.moveTo(hx+hr*0.55,hy+hr*0.38);
+    ctx.quadraticCurveTo(hx+hr*1.2,hy+hr*(0.42+openB*0.22),hx+hr*1.42,hy+hr*(0.4+openB*0.3));
+    ctx.quadraticCurveTo(hx+hr*0.9,hy+hr*0.62,hx+hr*0.55,hy+hr*0.55); ctx.closePath(); ctx.fill();
+    if (kind==="bird"){
+      ctx.strokeStyle=c.dark; ctx.lineWidth=s*0.05;
+      ctx.beginPath(); ctx.moveTo(hx-hr*0.1,hy-hr*0.95);
+      ctx.quadraticCurveTo(hx-hr*0.35,hy-hr*1.35,hx-hr*0.62,hy-hr*1.3); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(hx+hr*0.12,hy-hr*0.98);
+      ctx.quadraticCurveTo(hx-hr*0.05,hy-hr*1.42,hx-hr*0.3,hy-hr*1.48); ctx.stroke();
+    } else {
+      ctx.strokeStyle=c.dark; ctx.lineWidth=s*0.045;
+      ctx.beginPath(); ctx.moveTo(hx-hr*0.05,hy-hr*0.98);
+      ctx.quadraticCurveTo(hx-hr*0.2,hy-hr*1.3,hx-hr*0.45,hy-hr*1.32); ctx.stroke();
+    }
+  }
+
+  /* nose + mouth */
+  if (!c.beak && !c.trunk && kind!=="frog"){
+    var noseColor=(kind==="cat"||kind==="mouse"||kind==="rabbit")? "#ff7d9c":"#2b2118";
+    ctx.fillStyle=noseColor;
+    ell(ctx,muzzleX+hr*0.42,muzzleY-hr*0.10,hr*0.17,hr*0.125); ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,0.65)";
+    ell(ctx,muzzleX+hr*0.36,muzzleY-hr*0.16,hr*0.06,hr*0.04,-0.5); ctx.fill();
+    if (kind==="rabbit"){
+      ctx.strokeStyle="#8a6a4a"; ctx.lineWidth=s*0.025;
+      ctx.beginPath(); ctx.moveTo(muzzleX+hr*0.3,muzzleY+hr*0.05);
+      ctx.quadraticCurveTo(muzzleX+hr*0.42,muzzleY+hr*0.22,muzzleX+hr*0.55,muzzleY+hr*0.12); ctx.stroke();
+      ctx.fillStyle="#ffffff";
+      rr(ctx,muzzleX+hr*0.22,muzzleY+hr*0.20,hr*0.30,hr*0.34,hr*0.06); ctx.fill();
+      ctx.strokeStyle="rgba(120,90,60,0.5)"; ctx.lineWidth=s*0.018;
+      rr(ctx,muzzleX+hr*0.22,muzzleY+hr*0.20,hr*0.30,hr*0.34,hr*0.06); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(muzzleX+hr*0.37,muzzleY+hr*0.20); ctx.lineTo(muzzleX+hr*0.37,muzzleY+hr*0.54); ctx.stroke();
+    } else if (kind==="mouse"){
+      ctx.fillStyle="#7c2d3e";
+      ell(ctx,muzzleX+hr*0.18,muzzleY+hr*0.34,hr*0.13,hr*0.16); ctx.fill();
+      ctx.fillStyle="#ff9db4";
+      ell(ctx,muzzleX+hr*0.18,muzzleY+hr*0.42,hr*0.08,hr*0.07); ctx.fill();
+    } else {
+      /* open panting mouth + tongue */
+      var pant=0.75+0.25*Math.sin(t*9+phase);
+      ctx.fillStyle="#7c2d3e";
+      ell(ctx,muzzleX+hr*0.12,muzzleY+hr*0.30,hr*0.26,hr*0.20*pant,0.25); ctx.fill();
+      ctx.fillStyle="#ff8fab";
+      ell(ctx,muzzleX+hr*0.20,muzzleY+hr*0.44,hr*0.15,hr*0.10*pant,0.4); ctx.fill();
+      ctx.fillStyle="#ffffff";
+      ctx.beginPath(); ctx.moveTo(muzzleX-hr*0.02,muzzleY+hr*0.16);
+      ctx.lineTo(muzzleX+hr*0.10,muzzleY+hr*0.16); ctx.lineTo(muzzleX+hr*0.04,muzzleY+hr*0.34);
+      ctx.closePath(); ctx.fill();
+    }
+  }
+  if (kind==="frog"){
+    ctx.strokeStyle="#1e6b34"; ctx.lineWidth=s*0.04;
+    ctx.beginPath(); ctx.arc(hx+hr*0.15,hy+hr*0.12,hr*0.62,0.25,Math.PI*0.72); ctx.stroke();
+    ctx.fillStyle="rgba(255,120,150,0.55)";
+    ell(ctx,hx-hr*0.55,hy+hr*0.42,hr*0.24,hr*0.15); ctx.fill();
+    ell(ctx,hx+hr*0.72,hy+hr*0.42,hr*0.2,hr*0.13); ctx.fill();
+  }
+  /* whiskers */
+  if (kind==="cat"||kind==="mouse"||kind==="tiger"){
+    ctx.strokeStyle="rgba(255,255,255,0.9)"; ctx.lineWidth=s*0.02;
+    for(var wi=-1;wi<=1;wi++){
+      var wy=muzzleY+wi*hr*0.13+Math.sin(t*8+wi)*s*0.008;
+      ctx.beginPath(); ctx.moveTo(muzzleX+hr*0.18,wy);
+      ctx.quadraticCurveTo(muzzleX+hr*0.75,wy+wi*hr*0.16,muzzleX+hr*1.15,wy+wi*hr*0.34); ctx.stroke();
+    }
+  }
+
+  /* eyes (two, cute 3/4 view) with highlights + blink */
+  var blink=((t*0.55+phase)%3.4)>3.28? 0.12:1;
+  function eye(ex,ey,scale,lookBack){
+    ctx.fillStyle="#ffffff";
+    ell(ctx,ex,ey,hr*0.21*scale,hr*0.27*scale*blink); ctx.fill();
+    ctx.strokeStyle=outline; ctx.lineWidth=s*0.014;
+    ell(ctx,ex,ey,hr*0.21*scale,hr*0.27*scale*blink); ctx.stroke();
+    if (blink>0.5){
+      var lx=ex+(lookBack?-hr*0.05:hr*0.06)*scale, ly=ey+hr*0.02;
+      ctx.fillStyle=c.iris; circle(ctx,lx,ly,hr*0.135*scale); ctx.fill();
+      ctx.fillStyle="#14100c"; circle(ctx,lx,ly,hr*0.075*scale); ctx.fill();
+      ctx.fillStyle="#ffffff";
+      circle(ctx,lx-hr*0.045*scale,ly-hr*0.06*scale,hr*0.045*scale); ctx.fill();
+      circle(ctx,lx+hr*0.05*scale,ly+hr*0.055*scale,hr*0.026*scale); ctx.fill();
+    }
+  }
+  if (kind==="frog"){
+    [-0.42,0.42].forEach(function(off){
+      ctx.fillStyle=c.body; circle(ctx,hx+hr*off,hy-hr*0.92,hr*0.34); ctx.fill();
+      ctx.strokeStyle=outline; ctx.lineWidth=s*0.016; circle(ctx,hx+hr*off,hy-hr*0.92,hr*0.34); ctx.stroke();
+      eye(hx+hr*off,hy-hr*0.92,1.05,false);
+    });
+  } else {
+    var lookBack=(kind==="mouse"||kind==="rabbit");
+    eye(hx+hr*0.52,hy-hr*0.18,0.82,lookBack);
+    eye(hx+hr*0.02,hy-hr*0.22,1.12,lookBack);
+    /* brow: determined chaser / scared prey */
+    ctx.strokeStyle="rgba(60,38,16,0.75)"; ctx.lineWidth=s*0.035;
+    ctx.beginPath();
+    if (lookBack){ ctx.moveTo(hx-hr*0.28,hy-hr*0.62); ctx.quadraticCurveTo(hx,hy-hr*0.78,hx+hr*0.3,hy-hr*0.6); }
+    else { ctx.moveTo(hx-hr*0.3,hy-hr*0.58); ctx.lineTo(hx+hr*0.28,hy-hr*0.46); }
+    ctx.stroke();
+    /* eyelashes */
+    ctx.lineWidth=s*0.024;
+    ctx.beginPath(); ctx.moveTo(hx-hr*0.2,hy-hr*0.42); ctx.lineTo(hx-hr*0.34,hy-hr*0.54); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/* ---------- animal world: layered parallax setting ---------- */
+function scrollLayer(W,spacing,speed,t,draw){
+  var count=Math.max(3,Math.ceil((W*1.9)/spacing));
+  var total=spacing*count;
+  var off=wrapX(t*speed,total);
+  for(var rep=-1;rep<2;rep++){
+    for(var i=0;i<count;i++){
+      var x=rep*total+i*spacing-off+spacing*0.5;
+      if (x>-W*0.55 && x<W*1.55) draw(x,i);
+    }
+  }
+}
+function drawFlower(ctx,x,y,s,color,t,phase){
+  ctx.strokeStyle="#2e7d3c"; ctx.lineWidth=Math.max(1.4,s*0.14);
+  ctx.beginPath(); ctx.moveTo(x,y); ctx.quadraticCurveTo(x+Math.sin(t*2+phase)*s*0.15,y-s*0.5,x+Math.sin(t*2+phase)*s*0.22,y-s*0.85); ctx.stroke();
+  var fx=x+Math.sin(t*2+phase)*s*0.22, fy=y-s*0.9;
+  ctx.fillStyle=color;
+  for(var p=0;p<5;p++){
+    var pa=p/5*Math.PI*2+t*0.3;
+    ell(ctx,fx+Math.cos(pa)*s*0.30,fy+Math.sin(pa)*s*0.30,s*0.26,s*0.19,pa); ctx.fill();
+  }
+  ctx.fillStyle="#ffd94d"; circle(ctx,fx,fy,s*0.22); ctx.fill();
+}
+function drawGrassTuft(ctx,x,y,s,color,t,phase){
+  ctx.strokeStyle=color; ctx.lineWidth=Math.max(1.6,s*0.10); ctx.lineCap="round";
+  for(var b=-2;b<=2;b++){
+    var sway=Math.sin(t*2.4+phase+b)*s*0.12;
+    ctx.beginPath(); ctx.moveTo(x+b*s*0.14,y);
+    ctx.quadraticCurveTo(x+b*s*0.22+sway,y-s*0.55,x+b*s*0.34+sway*1.6,y-s*(0.85-Math.abs(b)*0.14));
+    ctx.stroke();
+  }
+}
+function drawJungleTree(ctx,x,baseY,h,t,seed,night,jungle){
+  var r=rng(seed);
+  var trunkW=h*0.085;
+  var lean=(r()-0.5)*h*0.10;
+  var topX=x+lean, topY=baseY-h*0.78;
+  /* trunk */
+  var tg=ctx.createLinearGradient(x-trunkW,0,x+trunkW,0);
+  tg.addColorStop(0,night?"#2a1d12":"#5a3d22");
+  tg.addColorStop(0.5,night?"#3d2b18":"#7a5230");
+  tg.addColorStop(1,night?"#241809":"#4a3018");
+  ctx.fillStyle=tg;
+  ctx.beginPath();
+  ctx.moveTo(x-trunkW,baseY);
+  ctx.quadraticCurveTo(x-trunkW*0.55,baseY-h*0.45,topX-trunkW*0.42,topY);
+  ctx.lineTo(topX+trunkW*0.42,topY);
+  ctx.quadraticCurveTo(x+trunkW*0.55,baseY-h*0.45,x+trunkW,baseY);
+  ctx.closePath(); ctx.fill();
+  /* roots */
+  ctx.fillStyle=night?"#2a1d12":"#5a3d22";
+  [-1,1].forEach(function(dir){
+    ctx.beginPath(); ctx.moveTo(x+dir*trunkW*0.6,baseY-h*0.10);
+    ctx.quadraticCurveTo(x+dir*trunkW*2.1,baseY-h*0.02,x+dir*trunkW*2.5,baseY);
+    ctx.lineTo(x,baseY); ctx.closePath(); ctx.fill();
+  });
+  /* bark lines */
+  ctx.strokeStyle="rgba(30,18,8,0.35)"; ctx.lineWidth=Math.max(1.2,h*0.008);
+  for(var bl=-1;bl<=1;bl++){
+    ctx.beginPath(); ctx.moveTo(x+bl*trunkW*0.45,baseY-h*0.06);
+    ctx.quadraticCurveTo(x+bl*trunkW*0.3+lean*0.5,baseY-h*0.42,topX+bl*trunkW*0.22,topY+h*0.06); ctx.stroke();
+  }
+  /* branches */
+  ctx.strokeStyle=night?"#33220f":"#5a3d22"; ctx.lineCap="round";
+  [[-1,0.62],[1,0.70],[-1,0.80]].forEach(function(br){
+    ctx.lineWidth=h*0.032;
+    ctx.beginPath(); ctx.moveTo(x+lean*br[1],baseY-h*br[1]);
+    ctx.quadraticCurveTo(x+br[0]*h*0.16,baseY-h*(br[1]+0.10),x+br[0]*h*0.26,baseY-h*(br[1]+0.20));
+    ctx.stroke();
+  });
+  /* canopy clusters */
+  var greens=night? ["#173d28","#1e4d32","#265c3c","#2f6b46"] :
+    jungle? ["#1e7a3c","#27a04a","#35b558","#4cc96a"] : ["#2c8a46","#35a854","#45bd63","#5ccb76"];
+  var cr=h*0.30;
+  var blobs=[[0,-0.95,1],[-0.24,-0.82,0.78],[0.25,-0.84,0.82],[-0.13,-1.08,0.72],[0.15,-1.10,0.75],[0,-0.76,0.85]];
+  blobs.forEach(function(b,i){
+    var bx=topX+b[0]*h+Math.sin(t*0.9+seed+i)*h*0.006;
+    var by=baseY+b[1]*h;
+    ctx.fillStyle=greens[i%greens.length];
+    circle(ctx,bx,by,cr*b[2]); ctx.fill();
+  });
+  /* sunlit leaf highlights */
+  if (!night){
+    ctx.fillStyle="rgba(190,255,170,0.35)";
+    blobs.forEach(function(b,i){
+      if (i%2) return;
+      circle(ctx,topX+b[0]*h-cr*b[2]*0.35,baseY+b[1]*h-cr*b[2]*0.4,cr*b[2]*0.42); ctx.fill();
+    });
+    /* hanging fruit dots */
+    ctx.fillStyle="#ffb020";
+    for(var fr=0;fr<5;fr++){
+      circle(ctx,topX+(r()-0.5)*h*0.5,baseY-h*(0.72+r()*0.3),h*0.018); ctx.fill();
+    }
+  }
+  /* hanging vines */
+  var vines=jungle? 4:2;
+  for(var v=0;v<vines;v++){
+    var vx=topX+(r()-0.5)*h*0.62, vlen=h*(0.34+r()*0.34);
+    var sway=Math.sin(t*1.3+seed+v*1.7)*h*0.02;
+    ctx.strokeStyle=night?"#1c4630":"#2e8a4c"; ctx.lineWidth=Math.max(1.6,h*0.011);
+    ctx.beginPath(); ctx.moveTo(vx,baseY-h*0.86);
+    ctx.quadraticCurveTo(vx+sway,baseY-h*0.86+vlen*0.55,vx+sway*1.7,baseY-h*0.86+vlen);
+    ctx.stroke();
+    ctx.fillStyle=night?"#265c3c":"#3db35f";
+    for(var lf=1;lf<=4;lf++){
+      var lt=lf/4.5;
+      ell(ctx,vx+sway*lt*1.5+(lf%2?h*0.02:-h*0.02),baseY-h*0.86+vlen*lt,h*0.026,h*0.014,lf%2?0.7:-0.7);
+      ctx.fill();
+    }
+  }
+}
+function drawBush(ctx,x,baseY,w,t,seed,night,flowers){
+  var r=rng(seed);
+  var greens=night? ["#14331f","#1b452a","#225434"] : ["#1e7a3c","#2a9a4c","#38b45c"];
+  for(var i=0;i<5;i++){
+    var bx=x+(i-2)*w*0.20+(r()-0.5)*w*0.06;
+    var by=baseY-w*(0.10+((i*37)%10)/10*0.10);
+    ctx.fillStyle=greens[i%3];
+    circle(ctx,bx,by,w*(0.20+((i*53)%10)/10*0.09)); ctx.fill();
+  }
+  if (!night){
+    ctx.fillStyle="rgba(190,255,170,0.30)";
+    circle(ctx,x-w*0.18,baseY-w*0.24,w*0.13); ctx.fill();
+    circle(ctx,x+w*0.16,baseY-w*0.20,w*0.10); ctx.fill();
+  }
+  if (flowers){
+    var cols=["#ff5d8f","#ffd166","#ffffff","#b388ff","#ff8a5c"];
+    for(var f2=0;f2<7;f2++){
+      ctx.fillStyle=cols[(f2+seed)%cols.length];
+      var fx=x+(r()-0.5)*w*0.85, fy=baseY-w*(0.06+r()*0.24);
+      for(var p=0;p<5;p++){
+        var pa=p/5*Math.PI*2;
+        circle(ctx,fx+Math.cos(pa)*w*0.018,fy+Math.sin(pa)*w*0.018,w*0.016); ctx.fill();
+      }
+      ctx.fillStyle="#ffd94d"; circle(ctx,fx,fy,w*0.014); ctx.fill();
+    }
+  }
+}
+
+function drawAnimalWorld(ctx,W,H,t,scene,style){
+  var f=scene.flags, setting=scene.setting||"forest";
+  var u=Math.min(W,H), night=f.night, sunset=f.sunset;
+  var jungle=setting==="jungle";
+  var speedMul=f.animalChase? 1 : 0.55;
+  var groundTop=H*0.695;
+
+  /* rainbow for meadow cartoon */
+  if (setting==="meadow" && !night && (f.cartoon||style==="cartoon")){
+    var rbCols=["rgba(255,90,90,0.5)","rgba(255,170,60,0.5)","rgba(255,220,80,0.5)","rgba(90,200,110,0.5)","rgba(80,160,255,0.5)","rgba(170,110,255,0.45)"];
+    rbCols.forEach(function(col,i){
+      ctx.strokeStyle=col; ctx.lineWidth=u*0.035;
+      ctx.beginPath(); ctx.arc(W*0.5,H*0.78,u*(0.62-i*0.038),Math.PI*1.08,Math.PI*1.92); ctx.stroke();
+    });
+  }
+
+  /* ---- far layer ---- */
+  if (setting==="city"){
+    drawSkyline(ctx,W,H,groundTop+H*0.03, night?"#1a2440":"#7d94ad",scene.seed+11,W*0.014*speedMul,t,night||sunset,style==="neon");
+    drawSkyline(ctx,W,H,groundTop+H*0.06, night?"#121a30":"#5b7189",scene.seed+13,W*0.03*speedMul,t,night||sunset,style==="neon");
+  } else {
+    /* distant canopy hills */
+    ctx.fillStyle=night? "#16301f" : sunset? "#4a6b3a" : "#3f9a58";
+    ctx.beginPath(); ctx.moveTo(-W*0.15,H*1.1); ctx.lineTo(-W*0.15,groundTop+H*0.02);
+    for(var hx=-W*0.15;hx<=W*1.15;hx+=W*0.04)
+      ctx.lineTo(hx,groundTop+H*0.02+Math.sin(hx/(W*0.34)+1.4)*H*0.028);
+    ctx.lineTo(W*1.15,H*1.1); ctx.closePath(); ctx.fill();
+    scrollLayer(W,W*0.30,W*0.022*speedMul,t,function(x,i){
+      var r=rng(scene.seed+i*17);
+      ctx.fillStyle=night? "#1a3d27" : sunset? "#557a40" : "#46a862";
+      circle(ctx,x,groundTop-H*0.015-r()*H*0.03,u*(0.13+r()*0.07)); ctx.fill();
+      circle(ctx,x+u*0.11,groundTop-H*0.005,u*0.10); ctx.fill();
+    });
+  }
+
+  /* ---- sunlight rays through leaves ---- */
+  if (!night && setting!=="city"){
+    ctx.save();
+    ctx.globalCompositeOperation="lighter";
+    var sunX=W*0.84, sunY=H*0.08;
+    for(var ray=0;ray<5;ray++){
+      var ang=0.55+ray*0.24+Math.sin(t*0.35+ray)*0.03;
+      var len=H*0.95, wid=u*(0.05+ray*0.016);
+      var alpha=0.05+0.035*Math.sin(t*0.8+ray*1.7)+0.035;
+      var rg=ctx.createLinearGradient(sunX,sunY,sunX-Math.sin(ang)*len,sunY+Math.cos(ang)*len);
+      rg.addColorStop(0,"rgba(255,236,170,"+alpha+")");
+      rg.addColorStop(1,"rgba(255,236,170,0)");
+      ctx.fillStyle=rg;
+      ctx.beginPath();
+      ctx.moveTo(sunX,sunY);
+      ctx.lineTo(sunX-Math.sin(ang)*len-wid,sunY+Math.cos(ang)*len);
+      ctx.lineTo(sunX-Math.sin(ang)*len+wid,sunY+Math.cos(ang)*len);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /* ---- mid layer: big trees / houses / lamps ---- */
+  if (setting==="village"){
+    scrollLayer(W,W*0.68,W*0.045*speedMul,t,function(x,i){
+      var walls=["#f7ecd4","#f2e3c8","#fdeeda","#eef3da"];
+      var roofs=["#b3502e","#9c4526","#c25e35","#8a5a30"];
+      drawHouse(ctx,x,H*0.80,u*0.44,u*0.34, night?"#2c3444":walls[i%4], night?"#1a2230":roofs[i%4], night||sunset,t);
+      drawRoundTree(ctx,x+W*0.30,H*0.81,u*0.40, night?"#1d3a2a":"#35b558");
+    });
+    /* fence */
+    scrollLayer(W,W*0.085,W*0.11*speedMul,t,function(x,i){
+      ctx.fillStyle=night?"#3a2c1c":"#8a6238";
+      ctx.fillRect(x-W*0.008,H*0.795,W*0.016,H*0.055);
+    });
+    ctx.fillStyle=night?"rgba(58,44,28,0.9)":"rgba(138,98,56,0.9)";
+    ctx.fillRect(-W*0.05,H*0.812,W*1.1,H*0.012);
+    ctx.fillRect(-W*0.05,H*0.836,W*1.1,H*0.012);
+  } else if (setting==="city"){
+    scrollLayer(W,W*0.34,W*0.09*speedMul,t,function(x,i){
+      /* street lamp */
+      ctx.strokeStyle=night?"#2a3444":"#44546a"; ctx.lineWidth=Math.max(3,u*0.012); ctx.lineCap="round";
+      ctx.beginPath(); ctx.moveTo(x,H*0.80); ctx.lineTo(x,H*0.52); ctx.quadraticCurveTo(x,H*0.48,x+u*0.07,H*0.48); ctx.stroke();
+      var lg=ctx.createRadialGradient(x+u*0.075,H*0.50,0,x+u*0.075,H*0.50,u*0.11);
+      lg.addColorStop(0,(night||sunset)?"rgba(255,220,140,0.85)":"rgba(255,240,200,0.35)");
+      lg.addColorStop(1,"rgba(255,220,140,0)");
+      ctx.fillStyle=lg; circle(ctx,x+u*0.075,H*0.50,u*0.11); ctx.fill();
+      ctx.fillStyle="#ffe9a8"; circle(ctx,x+u*0.075,H*0.50,u*0.022); ctx.fill();
+      drawRoundTree(ctx,x+W*0.17,H*0.805,u*0.30, night?"#1d3a2a":"#2f9a4e");
+    });
+  } else {
+    scrollLayer(W,W*(jungle?0.50:0.56),W*0.055*speedMul,t,function(x,i){
+      var r=rng(scene.seed+300+i*29);
+      drawJungleTree(ctx,x,H*0.795,u*(0.60+r()*0.26),t,scene.seed+300+i*29,night,jungle);
+    });
+    /* mid bushes behind path */
+    scrollLayer(W,W*0.38,W*0.085*speedMul,t,function(x,i){
+      drawBush(ctx,x,H*0.815,u*0.34,t,scene.seed+500+i*13,night,true);
+    });
+  }
+
+  /* ---- ground + path ---- */
+  var gg=ctx.createLinearGradient(0,groundTop,0,H);
+  if (night){ gg.addColorStop(0,"#1c4630"); gg.addColorStop(1,"#0e2a1a"); }
+  else if (sunset){ gg.addColorStop(0,"#5c8a44"); gg.addColorStop(1,"#2e5c34"); }
+  else { gg.addColorStop(0,"#4cc96a"); gg.addColorStop(0.5,"#35a854"); gg.addColorStop(1,"#1e7a3c"); }
+  ctx.fillStyle=gg; ctx.fillRect(-W*0.15,groundTop+H*0.045,W*1.3,H*0.32);
+  var pathTop=H*0.775, pathBot=H*0.908;
+  if (setting==="city"){
+    var rg2=ctx.createLinearGradient(0,pathTop,0,pathBot);
+    rg2.addColorStop(0,night?"#232c3d":"#4a5568"); rg2.addColorStop(1,night?"#141b29":"#333e52");
+    ctx.fillStyle=rg2; ctx.fillRect(-W*0.15,pathTop,W*1.3,pathBot-pathTop);
+    ctx.fillStyle="rgba(255,255,255,0.85)";
+    ctx.fillRect(-W*0.15,pathTop,W*1.3,H*0.008);
+    ctx.fillRect(-W*0.15,pathBot-H*0.008,W*1.3,H*0.008);
+    scrollLayer(W,W*0.22,W*0.24*speedMul,t,function(x){
+      ctx.fillStyle="#ffd94d";
+      rr(ctx,x-W*0.055,(pathTop+pathBot)/2-H*0.007,W*0.11,H*0.014,H*0.007); ctx.fill();
+    });
+  } else {
+    var pg=ctx.createLinearGradient(0,pathTop,0,pathBot);
+    if (night){ pg.addColorStop(0,"#5c4a30"); pg.addColorStop(1,"#3d2f1e"); }
+    else { pg.addColorStop(0,"#e8c98f"); pg.addColorStop(0.55,"#dcb878"); pg.addColorStop(1,"#c9a25e"); }
+    ctx.fillStyle=pg;
+    ctx.beginPath();
+    ctx.moveTo(-W*0.15,pathTop+H*0.012);
+    for(var px=-W*0.15;px<=W*1.15;px+=W*0.05) ctx.lineTo(px,pathTop+Math.sin(px/(W*0.22))*H*0.008);
+    ctx.lineTo(W*1.15,pathBot);
+    for(var px2=W*1.15;px2>=-W*0.15;px2-=W*0.05) ctx.lineTo(px2,pathBot+Math.sin(px2/(W*0.26)+2)*H*0.008);
+    ctx.closePath(); ctx.fill();
+    /* path stones + speckles scrolling fast */
+    scrollLayer(W,W*0.13,W*0.20*speedMul,t,function(x,i){
+      var r=rng(scene.seed+700+i*7);
+      ctx.fillStyle=night?"rgba(30,22,14,0.5)":"rgba(160,120,70,0.45)";
+      ell(ctx,x,pathTop+(pathBot-pathTop)*(0.2+r()*0.65),u*(0.02+r()*0.025),u*0.012); ctx.fill();
+      ctx.fillStyle=night?"rgba(200,180,140,0.25)":"rgba(255,246,220,0.5)";
+      ell(ctx,x+u*0.05,pathTop+(pathBot-pathTop)*(0.15+r()*0.7),u*0.016,u*0.008); ctx.fill();
+    });
+    /* light dapples on path */
+    if (!night){
+      scrollLayer(W,W*0.30,W*0.16*speedMul,t,function(x,i){
+        ctx.fillStyle="rgba(255,244,190,0.20)";
+        ell(ctx,x,(pathTop+pathBot)/2+Math.sin(i*2.3)*H*0.03,u*0.13,u*0.035); ctx.fill();
+      });
+    }
+  }
+  /* grass + flowers above/below path */
+  if (setting!=="city"){
+    var flowerCols=["#ff5d8f","#ffd166","#ffffff","#b388ff","#ff8a5c"];
+    scrollLayer(W,W*0.17,W*0.13*speedMul,t,function(x,i){
+      drawFlower(ctx,x,H*0.772,u*0.055,flowerCols[i%5],t,i*1.3);
+    });
+    scrollLayer(W,W*0.15,W*0.26*speedMul,t,function(x,i){
+      drawFlower(ctx,x,H*0.985,u*0.075,flowerCols[(i+2)%5],t,i*2.1);
+      drawGrassTuft(ctx,x+W*0.06,H*0.99,u*0.09,night?"#1e5c38":"#27a04a",t,i*1.7);
+    });
+    scrollLayer(W,W*0.11,W*0.22*speedMul,t,function(x,i){
+      drawGrassTuft(ctx,x,pathTop+H*0.016,u*0.07,night?"#225434":"#2fae56",t,i*0.9);
+      drawGrassTuft(ctx,x+W*0.045,pathBot+H*0.02,u*0.085,night?"#1e5c38":"#27a04a",t,i*1.4);
+    });
+  }
+
+  /* ---- extras behind animals ---- */
+  if (f.oldman && setting==="village"){
+    drawPerson(ctx,W*0.14,H*0.885,u*0.34,night?"#0d1226":"#3d332a",t,{walk:true,cane:true,hat:true});
+  }
+  if (f.couple){
+    for(var ht=0;ht<6;ht++){
+      var hp=((t*0.13+ht/6)%1);
+      drawHeart(ctx,W*0.5+Math.sin(t*1.6+ht*2.2)*u*0.16,H*0.52-hp*u*0.34,u*0.045*(1-hp*0.4),"#ff5d8f",(1-hp)*0.85);
+    }
+  }
+
+  /* ---- animals: chaser left, prey ahead right, large in frame ---- */
+  var kinds=f.animals.slice(0,3).sort(function(p,q){ return (PREY_RANK[q]||3)-(PREY_RANK[p]||3); });
+  var spots=[];
+  if (kinds.length===1){
+    spots=[{x:W*0.5,y:H*0.885,s:u*0.52}];
+  } else if (kinds.length===2){
+    spots=[
+      {x:clamp(W/2-u*0.40,W*0.32,W*0.42),y:H*0.862,s:u*0.42},
+      {x:clamp(W/2+u*0.36,W*0.60,W*0.70),y:H*0.892,s:u*0.38}
+    ];
+  } else {
+    spots=[
+      {x:clamp(W/2-u*0.52,W*0.24,W*0.34),y:H*0.858,s:u*0.32},
+      {x:W*0.5,y:H*0.878,s:u*0.32},
+      {x:clamp(W/2+u*0.52,W*0.66,W*0.76),y:H*0.895,s:u*0.32}
+    ];
+  }
+  kinds.forEach(function(kind,i){
+    var sp=spots[i];
+    var size=sp.s*((SPECIES[kind]||{}).scale||1);
+    var ax=sp.x+Math.sin(t*0.85+i*1.9)*(f.animalChase?W*0.018:W*0.008);
+    /* speed lines behind chaser */
+    if (f.animalChase && i<kinds.length-1){
+      ctx.strokeStyle="rgba(255,255,255,0.55)"; ctx.lineCap="round";
+      for(var sl=0;sl<4;sl++){
+        var sly=sp.y-size*(0.35+sl*0.22);
+        var slx=ax-size*(0.85+0.18*Math.sin(t*9+sl*2.1));
+        ctx.lineWidth=Math.max(2,u*0.007);
+        ctx.beginPath(); ctx.moveTo(slx,sly); ctx.lineTo(slx-size*0.34,sly); ctx.stroke();
+      }
+    }
+    /* dust puffs behind feet */
+    for(var dp=0;dp<6;dp++){
+      var age=((t*2.1+dp/6+i*0.37)%1);
+      var dx=ax-size*0.42-age*W*0.085;
+      var dy=sp.y-age*size*0.16;
+      var dr=size*(0.045+age*0.13);
+      ctx.fillStyle="rgba(238,220,190,"+((1-age)*0.38)+")";
+      circle(ctx,dx,dy,dr); ctx.fill();
+      circle(ctx,dx-dr*0.7,dy+dr*0.25,dr*0.65); ctx.fill();
+    }
+    drawCartoonAnimal(ctx,kind,ax,sp.y,size,t,i*1.9);
+  });
+
+  /* ---- foreground: passing bushes + framing leaves ---- */
+  if (setting!=="city"){
+    scrollLayer(W,W*0.46,W*0.30*speedMul,t,function(x,i){
+      drawBush(ctx,x,H*1.035,u*0.42,t,scene.seed+900+i*19,night,true);
+    });
+    if (jungle||setting==="forest"){
+      /* top corner leaves framing the shot */
+      [[-0.04,-0.03,1],[1.04,-0.03,-1]].forEach(function(corner,ci){
+        ctx.save();
+        ctx.translate(W*corner[0],H*corner[1]);
+        ctx.scale(corner[2],1);
+        ctx.rotate(Math.sin(t*0.8+ci*2)*0.03);
+        var leafCols=night? ["#173d28","#1e4d32","#265c3c"] : ["#1e7a3c","#27a04a","#35b558"];
+        for(var lf2=0;lf2<6;lf2++){
+          ctx.save();
+          ctx.rotate(0.35+lf2*0.30);
+          ctx.fillStyle=leafCols[lf2%3];
+          ell(ctx,u*0.20,0,u*0.21,u*0.065); ctx.fill();
+          ctx.strokeStyle="rgba(10,50,25,0.4)"; ctx.lineWidth=Math.max(1.4,u*0.005);
+          ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(u*0.40,0); ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+      });
+      /* falling leaves */
+      var lr=rng(scene.seed+1100);
+      for(var fl3=0;fl3<13;fl3++){
+        var lx0=lr(), lph=lr()*10, lsp=0.05+lr()*0.05;
+        var ly=((t*lsp+lph)%1)*H*0.92+H*0.04;
+        var lx=lx0*W+Math.sin(t*1.4+lph*3)*W*0.03-t*W*0.012%W;
+        lx=wrapX(lx,W*1.1)-W*0.05;
+        ctx.save(); ctx.translate(lx,ly); ctx.rotate(t*2.2+lph*4);
+        ctx.fillStyle=fl3%3? "rgba(80,200,110,0.85)":"rgba(255,200,90,0.85)";
+        ell(ctx,0,0,u*0.022,u*0.011); ctx.fill();
+        ctx.restore();
+      }
+    }
+  }
+  /* butterflies / fireflies / pollen */
+  if (!night && setting!=="city"){
+    var bcols=["#ff5d8f","#ffd166","#7dd3fc","#b388ff"];
+    for(var bf=0;bf<3;bf++){
+      var bxp=W*(0.22+bf*0.27)+Math.sin(t*0.9+bf*2.1)*W*0.06;
+      var byp=H*(0.50+0.08*Math.sin(bf*1.7))+Math.cos(t*1.7+bf)*H*0.03;
+      drawButterfly(ctx,bxp,byp,u*0.045,bcols[bf],t+bf);
+    }
+    var pr=rng(scene.seed+1200);
+    ctx.fillStyle="rgba(255,250,210,0.55)";
+    for(var po=0;po<26;po++){
+      var pox=wrapX(pr()*W+t*W*0.02*(0.5+pr()),W*1.1)-W*0.05;
+      var poy=H*(0.3+pr()*0.55)+Math.sin(t*1.3+po*2)*9;
+      circle(ctx,pox,poy,1.6+pr()*2.2); ctx.fill();
+    }
+  }
+  if (night){
+    var ffr=rng(scene.seed+1300);
+    for(var ff2=0;ff2<34;ff2++){
+      var fxp=ffr()*W+Math.sin(t*0.8+ff2*2.3)*16;
+      var fyp=H*(0.42+ffr()*0.45)+Math.cos(t*1.1+ff2)*11;
+      var glowA=0.25+0.75*Math.abs(Math.sin(t*2+ff2*1.7));
+      ctx.globalAlpha=glowA*0.35; ctx.fillStyle="#ffe98a";
+      circle(ctx,fxp,fyp,7); ctx.fill();
+      ctx.globalAlpha=glowA;
+      circle(ctx,fxp,fyp,2.4); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+  }
+}
+
 /* ---------- main scene renderer ---------- */
 var noiseCanvas=null;
 function getNoise(){
@@ -1798,7 +2926,10 @@ function drawScene(ctx,W,H,t,scene,style,prompt,captionOn,watermarkText){
   drawSky(ctx,W,H,pal,scene,t);
   var lit = f.night || f.rain || f.sunset || style==="neon";
 
-  if (base==="space"){
+  if (base==="animals"){
+    drawAnimalWorld(ctx,W,H,t,scene,style);
+  }
+  else if (base==="space"){
     /* nebula */
     [["rgba(124,58,237,0.35)",0.22,0.3,0.42],["rgba(34,211,238,0.25)",0.82,0.18,0.36],["rgba(255,46,166,0.2)",0.65,0.62,0.4]].forEach(function(n,i){
       var nx=W*n[1]+Math.sin(t*0.2+i*2)*W*0.02, ny=H*n[2], nr=u*n[3];
@@ -2315,7 +3446,7 @@ function drawScene(ctx,W,H,t,scene,style,prompt,captionOn,watermarkText){
         else line=test;
       });
       if (line) lines.push(line);
-      lines=lines.slice(0,3);
+      lines=lines.slice(0,2);
       var lh=fs*1.28, boxH=lines.length*lh+fs*0.9;
       var boxY=H-boxH-H*0.045;
       ctx.save(); ctx.globalAlpha=capAlpha;
@@ -2339,9 +3470,9 @@ function getAudioCtx(){
   if (state.audioCtx.state==="suspended") state.audioCtx.resume();
   return state.audioCtx;
 }
-function startSound(scene, style, dest){
+function startSound(scene, style, dest, durationSec){
   var ctx=state.audioCtx;
-  var t0=ctx.currentTime+0.06, dur=CLIP_SECONDS;
+  var t0=ctx.currentTime+0.06, dur=durationSec||CLIP_SECONDS;
   var master=ctx.createGain(); master.gain.value=0;
   var comp=ctx.createDynamicsCompressor();
   master.connect(comp); comp.connect(dest);
@@ -2356,7 +3487,8 @@ function startSound(scene, style, dest){
   if (base==="horror") mood="dark";
   else if (base==="space") mood="space";
   else if (base==="city"||style==="neon") mood="drive";
-  else if (base==="ocean"||base==="mountain"||base==="forest") mood="calm";
+  else if (f.animalChase||(base==="animals"&&(f.cartoon||style==="cartoon"))) mood="happy";
+  else if (base==="ocean"||base==="mountain"||base==="forest"||base==="animals") mood="calm";
   else if (f.couple||base==="love") mood="love";
   else if (f.cartoon||style==="cartoon") mood="happy";
   var roots={warm:196,calm:174.61,drive:146.83,dark:110,space:130.81,love:220,happy:261.63};
@@ -2456,7 +3588,7 @@ function startSound(scene, style, dest){
   if (f.rain) ambient("highpass",1400,0.11,0,0);
   if (base==="ocean") ambient("lowpass",520,0.2,0.14,0.12);
   else if (base==="desert"||base==="mountain") ambient("bandpass",420,0.07,0.09,0.045);
-  else if (base==="forest"||base==="village") ambient("lowpass",700,0.045,0.07,0.025);
+  else if (base==="forest"||base==="village"||base==="animals") ambient("lowpass",700,0.045,0.07,0.025);
   if (f.car||base==="city"){
     var eng=track(ctx.createOscillator()); eng.type="sawtooth";
     eng.frequency.setValueAtTime(52,t0);
@@ -2480,7 +3612,7 @@ function startSound(scene, style, dest){
     }
   }
   /* birds / crickets */
-  if ((base==="forest"||base==="village"||base==="mountain"||base==="ocean") && !f.night){
+  if ((base==="forest"||base==="village"||base==="mountain"||base==="ocean"||base==="animals") && !f.night){
     for(var bd=0;bd<7;bd++){
       var bo=track(ctx.createOscillator()); bo.type="sine";
       var bt=t0+0.6+bd*1.35+mr()*0.5;
@@ -2555,11 +3687,12 @@ function makeZip(files){ /* files: [{name, data:Uint8Array}] -> Blob */
 }
 
 /* ---------- UI build ---------- */
-var promptEls=[], statusEls=[], barEls=[], genBtns=[];
+var promptEls=[], statusEls=[], barEls=[], genBtns=[], cardEls=[];
 var promptsBox=$("#prompts");
 for(var pi=0;pi<10;pi++){
   (function(idx){
-    var card=document.createElement("div"); card.className="pcard";
+    var card=document.createElement("div"); card.className="pcard"+(idx>=5?" ext-hidden":"");
+    cardEls.push(card);
     card.innerHTML=
       '<div class="phead"><span class="pnum">CLIP '+(idx+1)+'</span><span class="pstatus">Ready</span></div>'+
       '<textarea rows="2" maxlength="220" placeholder="Prompt '+(idx+1)+' — e.g. '+(idx===0?"GTA police car chase in neon city at night":"describe your clip…")+'" aria-label="Prompt '+(idx+1)+'"></textarea>'+
@@ -2576,12 +3709,26 @@ for(var pi=0;pi<10;pi++){
     ta.addEventListener("input",function(){ updateCount(); if(idx===0) refreshPreviewScene(); });
   })(pi);
 }
+function promptLimit(){ return state.extended? 10:5; }
+function setExtended(on){
+  state.extended=!!on;
+  cardEls.forEach(function(card,i){ card.classList.toggle("ext-hidden", i>=5 && !state.extended); });
+  var btn=$("#extended-toggle");
+  btn.setAttribute("aria-expanded",state.extended?"true":"false");
+  btn.textContent=state.extended? "Extended Generation on — show 5 prompt boxes" : "Extended Generation — show 10 prompt boxes";
+  $("#prompt-help").innerHTML=state.extended
+    ? "<b>Extended Generation: write 1 to 10 prompts. Empty boxes are ignored.</b> Fill only 1 box to make 1 clip, or fill all 10 to make 10 clips — they generate one by one in order. Tap the button again to go back to 5 boxes (your text stays saved)."
+    : "<b>Write 1 to 5 prompts. Empty boxes are ignored.</b> Fill only 1 box to make 1 clip, or fill all 5 to make 5 clips — they generate one by one in order. Tap <b>Extended Generation</b> below for 10 prompt boxes. You can also tap <b>Generate this clip</b> on any single prompt.";
+  updateCount();
+}
+$("#extended-toggle").addEventListener("click",function(){ setExtended(!state.extended); });
 var examplesBox=$("#examples");
 EXAMPLES.forEach(function(ex){
   var b=document.createElement("button"); b.type="button"; b.textContent=ex;
   b.addEventListener("click",function(){
     var target=-1;
-    for(var i=0;i<10;i++){ if(!promptEls[i].value.trim()){ target=i; break; } }
+    for(var i=0;i<promptLimit();i++){ if(!promptEls[i].value.trim()){ target=i; break; } }
+    if (target===-1 && !state.extended){ setExtended(true); target=5; }
     if (target===-1) target=0;
     promptEls[target].value=ex;
     setStatus(target,"Ready","");
@@ -2592,8 +3739,9 @@ EXAMPLES.forEach(function(ex){
   examplesBox.appendChild(b);
 });
 function updateCount(){
-  var n=promptEls.filter(function(t){return t.value.trim();}).length;
-  $("#prompt-count").textContent = n? "· "+n+" of 10 filled — "+n+" clip"+(n===1?"":"s")+" will generate" : "· write 1 to 10, empty boxes ignored";
+  var limit=promptLimit();
+  var n=promptEls.slice(0,limit).filter(function(t){return t.value.trim();}).length;
+  $("#prompt-count").textContent = n? "· "+n+" of "+limit+" filled — "+n+" clip"+(n===1?"":"s")+" will generate" : "· write 1 to "+limit+", empty boxes ignored";
   if (appReady && !currentAccess().unlocked) return; /* locked label set by applyAccess */
   $("#generate-all").textContent = n===1? "Generate 1 clip" : n>1? "Generate "+n+" clips" : "Generate clips";
 }
@@ -2647,11 +3795,19 @@ var canvas=$("#preview"), pctx=canvas.getContext("2d");
 var previewScene=detectScene(DEFAULT_PROMPT,state.style);
 var previewPrompt=DEFAULT_PROMPT;
 function sizePreviewCanvas(){
-  if (state.ratio==="9:16"){ canvas.width=540; canvas.height=960; }
-  else if (state.ratio==="16:9"){ canvas.width=960; canvas.height=540; }
+  var ratio=state.previewImageId? state.imgRatio : state.ratio;
+  if (ratio==="9:16"){ canvas.width=540; canvas.height=960; }
+  else if (ratio==="16:9"){ canvas.width=960; canvas.height=540; }
   else { canvas.width=720; canvas.height=720; }
 }
 function refreshPreviewScene(){
+  if (state.previewImageId){
+    state.previewImageId=null;
+    var stage=$("#stage");
+    stage.className="stage "+(state.ratio==="9:16"?"ratio-916":state.ratio==="16:9"?"ratio-169":"ratio-11");
+    sizePreviewCanvas();
+    if (typeof renderImgGrid==="function") renderImgGrid();
+  }
   previewPrompt=promptEls[0].value.trim()||DEFAULT_PROMPT;
   previewScene=detectScene(previewPrompt,state.style);
   $("#scene-name").textContent=previewScene.name;
@@ -2663,6 +3819,12 @@ function previewLoop(now){
   if (state.generating) return;
   if (now-lastFrame<33) return;
   lastFrame=now;
+  var imgItem=(typeof previewImageItem==="function")? previewImageItem():null;
+  if (imgItem){
+    var it=reducedMotion? 2.5 : ((now-previewStart)/1000)%IMAGE_SECONDS;
+    drawImageFrame(pctx,canvas.width,canvas.height,it,imgItem);
+    return;
+  }
   var t=reducedMotion? 3.2 : ((now-previewStart)/1000)%CLIP_SECONDS;
   drawScene(pctx,canvas.width,canvas.height,t,previewScene,state.style,previewPrompt,state.caption,state.watermark);
 }
@@ -2705,12 +3867,19 @@ function fmtSize(bytes){
   return Math.max(1,Math.round(bytes/1024))+" KB";
 }
 
-function recordClip(idx,prompt){
+function outputSizeFor(ratio){
+  var q=state.quality;
+  if (ratio==="9:16") return q==="1080"? [1080,1920]:[720,1280];
+  if (ratio==="16:9") return q==="1080"? [1920,1080]:[1280,720];
+  return q==="1080"? [1080,1080]:[720,720];
+}
+
+/* generic canvas recorder: prompt clips (10s) and image videos (5s) */
+function recordCanvas(opts){
   return new Promise(function(resolve,reject){
-    var scene=detectScene(prompt,state.style);
-    var size=outputSize();
-    canvas.width=size[0]; canvas.height=size[1];
-    $("#scene-name").textContent=scene.name;
+    var duration=opts.duration;
+    canvas.width=opts.size[0]; canvas.height=opts.size[1];
+    if (opts.sceneName) $("#scene-name").textContent=opts.sceneName;
     var stream;
     try{ stream=canvas.captureStream(30); }
     catch(e){ reject(new Error("Canvas recording is not supported in this browser.")); return; }
@@ -2721,7 +3890,7 @@ function recordClip(idx,prompt){
         try{
           var dest=actx.createMediaStreamDestination();
           dest.stream.getAudioTracks().forEach(function(tr){ stream.addTrack(tr); });
-          stopSound=startSound(scene,state.style,dest);
+          stopSound=startSound(opts.scene,opts.style,dest,duration);
         }catch(e){ stopSound=null; }
       }
     }
@@ -2746,25 +3915,25 @@ function recordClip(idx,prompt){
       if (state.cancel){ resolve(null); return; }
       var type=recorder.mimeType||mime||"video/webm";
       var blob=new Blob(chunks,{type:type});
-      if (!blob.size){ reject(new Error("The clip came out empty. Please try again.")); return; }
+      if (!blob.size){ reject(new Error("The video came out empty. Please try again.")); return; }
       resolve({blob:blob,ext:type.indexOf("mp4")>-1?"mp4":"webm",poster:poster});
     };
-    /* draw first frame before starting so the clip never opens blank */
-    drawScene(pctx,canvas.width,canvas.height,0.01,scene,state.style,prompt,state.caption,state.watermark);
+    /* draw first frame before starting so the video never opens blank */
+    opts.draw(0.01);
     recorder.start(250);
     var start=performance.now();
     $("#rec-indicator").classList.add("on");
     function frame(now){
       var elapsed=(now-start)/1000;
       if (state.cancel){ try{recorder.stop();}catch(e){} return; }
-      var t=Math.min(elapsed,CLIP_SECONDS);
-      drawScene(pctx,canvas.width,canvas.height,t,scene,state.style,prompt,state.caption,state.watermark);
-      setProgress(idx,t/CLIP_SECONDS);
+      var t=Math.min(elapsed,duration);
+      opts.draw(t);
+      if (opts.onProgress) opts.onProgress(t/duration);
       $("#rec-time").textContent=t.toFixed(1)+"s";
-      if (poster===null && t>1.2){
+      if (poster===null && t>duration*0.35){
         try{ poster=canvas.toDataURL("image/jpeg",0.72); }catch(e){ poster=""; }
       }
-      if (elapsed>=CLIP_SECONDS){
+      if (elapsed>=duration){
         try{ recorder.stop(); }catch(e){}
         return;
       }
@@ -2774,36 +3943,232 @@ function recordClip(idx,prompt){
   });
 }
 
-function saveResult(idx,prompt,recorded){
-  var old=state.results[idx];
+function recordClip(idx,prompt){
+  var scene=detectScene(prompt,state.style);
+  return recordCanvas({
+    duration:CLIP_SECONDS, size:outputSize(), scene:scene, style:state.style,
+    sceneName:scene.name,
+    draw:function(t){ drawScene(pctx,canvas.width,canvas.height,t,scene,state.style,prompt,state.caption,state.watermark); },
+    onProgress:function(frac){ setProgress(idx,frac); }
+  });
+}
+
+/* ---------- image to video frame ---------- */
+function drawImageFrame(ctx,W,H,t,item){
+  var img=item.img;
+  var u=Math.min(W,H);
+  var p=clamp(t/IMAGE_SECONDS,0,1);
+  var e=ease(p);
+  var motion=state.imgMotion;
+  ctx.save();
+  ctx.imageSmoothingEnabled=true;
+  ctx.imageSmoothingQuality="high";
+  ctx.fillStyle="#0a0e13"; ctx.fillRect(0,0,W,H);
+  if (!img || !img.naturalWidth){
+    ctx.fillStyle="#1a2432"; ctx.fillRect(0,0,W,H);
+    ctx.restore(); return;
+  }
+  var iw=img.naturalWidth, ih=img.naturalHeight;
+  /* blurred-fill background (cover, blurred, slightly darkened, slow drift) */
+  var bgScale=Math.max(W/iw,H/ih)*1.18;
+  var bgW=iw*bgScale, bgH=ih*bgScale;
+  var bgDrift=(e-0.5)*W*0.03;
+  ctx.save();
+  try{ ctx.filter="blur("+Math.round(u*0.045)+"px) brightness(0.72) saturate(1.25)"; }catch(err){}
+  ctx.drawImage(img,(W-bgW)/2-bgDrift,(H-bgH)/2,bgW,bgH);
+  ctx.restore();
+  ctx.fillStyle="rgba(5,8,14,0.18)"; ctx.fillRect(0,0,W,H);
+
+  /* foreground photo (contain) with motion */
+  var fit=Math.min(W/iw,H/ih);
+  var zoom=1, panX=0, panY=0, tilt=0;
+  if (motion==="zoomin"){ zoom=lerp(1.0,1.20,e); panY=lerp(0,-H*0.012,e); }
+  else if (motion==="zoomout"){ zoom=lerp(1.20,1.0,e); panY=lerp(-H*0.012,0,e); }
+  else if (motion==="pan"){ zoom=1.14; panX=lerp(-W*0.045,W*0.045,e); }
+  else if (motion==="cinematic"){ zoom=lerp(1.04,1.24,e); panX=lerp(-W*0.02,W*0.02,e); panY=lerp(H*0.01,-H*0.015,e); tilt=lerp(-0.008,0.008,e); }
+  else if (motion==="sparkle"){ zoom=lerp(1.0,1.12,e); panY=Math.sin(p*Math.PI)*-H*0.01; }
+  var fw=iw*fit*zoom, fh=ih*fit*zoom;
+  /* soft shadow / glow behind photo when letterboxed */
+  ctx.save();
+  ctx.translate(W/2+panX,H/2+panY);
+  ctx.rotate(tilt);
+  ctx.shadowColor="rgba(0,0,0,0.55)";
+  ctx.shadowBlur=u*0.05;
+  ctx.shadowOffsetY=u*0.015;
+  ctx.drawImage(img,-fw/2,-fh/2,fw,fh);
+  ctx.restore();
+
+  /* warm light glow from top */
+  var glow=ctx.createRadialGradient(W*0.5,-H*0.12,0,W*0.5,-H*0.12,H*0.85);
+  var glowA=(motion==="sparkle"?0.20:0.13)+0.05*Math.sin(t*1.6);
+  glow.addColorStop(0,"rgba(255,226,160,"+glowA+")");
+  glow.addColorStop(1,"rgba(255,226,160,0)");
+  ctx.fillStyle=glow; ctx.fillRect(0,0,W,H);
+
+  /* shine sweep */
+  var sweepP=(p*1.25-0.12);
+  if (sweepP>0 && sweepP<1){
+    var sx=lerp(-W*0.45,W*1.45,sweepP);
+    var shine=ctx.createLinearGradient(sx-W*0.28,0,sx+W*0.28,H*0.35);
+    var shineA=motion==="sparkle"?0.34:0.22;
+    shine.addColorStop(0,"rgba(255,255,255,0)");
+    shine.addColorStop(0.5,"rgba(255,252,235,"+shineA+")");
+    shine.addColorStop(1,"rgba(255,255,255,0)");
+    ctx.save();
+    ctx.globalCompositeOperation="lighter";
+    ctx.fillStyle=shine;
+    ctx.beginPath();
+    ctx.moveTo(sx-W*0.30,H); ctx.lineTo(sx-W*0.05,0); ctx.lineTo(sx+W*0.22,0); ctx.lineTo(sx-W*0.03,H);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  /* floating particles / sparkles */
+  var seed=item.seed||7;
+  var pr=rng(seed);
+  var count=motion==="sparkle"? 46 : 26;
+  for(var i=0;i<count;i++){
+    var px0=pr(), py0=pr(), pSpeed=0.03+pr()*0.07, pSize=0.004+pr()*0.010, pPh=pr()*10;
+    var py=((py0-t*pSpeed)%1+1)%1;
+    var px=px0+Math.sin(t*0.9+pPh)*0.018;
+    var tw=0.35+0.65*Math.abs(Math.sin(t*2.2+pPh*3));
+    ctx.globalAlpha=tw*0.85;
+    ctx.fillStyle=i%4===0? "#ffe9a8":"#ffffff";
+    circle(ctx,px*W,py*H,Math.max(1.2,u*pSize)); ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  /* star sparkles */
+  var sr=rng(seed+55);
+  var stars=motion==="sparkle"? 14 : 7;
+  for(var si=0;si<stars;si++){
+    var sx2=sr()*W, sy2=sr()*H*0.85, sPh=sr()*10;
+    var sScale=Math.max(0,Math.sin(t*2.6+sPh*4));
+    if (sScale<0.25) continue;
+    var ss=u*0.028*sScale;
+    ctx.save();
+    ctx.translate(sx2,sy2);
+    ctx.globalAlpha=0.9*sScale;
+    ctx.fillStyle="#fff6d8";
+    ctx.beginPath();
+    ctx.moveTo(0,-ss); ctx.quadraticCurveTo(ss*0.16,-ss*0.16,ss,0);
+    ctx.quadraticCurveTo(ss*0.16,ss*0.16,0,ss);
+    ctx.quadraticCurveTo(-ss*0.16,ss*0.16,-ss,0);
+    ctx.quadraticCurveTo(-ss*0.16,-ss*0.16,0,-ss);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.globalAlpha=1;
+
+  /* cinematic letterbox + vignette */
+  if (motion==="cinematic"){
+    var bar=H*0.055*ease(clamp(p*3,0,1));
+    ctx.fillStyle="rgba(0,0,0,0.92)";
+    ctx.fillRect(0,0,W,bar); ctx.fillRect(0,H-bar,W,bar);
+  }
+  var vg=ctx.createRadialGradient(W/2,H/2,u*0.45,W/2,H/2,Math.max(W,H)*0.78);
+  vg.addColorStop(0,"rgba(0,0,0,0)");
+  vg.addColorStop(1,motion==="cinematic"?"rgba(0,0,0,0.42)":"rgba(0,0,0,0.26)");
+  ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
+
+  /* fade in / out */
+  var fade=0;
+  if (t<0.45) fade=1-t/0.45;
+  if (t>IMAGE_SECONDS-0.5) fade=(t-(IMAGE_SECONDS-0.5))/0.5;
+  if (fade>0){ ctx.fillStyle="rgba(0,0,0,"+(fade*0.9)+")"; ctx.fillRect(0,0,W,H); }
+
+  /* watermark (demo only) */
+  if (state.watermark){
+    var wfs=Math.round(clamp(u*0.03,13,30));
+    ctx.font="800 "+wfs+"px Archivo,sans-serif";
+    var wtw=ctx.measureText(state.watermark).width;
+    var wpad=wfs*0.55, wx=W*0.04, wy=H*0.032;
+    ctx.save(); ctx.globalAlpha=0.92;
+    ctx.fillStyle="rgba(5,8,12,0.58)";
+    rr(ctx,wx,wy,wtw+wpad*2,wfs+wpad*1.15,(wfs+wpad*1.15)/2); ctx.fill();
+    ctx.fillStyle="#f59e0b"; circle(ctx,wx+wpad*0.72,wy+(wfs+wpad*1.15)/2,wfs*0.17); ctx.fill();
+    ctx.fillStyle="#ffffff"; ctx.textAlign="left"; ctx.textBaseline="middle";
+    ctx.fillText(state.watermark,wx+wpad*1.25,wy+(wfs+wpad*1.15)/2+1);
+    ctx.restore(); ctx.textBaseline="alphabetic";
+  }
+
+  /* user caption */
+  var caption=(state.imgCaption||"").trim();
+  if (caption && state.caption){
+    var capAlpha=clamp((t-0.35)/0.6,0,1)*clamp((IMAGE_SECONDS-0.3-t)/0.5,0,1);
+    if (capAlpha>0.01){
+      var fs=Math.round(clamp(u*0.046,18,46));
+      ctx.font="800 "+fs+"px Archivo,sans-serif";
+      var maxW=W*0.84, words=caption.split(/\s+/), lines=[], line="";
+      words.forEach(function(w){
+        var test=line? line+" "+w : w;
+        if (ctx.measureText(test).width>maxW && line){ lines.push(line); line=w; }
+        else line=test;
+      });
+      if (line) lines.push(line);
+      lines=lines.slice(0,2);
+      var lh=fs*1.28, boxH=lines.length*lh+fs*0.9;
+      var boxY=H-boxH-H*0.05-(motion==="cinematic"?H*0.055:0);
+      ctx.save(); ctx.globalAlpha=capAlpha;
+      ctx.fillStyle="rgba(5,8,12,0.62)";
+      rr(ctx,W*0.06,boxY,W*0.88,boxH,fs*0.45); ctx.fill();
+      ctx.fillStyle="#f59e0b"; rr(ctx,W*0.06,boxY,fs*0.16,boxH,fs*0.08); ctx.fill();
+      ctx.fillStyle="#ffffff"; ctx.textAlign="center"; ctx.textBaseline="middle";
+      lines.forEach(function(ln,i){ ctx.fillText(ln,W/2,boxY+fs*0.45+lh*(i+0.5)); });
+      ctx.restore(); ctx.textBaseline="alphabetic";
+    }
+  }
+  ctx.restore();
+}
+
+function recordImageVideo(item,onProgress){
+  var scene=detectScene("cartoon sparkle happy","cartoon");
+  scene.seed=item.seed||scene.seed;
+  return recordCanvas({
+    duration:IMAGE_SECONDS, size:outputSizeFor(state.imgRatio),
+    scene:scene, style:"cartoon",
+    sceneName:"Image to Video · "+motionLabel(state.imgMotion),
+    draw:function(t){ drawImageFrame(pctx,canvas.width,canvas.height,t,item); },
+    onProgress:onProgress
+  });
+}
+function motionLabel(m){
+  return {zoomin:"Zoom In",zoomout:"Zoom Out",pan:"Pan",cinematic:"Cinematic",sparkle:"Sparkle"}[m]||"Zoom In";
+}
+
+function saveResult(key,meta,recorded){
+  if (typeof meta==="string") meta={prompt:meta};
+  var old=state.results[key];
   if (old&&old.url) URL.revokeObjectURL(old.url);
-  state.results[idx]={
-    blob:recorded.blob, ext:recorded.ext, prompt:prompt,
+  state.results[key]={
+    num: old&&old.num? old.num : ++state.resultSeq,
+    blob:recorded.blob, ext:recorded.ext,
+    prompt:meta.prompt||"", kind:meta.kind||"prompt",
+    seconds:meta.seconds||CLIP_SECONDS,
     url:URL.createObjectURL(recorded.blob), poster:recorded.poster||"",
-    ratio:state.ratio
+    ratio:meta.ratio||state.ratio
   };
   renderResults();
 }
 function renderResults(){
-  var grid=$("#results-grid"), keys=Object.keys(state.results).sort(function(a,b){return a-b;});
+  var grid=$("#results-grid"), keys=Object.keys(state.results).sort(function(a,b){return state.results[a].num-state.results[b].num;});
   $("#results-empty").style.display=keys.length? "none":"block";
   refreshZipButton();
   grid.innerHTML="";
   keys.forEach(function(k){
-    var r=state.results[k], idx=Number(k);
+    var r=state.results[k], num=r.num;
     var card=document.createElement("div"); card.className="rcard";
     var vcls=r.ratio==="16:9"?"wide":r.ratio==="1:1"?"square":"";
     card.innerHTML=
       '<video class="'+vcls+'" controls playsinline loop preload="metadata"></video>'+
-      '<div class="rbody"><p class="rtitle">Clip '+(idx+1)+' · 10 sec</p>'+
-      '<p class="rprompt"></p><div class="rsize">'+r.ext.toUpperCase()+' · '+fmtSize(r.blob.size)+'</div>'+
-      '<button type="button" class="btn small primary">Download clip '+(idx+1)+'</button></div>';
+      '<div class="rbody"><p class="rtitle">Clip '+num+' · '+r.seconds+' sec'+(r.kind==="image"?' · Image to Video':'')+'</p>'+
+      '<p class="rprompt"></p><div class="rsize">'+r.ext.toUpperCase()+' · '+fmtSize(r.blob.size)+' · clip-'+num+'.'+r.ext+'</div>'+
+      '<button type="button" class="btn small primary">Download Clip '+num+'</button></div>';
     var video=card.querySelector("video");
     video.src=r.url;
     if (r.poster) video.poster=r.poster;
     card.querySelector(".rprompt").textContent=r.prompt;
     card.querySelector("button").addEventListener("click",function(){
-      downloadBlob(r.blob,"jafri-clip-"+(idx+1)+"-"+slugify(r.prompt)+"."+r.ext);
+      downloadBlob(r.blob,"clip-"+num+"."+r.ext);
     });
     grid.appendChild(card);
   });
@@ -2816,11 +4181,41 @@ function downloadBlob(blob,filename){
   setTimeout(function(){ URL.revokeObjectURL(url); },4000);
 }
 
-function setGeneratingUI(on){
+function setGeneratingUI(on,kind){
   state.generating=on;
+  state.generatingKind=on? (kind||state.generatingKind) : null;
+  /* mutual exclusion: only one section generates at a time.
+     The other section hides while generation runs and always
+     comes back on finish, error or cancel. */
+  var imgSec=$("#image-studio"), promptPanel=$("#prompt-panel"), studio=$("#studio");
+  var banner=$("#generating-banner"), bannerText=$("#generating-banner-text");
+  if (on && kind==="image"){
+    if (promptPanel) promptPanel.hidden=true;
+    if (studio) studio.classList.add("solo");
+    if (imgSec) imgSec.hidden=false;
+    if (bannerText) bannerText.textContent="Generating Image to Video… Prompt to Video is hidden while this runs and will come back when it finishes.";
+    if (banner) banner.hidden=false;
+  } else if (on && kind==="prompt"){
+    if (imgSec) imgSec.hidden=true;
+    if (promptPanel) promptPanel.hidden=false;
+    if (studio) studio.classList.remove("solo");
+    if (bannerText) bannerText.textContent="Generating Prompt to Video… Image to Video is hidden while this runs and will come back when it finishes.";
+    if (banner) banner.hidden=false;
+  } else if (!on){
+    if (imgSec) imgSec.hidden=false;
+    if (promptPanel) promptPanel.hidden=false;
+    if (studio) studio.classList.remove("solo");
+    if (banner) banner.hidden=true;
+  }
   $("#generate-all").disabled=on;
   $("#clear-btn").disabled=on;
   $("#stop-btn").hidden=!on;
+  var imgGen=$("#img-generate"), imgClear=$("#img-clear"), imgStop=$("#img-stop");
+  if (imgGen) imgGen.disabled=on;
+  if (imgClear) imgClear.disabled=on;
+  if (imgStop) imgStop.hidden=!on;
+  document.querySelectorAll("#img-motion-seg button,#img-ratio-seg button").forEach(function(b){ b.disabled=on; });
+  var extBtn=$("#extended-toggle"); if (extBtn) extBtn.disabled=on;
   genBtns.forEach(function(b){ b.disabled=on; });
   document.querySelectorAll("#style-seg button,#ratio-seg button").forEach(function(b){ b.disabled=on; });
   $("#quality").disabled=on;
@@ -2853,11 +4248,11 @@ async function generateList(indices){
     return;
   }
   /* Only filled prompts generate, one by one in order — empty boxes are ignored. */
-  var jobs=indices.filter(function(i){ return promptEls[i].value.trim(); });
+  var jobs=indices.filter(function(i){ return i<promptLimit() && promptEls[i].value.trim(); });
   if (!jobs.length){
     $("#overall").textContent = indices.length===1
       ? "Clip "+(indices[0]+1)+" is empty — write a prompt in this box first, or leave it empty and generate the filled prompts."
-      : "Write 1 to 10 prompts first — empty boxes are ignored — or tap an example above.";
+      : "Write 1 to "+promptLimit()+" prompts first — empty boxes are ignored — or tap an example above.";
     promptEls[indices[0]||0].focus();
     return;
   }
@@ -2871,15 +4266,14 @@ async function generateList(indices){
     jobs=jobs.slice(0,access.freeLeft);
   }
   if (access.planId && access.planId!=="owner"){
-    var usageNow=getUsageRecord(access.gmail,access.expiry);
-    var remainingMonth=access.monthlyClips-usageNow.monthCount;
-    if (remainingMonth<=0){
+    var remainingClips=Math.floor(remainingSeconds(access)/CLIP_SECONDS);
+    if (remainingClips<=0){
       $("#overall").textContent="Monthly hours finished: you have used all "+fmtHoursLimit(access.monthlyHours)+" of your "+access.planName+" plan this month. Renew or upgrade your plan on WhatsApp to get more hours.";
       return;
     }
-    if (jobs.length>remainingMonth){
-      limitNote+=" Only "+fmtClipDuration(remainingMonth)+" left this month, so "+remainingMonth+" clip"+(remainingMonth===1?" was":"s were")+" made.";
-      jobs=jobs.slice(0,remainingMonth);
+    if (jobs.length>remainingClips){
+      limitNote+=" Only "+fmtSeconds(remainingSeconds(access))+" left this month, so "+remainingClips+" clip"+(remainingClips===1?" was":"s were")+" made.";
+      jobs=jobs.slice(0,remainingClips);
     }
   }
   if (!recorderSupported()){
@@ -2889,8 +4283,9 @@ async function generateList(indices){
   }
   if (state.sound) getAudioCtx(); /* unlock audio inside the tap */
   state.cancel=false;
-  setGeneratingUI(true);
+  setGeneratingUI(true,"prompt");
   var done=0, failed=0;
+  try{
   for(var j=0;j<jobs.length;j++){
     if (state.cancel) break;
     var idx=jobs[j], prompt=promptEls[idx].value.trim();
@@ -2901,7 +4296,7 @@ async function generateList(indices){
       var recorded=await recordClip(idx,prompt);
       if (recorded===null){ setStatus(idx,"Stopped","err"); setProgress(idx,null); break; }
       saveResult(idx,prompt,recorded);
-      if (access.planId && access.planId!=="owner"){ incUsage(access.gmail,access.expiry); renderClient(); }
+      if (access.planId && access.planId!=="owner"){ incUsage(access.gmail,access.expiry,CLIP_SECONDS); renderClient(); }
       if (access.reason==="demo"){ incDemoFree(); renderDemo(); }
       setStatus(idx,"Done ✓","ok"); setProgress(idx,1);
       done++;
@@ -2911,14 +4306,16 @@ async function generateList(indices){
       failed++;
     }
   }
-  setGeneratingUI(false);
+  } finally {
+    setGeneratingUI(false); /* hidden Image to Video section always returns */
+  }
   sizePreviewCanvas(); refreshPreviewScene();
   if (state.cancel){
     $("#overall").textContent="Stopped. "+done+" clip"+(done===1?"":"s")+" finished and ready below.";
   } else if (done){
     var usageAfter=(access.planId&&access.planId!=="owner")? getUsageRecord(access.gmail,access.expiry):null;
     $("#overall").textContent="All done — "+done+" clip"+(done===1?"":"s")+" ready below. Download one by one or all as ZIP."+limitNote+
-      (usageAfter ? " This month: "+fmtClipDuration(usageAfter.monthCount)+" used, "+fmtClipDuration(Math.max(0,access.monthlyClips-usageAfter.monthCount))+" left of "+fmtHoursLimit(access.monthlyHours)+". No daily limit — keep generating any time." : "")+
+      (usageAfter ? " This month: "+fmtSeconds(usageAfter.usedSeconds)+" used, "+fmtSeconds(remainingSeconds(access))+" left of "+fmtHoursLimit(access.monthlyHours)+". No daily limit — keep generating any time." : "")+
       (access.reason==="demo" ? (demoFreeLeft()>0 ? " Free clips left: "+demoFreeLeft()+"/"+DEMO_FREE_TOTAL+"." : " Your 2 free clips are finished. Buy a plan to continue.") : "");
     document.querySelector(".results").scrollIntoView({behavior:"smooth",block:"start"});
   } else if (!failed){
@@ -2933,17 +4330,17 @@ $("#zip-btn").addEventListener("click",async function(){
     $("#overall").textContent="ZIP download is included in every plan and unlocks when your plan is active.";
     return;
   }
-  var keys=Object.keys(state.results).sort(function(a,b){return a-b;});
+  var keys=Object.keys(state.results).sort(function(a,b){return state.results[a].num-state.results[b].num;});
   if (!keys.length) return;
   var btn=this; btn.disabled=true; btn.textContent="Making ZIP…";
   try{
     var files=[], lines=["Jafri Clips Generate — your clips",""];
     for(var i=0;i<keys.length;i++){
-      var r=state.results[keys[i]], idx=Number(keys[i]);
-      var name="clip-"+String(idx+1).padStart(2,"0")+"-"+slugify(r.prompt)+"."+r.ext;
+      var r=state.results[keys[i]];
+      var name="clip-"+r.num+"."+r.ext;
       var buf=await r.blob.arrayBuffer();
       files.push({name:name,data:new Uint8Array(buf)});
-      lines.push(name,"Prompt: "+r.prompt,"");
+      lines.push(name,(r.kind==="image"?"Image to Video":"Prompt")+": "+r.prompt,"");
     }
     files.push({name:"prompts.txt",data:new TextEncoder().encode(lines.join("\n"))});
     var zip=makeZip(files);
@@ -2954,14 +4351,242 @@ $("#zip-btn").addEventListener("click",async function(){
   }
   refreshZipButton();
 });
+
+/* ---------- image to video UI ---------- */
+var imgIdSeq=0;
+function previewImageItem(){
+  if (!state.previewImageId) return null;
+  for(var i=0;i<state.imgItems.length;i++)
+    if (state.imgItems[i].id===state.previewImageId) return state.imgItems[i];
+  return null;
+}
+function selectPreviewImage(id,scroll){
+  state.previewImageId=id;
+  var item=previewImageItem();
+  if (!item) return;
+  var stage=$("#stage");
+  stage.className="stage "+(state.imgRatio==="9:16"?"ratio-916":state.imgRatio==="16:9"?"ratio-169":"ratio-11");
+  sizePreviewCanvas();
+  $("#scene-name").textContent="Image to Video · "+motionLabel(state.imgMotion);
+  renderImgGrid();
+  if (scroll && window.innerWidth<960) stage.scrollIntoView({behavior:"smooth",block:"center"});
+}
+wireSeg("#img-motion-seg","data-motion",function(v){
+  state.imgMotion=v;
+  if (state.previewImageId) $("#scene-name").textContent="Image to Video · "+motionLabel(v);
+});
+wireSeg("#img-ratio-seg","data-imgratio",function(v){
+  state.imgRatio=v;
+  if (state.previewImageId) selectPreviewImage(state.previewImageId,false);
+});
+$("#img-caption").addEventListener("input",function(){ state.imgCaption=this.value; });
+
+function renderImgGrid(){
+  var grid=$("#img-grid");
+  grid.innerHTML="";
+  state.imgItems.forEach(function(item,i){
+    var card=document.createElement("div");
+    card.className="img-thumb"+(item.id===state.previewImageId?" selected":"");
+    card.innerHTML='<img alt="">'+
+      '<button type="button" class="rm" aria-label="Remove photo">×</button>'+
+      '<div class="bar"><i></i></div>'+
+      '<div class="meta"><b>Photo '+(i+1)+'</b> · 5 sec video<br><span class="st"></span></div>';
+    var im=card.querySelector("img");
+    im.src=item.url; im.alt=item.name;
+    im.title="Tap to preview motion";
+    im.addEventListener("click",function(){ selectPreviewImage(item.id,true); });
+    card.querySelector(".st").textContent=item.status;
+    card.querySelector(".rm").addEventListener("click",function(){
+      if (state.generating) return;
+      URL.revokeObjectURL(item.url);
+      state.imgItems=state.imgItems.filter(function(x){ return x.id!==item.id; });
+      if (state.previewImageId===item.id){
+        state.previewImageId=state.imgItems.length? state.imgItems[0].id:null;
+        if (state.previewImageId) selectPreviewImage(state.previewImageId,false);
+        else refreshPreviewScene();
+      }
+      renderImgGrid(); updateImageAccessUI();
+    });
+    item._bar=card.querySelector(".bar");
+    item._barFill=card.querySelector(".bar i");
+    item._statusEl=card.querySelector(".st");
+    grid.appendChild(card);
+  });
+  $("#img-count").textContent=state.imgItems.length?
+    "· "+state.imgItems.length+" of 5 photos — "+state.imgItems.length+" video"+(state.imgItems.length===1?"":"s")+" will generate ("+(state.imgItems.length*IMAGE_SECONDS)+" seconds total)"
+    : "· up to 5 photos";
+  updateImageAccessUI();
+}
+function setImgStatus(item,text){
+  item.status=text;
+  if (item._statusEl) item._statusEl.textContent=text;
+}
+function setImgProgress(item,frac){
+  if (!item._bar) return;
+  if (frac===null){ item._bar.classList.remove("on"); item._barFill.style.width="0"; }
+  else { item._bar.classList.add("on"); item._barFill.style.width=Math.round(frac*100)+"%"; }
+}
+function updateImageAccessUI(){
+  var note=$("#img-access-note"), btn=$("#img-generate");
+  if (!note||!btn) return;
+  var access=currentAccess();
+  var n=state.imgItems.length;
+  if (access.reason==="demo"){
+    note.innerHTML=access.freeLeft>0
+      ? "<b>Demo mode:</b> Free generations left: <b>"+access.freeLeft+"/"+access.freeTotal+"</b>. Each image video counts as <b>one free generation</b> (same as a prompt clip)."
+      : "<b>Your 2 free generations are finished. Buy a plan to continue.</b> Image videos are included in every plan — each one uses only 5 seconds of your monthly hours.";
+  } else if (access.reason==="no-plan"){
+    note.innerHTML="<b>No active plan on this device.</b> Enter your Gmail + activation code above to unlock Image to Video.";
+  } else if (access.reason==="expired"){
+    note.innerHTML="<b>Your "+access.planName+" plan expired on "+fmtDate(access.expiry)+".</b> Renew on WhatsApp to keep making image videos.";
+  } else if (access.reason==="owner-login"){
+    note.innerHTML="<b>Owner login needed.</b> Login above to use unlimited Image to Video.";
+  } else if (access.planId==="owner"){
+    note.innerHTML="<b>Owner mode:</b> unlimited image videos. Each photo becomes a 5-second video with sound.";
+  } else {
+    note.innerHTML="<b>"+access.planName+" plan:</b> "+fmtSeconds(remainingSeconds(access))+" left this month. <b>Image video = 5 seconds</b> deducted per photo (prompt clip = 10 seconds). No daily limit.";
+  }
+  if (!state.generating)
+    btn.textContent=n? "Generate "+n+" image video"+(n===1?"":"s")+" ("+(n*IMAGE_SECONDS)+" sec)" : "Generate image videos";
+}
+
+$("#img-file-input").addEventListener("change",function(){
+  var files=Array.prototype.slice.call(this.files||[]);
+  this.value="";
+  if (!files.length) return;
+  var room=5-state.imgItems.length;
+  if (room<=0){
+    $("#img-overall").textContent="You can add up to 5 photos at a time. Generate these first, or remove a photo to add another.";
+    return;
+  }
+  var added=0, skipped=0, firstNewId=null;
+  files.forEach(function(file){
+    if (added>=room){ skipped++; return; }
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)){ skipped++; return; }
+    if (file.size>25*1024*1024){ skipped++; return; }
+    var item={
+      id:++imgIdSeq, name:file.name||"photo", url:URL.createObjectURL(file),
+      img:new Image(), seed:hashStr((file.name||"photo")+file.size+imgIdSeq),
+      status:"Loading…"
+    };
+    item.img.onload=function(){
+      setImgStatus(item,"Ready · tap photo to preview");
+      if (firstNewId===item.id) selectPreviewImage(item.id,false);
+    };
+    item.img.onerror=function(){ setImgStatus(item,"Could not load this photo"); };
+    item.img.src=item.url;
+    state.imgItems.push(item);
+    if (!firstNewId) firstNewId=item.id;
+    added++;
+  });
+  renderImgGrid();
+  $("#img-overall").textContent=added?
+    added+" photo"+(added===1?"":"s")+" added."+(skipped? " "+skipped+" skipped (only JPG/PNG/WebP, max 5 photos at a time).":"")+
+    " Choose motion style and size, then tap Generate."
+    : "No photo added. Please choose JPG, PNG or WebP images (max 5 at a time).";
+});
+$("#img-clear").addEventListener("click",function(){
+  if (state.generating) return;
+  state.imgItems.forEach(function(item){ URL.revokeObjectURL(item.url); });
+  state.imgItems=[]; state.previewImageId=null;
+  renderImgGrid(); refreshPreviewScene();
+  $("#img-overall").textContent="";
+});
+$("#img-stop").addEventListener("click",function(){
+  state.cancel=true;
+  $("#img-overall").textContent="Stopping…";
+});
+
+async function generateImages(){
+  if (state.generating) return;
+  var access=currentAccess();
+  var overall=$("#img-overall");
+  if (!access.unlocked){
+    if (access.reason==="demo"){ overall.textContent="Your 2 free generations are finished. Buy a plan to continue."; scrollToId("plans"); }
+    else if (access.reason==="expired"){ overall.textContent="Your plan expired on "+fmtDate(access.expiry)+". Renew on WhatsApp and enter your new code."; scrollToId("client-panel"); }
+    else if (access.reason==="owner-login"){ overall.textContent="Owner login needed first."; scrollToId("owner-panel"); }
+    else { overall.textContent="Activate your plan first: enter your Gmail + activation code above."; scrollToId("client-panel"); }
+    return;
+  }
+  var jobs=state.imgItems.filter(function(item){ return item.img && item.img.naturalWidth; });
+  if (!jobs.length){
+    overall.textContent="Upload at least 1 photo first — tap the upload box above and choose from your gallery.";
+    return;
+  }
+  var limitNote="";
+  if (access.reason==="demo" && jobs.length>access.freeLeft){
+    limitNote+=" You have "+access.freeLeft+" free generation"+(access.freeLeft===1?"":"s")+" left, so only "+access.freeLeft+" image video"+(access.freeLeft===1?" was":"s were")+" made. Buy a plan to continue.";
+    jobs=jobs.slice(0,access.freeLeft);
+  }
+  if (access.planId && access.planId!=="owner"){
+    var canMake=Math.floor(remainingSeconds(access)/IMAGE_SECONDS);
+    if (canMake<=0){
+      overall.textContent="Monthly hours finished: you have used all "+fmtHoursLimit(access.monthlyHours)+" of your "+access.planName+" plan this month. Renew or upgrade your plan on WhatsApp to get more hours.";
+      return;
+    }
+    if (jobs.length>canMake){
+      limitNote+=" Only "+fmtSeconds(remainingSeconds(access))+" left this month, so "+canMake+" image video"+(canMake===1?" was":"s were")+" made.";
+      jobs=jobs.slice(0,canMake);
+    }
+  }
+  if (!recorderSupported()){
+    $("#support-warn").classList.add("on");
+    overall.textContent="This browser cannot record videos. Please use Chrome to generate.";
+    return;
+  }
+  if (state.sound) getAudioCtx();
+  state.cancel=false;
+  setGeneratingUI(true,"image");
+  var done=0, failed=0;
+  try{
+  for(var j=0;j<jobs.length;j++){
+    if (state.cancel) break;
+    var item=jobs[j];
+    var pos=state.imgItems.indexOf(item);
+    overall.textContent="Making image video "+(j+1)+" of "+jobs.length+" — keep this page open (5 seconds each)…";
+    setImgStatus(item,"Recording…"); setImgProgress(item,0);
+    selectPreviewImage(item.id,false);
+    if (window.innerWidth<960) $("#stage").scrollIntoView({behavior:"smooth",block:"center"});
+    try{
+      var recorded=await recordImageVideo(item,function(frac){ setImgProgress(item,frac); });
+      if (recorded===null){ setImgStatus(item,"Stopped"); setImgProgress(item,null); break; }
+      saveResult(100+pos,{
+        kind:"image", seconds:IMAGE_SECONDS, ratio:state.imgRatio,
+        prompt:(state.imgCaption||"").trim()||("Image to Video · "+motionLabel(state.imgMotion)+" · "+item.name)
+      },recorded);
+      if (access.planId && access.planId!=="owner"){ incUsage(access.gmail,access.expiry,IMAGE_SECONDS); renderClient(); }
+      if (access.reason==="demo"){ incDemoFree(); renderDemo(); }
+      setImgStatus(item,"Done ✓ — download below"); setImgProgress(item,1);
+      done++;
+    }catch(err){
+      setImgStatus(item,"Failed"); setImgProgress(item,null);
+      overall.textContent="Image video "+(pos+1)+" failed: "+err.message;
+      failed++;
+    }
+  }
+  } finally {
+    setGeneratingUI(false); /* hidden Prompt to Video section always returns */
+  }
+  sizePreviewCanvas();
+  if (state.previewImageId) selectPreviewImage(state.previewImageId,false);
+  if (state.cancel){
+    overall.textContent="Stopped. "+done+" image video"+(done===1?"":"s")+" finished and ready below.";
+  } else if (done){
+    var usageAfter=(access.planId&&access.planId!=="owner")? getUsageRecord(access.gmail,access.expiry):null;
+    overall.textContent="All done — "+done+" image video"+(done===1?"":"s")+" ready below (clip-1, clip-2…). Download one by one or all as ZIP."+limitNote+
+      (usageAfter ? " Deducted "+(done*IMAGE_SECONDS)+" seconds. This month: "+fmtSeconds(usageAfter.usedSeconds)+" used, "+fmtSeconds(remainingSeconds(access))+" left of "+fmtHoursLimit(access.monthlyHours)+"." : "")+
+      (access.reason==="demo" ? (demoFreeLeft()>0 ? " Free generations left: "+demoFreeLeft()+"/"+DEMO_FREE_TOTAL+"." : " Your 2 free generations are finished. Buy a plan to continue.") : "");
+    document.querySelector(".results").scrollIntoView({behavior:"smooth",block:"start"});
+  } else if (!failed){
+    overall.textContent="";
+  }
+  updateImageAccessUI();
+}
+$("#img-generate").addEventListener("click",generateImages);
+renderImgGrid();
+
 initApp();
 </script>
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function () {
-    navigator.serviceWorker.register("./sw.js").catch(function () {});
-  });
-}
-</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 </body>
 </html>
