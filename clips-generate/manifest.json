@@ -1,0 +1,18 @@
+{
+  "name": "Jafri Clips Generate",
+  "short_name": "Jafri Clips",
+  "description": "Write a prompt and make 10-second animated clips with sound. By Mr Jafri / RB Tech.",
+  "start_url": "./index.html#owner",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a0e13",
+  "theme_color": "#0e7c86",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

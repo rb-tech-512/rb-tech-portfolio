@@ -1,0 +1,2967 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0e7c86">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jafri Clips">
+<meta name="author" content="Mr Jafri / RB Tech">
+<meta name="description" content="Jafri Clips Generate by Mr Jafri / RB Tech — write a prompt and make 10-second animated clips with sound.">
+<title>Jafri Clips Generate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef1f4; --panel:#ffffff; --panel2:#f4f6f8; --ink:#10161d; --muted:#5b6875;
+  --line:#d9e0e7; --accent:#e8890c; --accent-ink:#ffffff; --teal:#0e7c86; --good:#178a4c;
+  --chip:#eef3f6; --shadow:0 14px 40px rgba(16,30,45,.10); --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0a0e13; --panel:#121922; --panel2:#0e141c; --ink:#f2f5f8; --muted:#9aa8b6;
+    --line:#233040; --accent:#f59e0b; --accent-ink:#1a1204; --teal:#2dd4bf; --good:#4ade80;
+    --chip:#182231; --shadow:0 18px 50px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  -webkit-tap-highlight-color:transparent;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 16px 56px}
+
+/* top strip */
+.topstrip{
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:10px 14px;box-shadow:var(--shadow);
+}
+.topstrip .note{font-size:14px;font-weight:600;display:flex;gap:9px;align-items:center;min-width:0}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--good);flex:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 22%,transparent)}
+.topnav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.owner-badge{
+  font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;
+  background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);
+  border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);
+  padding:7px 10px;border-radius:999px;white-space:nowrap;
+}
+.navlink{
+  display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:999px;
+  border:1px solid var(--line);background:var(--chip);color:var(--ink);
+  text-decoration:none;font-weight:700;font-size:14px;
+}
+
+/* layout */
+.studio{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;margin-top:20px;align-items:start}
+@media (max-width:960px){.studio{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.panel h2{margin:0 0 4px;font-size:22px;font-weight:800;letter-spacing:-.01em}
+.panel .sub{margin:0 0 16px;color:var(--muted);font-size:14px;line-height:1.5}
+.label{font-size:13px;font-weight:800;margin:18px 0 8px}
+.label:first-of-type{margin-top:0}
+
+/* segmented + pills */
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{
+  border:1px solid var(--line);background:var(--chip);border-radius:999px;
+  padding:9px 15px;font-weight:700;font-size:14px;min-height:42px;
+}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button:disabled{opacity:.5;cursor:not-allowed}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:560px){.row2{grid-template-columns:1fr}}
+.switches{display:flex;gap:10px;flex-wrap:wrap}
+.switch{
+  display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);
+  background:var(--chip);border-radius:999px;padding:8px 14px 8px 8px;font-weight:700;font-size:14px;min-height:44px;
+}
+.switch .track{width:44px;height:26px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.switch .track::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:left .2s}
+.switch[aria-pressed="true"] .track{background:var(--good)}
+.switch[aria-pressed="true"] .track::after{left:21px}
+select.quality{
+  width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;
+  background:var(--chip);padding:10px 12px;font-weight:700;font-size:15px;
+}
+
+/* examples */
+.examples{display:flex;flex-wrap:wrap;gap:8px}
+.examples button{
+  border:1px dashed color-mix(in srgb,var(--teal) 55%,transparent);
+  background:color-mix(in srgb,var(--teal) 10%,transparent);color:var(--ink);
+  border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600;min-height:40px;text-align:left;
+}
+
+/* prompt cards */
+.prompt-help{margin:0 0 10px;color:var(--muted);font-size:14px;line-height:1.55;font-weight:600}
+.prompt-help b{color:var(--ink)}
+.prompts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+@media (max-width:680px){.prompts{grid-template-columns:1fr}}
+.pcard{border:1px solid var(--line);background:var(--panel2);border-radius:14px;padding:12px}
+.pcard .phead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.pnum{
+  font-family:"JetBrains Mono",monospace;font-weight:700;font-size:12px;
+  background:var(--ink);color:var(--bg);border-radius:8px;padding:4px 8px;
+}
+.pstatus{font-size:12px;font-weight:700;color:var(--muted);text-align:right}
+.pstatus.ok{color:var(--good)} .pstatus.err{color:#e5484d} .pstatus.busy{color:var(--accent)}
+.pcard textarea{
+  width:100%;min-height:64px;resize:vertical;border:1px solid var(--line);border-radius:10px;
+  background:var(--panel);padding:10px 11px;font-size:15px;line-height:1.45;
+}
+.pcard textarea:focus{outline:2px solid var(--teal);outline-offset:1px}
+.pbar{height:6px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:10px;display:none}
+.pbar.on{display:block}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--accent));border-radius:999px;transition:width .15s linear}
+.pactions{display:flex;gap:8px;margin-top:10px}
+.btn{
+  border:1px solid var(--line);background:var(--chip);border-radius:12px;
+  padding:10px 16px;font-weight:800;font-size:15px;min-height:46px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;
+}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.small{min-height:42px;padding:8px 13px;font-size:14px;border-radius:10px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.teal{background:var(--teal);border-color:var(--teal);color:#04211f}
+@media (prefers-color-scheme: light){.btn.teal{color:#fff}}
+.btn.danger{background:#e5484d;border-color:#e5484d;color:#fff}
+
+/* action bar */
+.actionbar{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.actionbar .btn.primary{flex:1 1 220px;font-size:17px;min-height:56px;border-radius:14px}
+.overall{font-size:14px;font-weight:700;color:var(--muted);width:100%}
+.overall:empty{display:none}
+.warn{
+  display:none;margin-top:14px;border:1px solid #e5484d;background:color-mix(in srgb,#e5484d 10%,transparent);
+  border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.55;font-weight:600;
+}
+.warn.on{display:block}
+
+/* preview */
+.preview-panel{position:sticky;top:16px}
+@media (max-width:960px){.preview-panel{position:static}.stage canvas{max-height:52vh}}
+.stage{
+  background:#05080c;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--line);min-height:280px;
+}
+.stage canvas{display:block;max-width:100%;height:auto;max-height:62vh;width:auto}
+.stage.ratio-916 canvas{aspect-ratio:9/16}
+.stage.ratio-169 canvas{aspect-ratio:16/9;width:100%}
+.stage.ratio-11 canvas{aspect-ratio:1/1}
+.preview-meta{display:flex;justify-content:space-between;gap:10px;margin-top:12px;font-size:13px;color:var(--muted);font-weight:600;flex-wrap:wrap}
+.preview-meta b{color:var(--ink)}
+.rec{display:none;align-items:center;gap:7px;color:#e5484d;font-weight:800}
+.rec.on{display:inline-flex}
+.rec i{width:10px;height:10px;border-radius:50%;background:#e5484d;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+@media (prefers-reduced-motion: reduce){.rec i{animation:none} html{scroll-behavior:auto}}
+
+/* results */
+.results{margin-top:20px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:6px}
+.rcard{border:1px solid var(--line);background:var(--panel2);border-radius:14px;overflow:hidden}
+.rcard video{width:100%;display:block;background:#05080c;aspect-ratio:9/16;object-fit:contain}
+.rcard video.wide{aspect-ratio:16/9}
+.rcard video.square{aspect-ratio:1/1}
+.rbody{padding:12px}
+.rbody .rtitle{font-weight:800;font-size:14px;margin:0 0 4px}
+.rbody .rprompt{color:var(--muted);font-size:13px;line-height:1.45;margin:0 0 6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rbody .rsize{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);margin-bottom:10px}
+.rbody .btn{width:100%}
+.empty{border:1.5px dashed var(--line);border-radius:14px;padding:26px 18px;text-align:center;color:var(--muted);font-size:15px;line-height:1.6}
+.results-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.results-head h2{margin:0}
+
+/* plans */
+.plans{margin-top:34px}
+.plans h2{font-size:28px;font-weight:900;letter-spacing:-.02em;margin:0 0 6px}
+.plans .sub{color:var(--muted);font-size:15px;line-height:1.6;margin:0 0 20px;max-width:720px}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch}
+@media (max-width:900px){.pgrid{grid-template-columns:1fr}}
+.plan{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:24px 22px;display:flex;flex-direction:column;position:relative;
+}
+.plan.featured{border:2px solid var(--accent)}
+.plan .tag{
+  position:absolute;top:-13px;left:20px;background:var(--accent);color:var(--accent-ink);
+  font-size:12px;font-weight:900;padding:5px 11px;border-radius:999px;letter-spacing:.04em;
+}
+.plan h3{margin:2px 0 4px;font-size:19px;font-weight:800}
+.plan .price{font-size:38px;font-weight:900;letter-spacing:-.03em;line-height:1.05}
+.plan .price small{font-size:15px;font-weight:700;color:var(--muted);letter-spacing:0}
+.plan .per{color:var(--muted);font-size:13px;font-weight:700;margin:2px 0 16px}
+.plan ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:15px;line-height:1.45}
+.plan li{display:flex;gap:10px;align-items:flex-start}
+.plan li::before{
+  content:"";flex:none;width:20px;height:20px;margin-top:1px;border-radius:50%;
+  background:color-mix(in srgb,var(--good) 18%,transparent);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23178a4c' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  background-size:12px;background-position:center;background-repeat:no-repeat;
+}
+@media (prefers-color-scheme: dark){
+  .plan li::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234ade80' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")}
+}
+.plans-note{
+  margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:14px 16px;font-size:14px;line-height:1.6;color:var(--muted);font-weight:600;
+}
+.plans-note b{color:var(--ink)}
+
+/* modes: demo / client / owner */
+[hidden]{display:none!important}
+.announcement{margin-top:14px;background:color-mix(in srgb,var(--teal) 14%,var(--panel));border:1px solid color-mix(in srgb,var(--teal) 45%,transparent);border-radius:14px;padding:13px 16px;font-weight:700;font-size:15px;line-height:1.55}
+.mode-panel{margin-top:20px}
+.mode-panel h2{font-size:26px}
+.mode-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.mode-actions .btn{flex:1 1 200px;min-height:54px;font-size:16px;border-radius:14px}
+.lock-note{display:flex;gap:12px;align-items:flex-start;background:color-mix(in srgb,var(--accent) 13%,transparent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:14px;padding:14px 16px;line-height:1.6;font-size:15px;font-weight:600}
+.lock-note b{font-weight:900}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:680px){.form-grid{grid-template-columns:1fr}}
+.field label{display:block;font-size:13px;font-weight:800;margin:0 0 7px}
+.field input,.field select,.field textarea{width:100%;min-height:50px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:11px 13px;font-size:16px}
+.field textarea{min-height:74px;resize:vertical;line-height:1.5}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--teal);outline-offset:1px}
+.field .hint{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.45;font-weight:600}
+.msg{display:none;margin-top:14px;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.55;font-weight:700}
+.msg.on{display:block}
+.msg.ok{background:color-mix(in srgb,var(--good) 14%,transparent);border:1px solid color-mix(in srgb,var(--good) 50%,transparent)}
+.msg.err{background:color-mix(in srgb,#e5484d 11%,transparent);border:1px solid #e5484d}
+.status-card{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px;line-height:1.65;font-size:15px}
+.status-card .big{font-size:21px;font-weight:900}
+.status-card .muted{color:var(--muted);font-weight:600}
+.usage-bar{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin:10px 0 6px}
+.usage-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--accent));border-radius:999px}
+.access-note{margin-top:16px;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:11px 14px;font-size:14px;font-weight:700;line-height:1.55;color:var(--muted)}
+.access-note b{color:var(--ink)}
+.app-home{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 6px}
+@media (max-width:680px){.app-home{grid-template-columns:1fr}}
+.app-home button{min-height:82px;border-radius:16px;border:1px solid var(--line);background:var(--chip);padding:14px;text-align:left;font-weight:900;font-size:18px;line-height:1.3}
+.app-home button small{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-top:4px;line-height:1.45}
+.app-home button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.app-home button.primary small{color:inherit;opacity:.85}
+.dash-sec{margin-top:26px;border-top:1px solid var(--line);padding-top:22px}
+.dash-sec h3{margin:0 0 6px;font-size:20px;font-weight:900}
+.dash-sec .sub{margin:0 0 16px;color:var(--muted);font-size:14px;line-height:1.55}
+.dash-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.link-row{display:flex;gap:9px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.link-row .link-label{font-weight:900;min-width:118px}
+.link-row input{flex:1 1 220px;min-width:0;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:10px 12px;font-size:14px;font-family:"JetBrains Mono",monospace}
+.codebox{margin-top:16px;background:#0b1017;color:#f2f5f8;border-radius:14px;padding:16px}
+.codebox .code{font-family:"JetBrains Mono",monospace;font-size:15px;font-weight:700;line-height:1.6;word-break:break-all}
+.codebox .meta{color:#b7c3d0;font-size:14px;line-height:1.6;margin-bottom:8px;font-weight:600}
+.code-list{display:grid;gap:12px}
+.code-item{border:1px solid var(--line);background:var(--panel2);border-radius:14px;padding:14px 16px}
+.code-item .top{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;font-weight:900}
+.code-item .meta{color:var(--muted);font-size:14px;line-height:1.6;font-weight:600;margin:5px 0 10px;word-break:break-word}
+.code-item .acts{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:900;background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
+.pill.expired{background:color-mix(in srgb,#e5484d 15%,transparent);color:#e5484d}
+.plan .buy-btn{margin-top:20px;width:100%;min-height:54px;font-size:16px;border-radius:13px}
+.plan ul{flex:1}
+.plans-note .btn{margin-top:10px}
+.modal-overlay{position:fixed;inset:0;background:rgba(4,8,13,.68);z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:14px;padding-bottom:max(14px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+@media (min-width:700px){.modal-overlay{align-items:center}}
+.modal{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:22px}
+.modal h2{margin:0 0 6px;font-size:24px;font-weight:900}
+.modal .sub{color:var(--muted);line-height:1.6;font-size:15px;margin:0 0 14px}
+.modal ol{margin:0 0 16px;padding-left:22px;line-height:1.75;font-size:15px;font-weight:600}
+.pay-box{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;line-height:1.7;font-size:15px}
+.pay-box .num{font-family:"JetBrains Mono",monospace;font-size:20px;font-weight:700;letter-spacing:.02em}
+.modal .mode-actions .btn{flex:1 1 160px}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:max(18px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));background:#10161d;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:12px 20px;font-weight:800;font-size:15px;z-index:80;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:92vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (prefers-reduced-motion: reduce){.toast{transition:none}}
+footer a{color:var(--teal);font-weight:700}
+
+footer{margin-top:34px;text-align:center;color:var(--muted);font-size:13px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topstrip">
+    <div class="note"><span class="dot" aria-hidden="true"></span><span id="top-note">Demo mode: 2 free clips on this device. Animated clips made in your browser.</span></div>
+    <div class="topnav">
+      <span class="owner-badge" id="mode-badge">DEMO · 2 FREE CLIPS</span>
+      <button type="button" class="navlink" id="nav-studio">Studio</button>
+      <button type="button" class="navlink" id="nav-plans">Plans</button>
+      <button type="button" class="navlink" id="nav-mode">Activate plan</button>
+    </div>
+  </div>
+
+  <div class="announcement" id="announcement" hidden></div>
+
+  <section class="panel mode-panel" id="demo-panel" aria-label="Demo mode">
+    <h2>Demo mode — 2 free clips</h2>
+    <p class="sub">Check the quality before buying: generate <b>2 free 10-second clips</b> with sound on this device, any style and size, and download them. Write 1 to 10 prompts — empty boxes are ignored.</p>
+    <div class="status-card" id="demo-free-counter" aria-live="polite"><span class="big">Free clips left: 2/2</span></div>
+    <div class="lock-note" style="margin-top:14px"><span id="demo-lock-note"><b>After your 2 free clips, buy a plan to continue.</b> Pay by JazzCash, send the payment screenshot on WhatsApp, and you will get an activation code for your Gmail. Then open the client link, enter your Gmail + code, and start generating.</span></div>
+    <div class="mode-actions">
+      <button type="button" class="btn primary" id="demo-buy-btn">Buy a plan</button>
+      <a class="btn teal" href="#client">I already bought — Activate</a>
+      <a class="btn" id="demo-wa" href="#" target="_blank" rel="noopener">WhatsApp Mr Jafri</a>
+    </div>
+  </section>
+
+  <section class="panel mode-panel" id="client-panel" aria-label="Client plan activation" hidden>
+    <h2>Activate your plan</h2>
+    <p class="sub">Enter the same Gmail you gave at payment time, plus your activation code. The code works only with that one Gmail. Activation is saved on this device.</p>
+    <div class="status-card" id="client-status" hidden></div>
+    <form id="activate-form">
+      <div class="form-grid" style="margin-top:16px">
+        <div class="field"><label for="client-gmail">Your Gmail</label><input id="client-gmail" type="email" inputmode="email" autocomplete="email" placeholder="you@gmail.com" required></div>
+        <div class="field"><label for="client-code">Activation code</label><input id="client-code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your code here" required></div>
+      </div>
+      <div class="mode-actions">
+        <button type="submit" class="btn primary" id="activate-btn">Activate plan</button>
+        <button type="button" class="btn" id="client-buy-btn">Buy / renew plan</button>
+        <a class="btn" id="client-wa" href="#" target="_blank" rel="noopener">WhatsApp Mr Jafri</a>
+      </div>
+    </form>
+    <div class="msg" id="client-msg" role="alert"></div>
+    <div class="mode-actions" id="client-remove-wrap" hidden>
+      <button type="button" class="btn danger" id="client-remove-btn">Remove activation from this device</button>
+    </div>
+  </section>
+
+  <section class="panel mode-panel" id="owner-panel" aria-label="Owner dashboard" hidden>
+    <div id="owner-login">
+      <h2 id="owner-login-title">Owner login</h2>
+      <p class="sub" id="owner-login-sub">This area is only for Jafri. Enter your owner password to open the dashboard, activate client plans and change settings.</p>
+      <form id="owner-login-form">
+        <div class="form-grid">
+          <div class="field"><label for="owner-password" id="owner-password-label">Owner password</label><input id="owner-password" type="password" autocomplete="current-password" placeholder="Your password" required></div>
+          <div class="field" id="owner-confirm-wrap" hidden><label for="owner-password-confirm">Type password again</label><input id="owner-password-confirm" type="password" autocomplete="new-password" placeholder="Same password again"></div>
+        </div>
+        <div class="mode-actions"><button type="submit" class="btn primary" id="owner-login-btn">Open owner dashboard</button></div>
+      </form>
+      <div class="msg" id="owner-login-msg" role="alert"></div>
+      <p class="sub" style="margin-top:16px">Codes are checked in the browser on each device, like the Voice Cloner. This stops casual sharing — it is not bank-level security. Keep the owner link and password private.</p>
+    </div>
+
+    <div id="owner-dashboard" hidden>
+      <div class="dash-head">
+        <div><h2>Owner Dashboard</h2><p class="sub" style="margin:0">Welcome, Jafri. Activate plans, copy links and change prices from here. Your own generation below is unlimited and unlocked.</p></div>
+        <button type="button" class="btn" id="owner-lock-btn">Lock owner</button>
+      </div>
+
+      <div class="app-home" aria-label="App home">
+        <button type="button" data-go="demo">Demo<small>What clients see before buying</small></button>
+        <button type="button" data-go="client">Client Plan Activate<small>Where buyers enter Gmail + code</small></button>
+        <button type="button" class="primary" id="app-home-owner">Owner Dashboard<small>Activate plans &amp; change settings</small></button>
+      </div>
+
+      <div class="dash-sec">
+        <h3>Your 3 links</h3>
+        <p class="sub">Share the <b>demo link</b> with everyone. Send the <b>client link</b> with the activation code after payment. Keep the <b>owner link</b> only for yourself. If you change prices or settings, copy and share the new demo/client links so clients see your changes.</p>
+        <div class="link-row"><span class="link-label">Demo link</span><input id="link-demo" readonly aria-label="Demo link"><button type="button" class="btn small primary" data-copy-link="link-demo">Copy</button></div>
+        <div class="link-row"><span class="link-label">Client link</span><input id="link-client" readonly aria-label="Client link"><button type="button" class="btn small primary" data-copy-link="link-client">Copy</button></div>
+        <div class="link-row"><span class="link-label">Owner link</span><input id="link-owner" readonly aria-label="Owner link"><button type="button" class="btn small" data-copy-link="link-owner">Copy</button></div>
+      </div>
+
+      <div class="dash-sec">
+        <h3>Activate a client plan</h3>
+        <p class="sub">After you receive the JazzCash payment screenshot on WhatsApp, enter the client Gmail, choose the plan and expiry, then send the ready WhatsApp message.</p>
+        <form id="code-form">
+          <div class="form-grid">
+            <div class="field"><label for="code-gmail">Client Gmail</label><input id="code-gmail" type="email" inputmode="email" placeholder="client@gmail.com" required><div class="hint">Code will work only with this Gmail.</div></div>
+            <div class="field"><label for="code-plan">Plan</label><select id="code-plan"><option value="basic">Basic</option><option value="pro" selected>Pro</option><option value="premium">Premium</option></select></div>
+            <div class="field"><label for="code-days">Expiry (days)</label><input id="code-days" type="number" min="1" max="365" step="1" value="30" required><div class="hint">30 days for a monthly plan.</div></div>
+          </div>
+          <div class="mode-actions"><button type="submit" class="btn primary">Generate activation code</button></div>
+        </form>
+        <div class="msg" id="code-msg" role="alert"></div>
+        <div class="codebox" id="code-output" hidden>
+          <div class="meta" id="code-output-meta"></div>
+          <div class="code" id="code-output-code"></div>
+          <div class="mode-actions">
+            <button type="button" class="btn primary" id="copy-code-btn">Copy code</button>
+            <button type="button" class="btn teal" id="copy-message-btn">Copy WhatsApp message</button>
+            <a class="btn" id="send-whatsapp-btn" href="#" target="_blank" rel="noopener">Open WhatsApp</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-sec">
+        <h3>Saved activation codes</h3>
+        <p class="sub">Codes you generated on this device. You can copy them again or delete them from this list. Deleting here does not cancel a code already sent to a client.</p>
+        <div class="code-list" id="code-list"></div>
+        <div class="empty" id="code-list-empty">No codes yet. Generate your first client code above.</div>
+      </div>
+
+      <div class="dash-sec">
+        <h3>Settings — prices, limits &amp; contact</h3>
+        <p class="sub">Change anything here and tap Save. Then copy the new demo/client links above and share those, so clients see the new prices, limits and announcement.</p>
+        <form id="settings-form">
+          <div class="form-grid">
+            <div class="field"><label for="set-price-basic">Basic price (Rs/month)</label><input id="set-price-basic" type="number" min="0" step="1" value="1000" required></div>
+            <div class="field"><label for="set-hours-basic">Basic hours per month</label><input id="set-hours-basic" type="number" min="0.5" step="0.5" value="10" required><div class="hint">10 hours = 3,600 clips of 10 seconds.</div></div>
+            <div class="field"><label for="set-price-pro">Pro price (Rs/month)</label><input id="set-price-pro" type="number" min="0" step="1" value="2000" required></div>
+            <div class="field"><label for="set-hours-pro">Pro hours per month</label><input id="set-hours-pro" type="number" min="0.5" step="0.5" value="15" required><div class="hint">15 hours = 5,400 clips of 10 seconds.</div></div>
+            <div class="field"><label for="set-price-premium">Premium price (Rs/month)</label><input id="set-price-premium" type="number" min="0" step="1" value="3000" required></div>
+            <div class="field"><label for="set-hours-premium">Premium hours per month</label><input id="set-hours-premium" type="number" min="0.5" step="0.5" value="30" required><div class="hint">30 hours = 10,800 clips of 10 seconds.</div></div>
+            <div class="field"><label for="set-whatsapp">WhatsApp number (Mr Jafri)</label><input id="set-whatsapp" type="tel" inputmode="tel" value="03062917512" placeholder="03062917512"></div>
+            <div class="field"><label for="set-gmail">Contact Gmail</label><input id="set-gmail" type="email" inputmode="email" value="rbjafri4@gmail.com" placeholder="rbjafri4@gmail.com"></div>
+            <div class="field"><label for="set-jazz-name">JazzCash account name</label><input id="set-jazz-name" type="text" value="Rasool Bukhsh" placeholder="Rasool Bukhsh"></div>
+            <div class="field"><label for="set-jazz-number">JazzCash number</label><input id="set-jazz-number" type="tel" inputmode="tel" value="03264877252" placeholder="03264877252"></div>
+          </div>
+          <div class="field" style="margin-top:14px"><label for="set-announcement">Announcement (shown in demo &amp; client)</label><textarea id="set-announcement" maxlength="220" placeholder="e.g. New styles added this month!"></textarea></div>
+          <div class="mode-actions">
+            <button type="submit" class="btn primary">Save settings</button>
+            <button type="button" class="btn" id="settings-reset-btn">Reset to defaults</button>
+          </div>
+        </form>
+        <div class="msg" id="settings-msg" role="alert"></div>
+        <div class="form-grid" style="margin-top:20px">
+          <div class="field"><label for="set-new-password">Change owner password</label><input id="set-new-password" type="password" autocomplete="new-password" placeholder="New password (min 6 characters)"></div>
+          <div class="field"><label>&nbsp;</label><button type="button" class="btn" id="change-password-btn" style="width:100%">Change password</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="studio" id="studio">
+    <section class="panel" aria-label="Clip studio controls">
+      <h2>Make 10-second clips</h2>
+      <p class="sub">Write 1 to 10 prompts. Empty boxes are ignored. Each clip is 10 seconds with matching sound, made right here on your phone or computer — nothing is uploaded anywhere.</p>
+
+      <div class="label" id="style-label">Style</div>
+      <div class="seg" id="style-seg" role="group" aria-labelledby="style-label">
+        <button type="button" data-style="cinematic" aria-pressed="true">Cinematic</button>
+        <button type="button" data-style="cartoon" aria-pressed="false">Cartoon</button>
+        <button type="button" data-style="nature" aria-pressed="false">Nature</button>
+        <button type="button" data-style="city" aria-pressed="false">City</button>
+        <button type="button" data-style="story" aria-pressed="false">Story</button>
+        <button type="button" data-style="neon" aria-pressed="false">Neon</button>
+      </div>
+
+      <div class="row2">
+        <div>
+          <div class="label" id="ratio-label">Size</div>
+          <div class="seg" id="ratio-seg" role="group" aria-labelledby="ratio-label">
+            <button type="button" data-ratio="9:16" aria-pressed="true">9:16 Reel</button>
+            <button type="button" data-ratio="16:9" aria-pressed="false">16:9 Wide</button>
+            <button type="button" data-ratio="1:1" aria-pressed="false">1:1 Square</button>
+          </div>
+        </div>
+        <div>
+          <div class="label"><label for="quality">Quality</label></div>
+          <select class="quality" id="quality">
+            <option value="720" selected>720p — fast, best for phone</option>
+            <option value="1080">1080p — sharper, slower</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="label">Sound &amp; text</div>
+      <div class="switches">
+        <button type="button" class="switch" id="sound-toggle" aria-pressed="true"><span class="track" aria-hidden="true"></span>Sound on</button>
+        <button type="button" class="switch" id="caption-toggle" aria-pressed="true"><span class="track" aria-hidden="true"></span>Caption text</button>
+      </div>
+
+      <div class="label">Try an example — tap to add</div>
+      <div class="examples" id="examples"></div>
+
+      <div class="label">Your prompts <span id="prompt-count" style="color:var(--muted);font-weight:600"></span></div>
+      <p class="prompt-help"><b>Write 1 to 10 prompts. Empty boxes are ignored.</b> Fill only 1 box to make 1 clip, or fill all 10 to make 10 clips — they generate one by one in order. You can also tap <b>Generate this clip</b> on any single prompt to make clips one by one.</p>
+      <div class="prompts" id="prompts"></div>
+
+      <div class="warn" id="support-warn" role="alert"></div>
+
+      <div class="access-note" id="access-note"></div>
+      <div class="actionbar">
+        <button type="button" class="btn primary" id="generate-all">Generate clips</button>
+        <button type="button" class="btn danger" id="stop-btn" hidden>Stop</button>
+        <button type="button" class="btn" id="clear-btn">Clear prompts</button>
+        <div class="overall" id="overall" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="panel preview-panel" aria-label="Live preview">
+      <h2>Preview</h2>
+      <p class="sub">This is your scene. It reacts to your first prompt and style.</p>
+      <div class="stage ratio-916" id="stage">
+        <canvas id="preview" width="540" height="960" aria-label="Animated clip preview"></canvas>
+      </div>
+      <div class="preview-meta">
+        <span>Scene: <b id="scene-name">City street</b></span>
+        <span class="rec" id="rec-indicator"><i aria-hidden="true"></i>Recording <span id="rec-time">0.0s</span></span>
+        <span><b>10 sec</b> per clip</span>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel results" id="results-section" aria-label="Finished clips">
+    <div class="results-head">
+      <h2>Your clips</h2>
+      <button type="button" class="btn teal" id="zip-btn" disabled>Download all as ZIP</button>
+    </div>
+    <p class="sub" style="margin-top:6px">Play each clip here, download one by one, or take them all in a single ZIP file. <span id="zip-note"></span></p>
+    <div id="results-area">
+      <div class="empty" id="results-empty">No clips yet.<br>Write 1 to 10 prompts above (empty boxes are ignored) and tap <b>Generate clips</b> — your first clip takes about 10 seconds.</div>
+      <div class="rgrid" id="results-grid"></div>
+    </div>
+  </section>
+
+  <section class="plans" id="plans" aria-label="Monthly plans">
+    <h2>Monthly plans</h2>
+    <p class="sub">Simple monthly plans for clients. Every plan has the same features — only the total hours differ. <b>No daily limit — use your hours any time, even in one day.</b> Generate all day and finish your whole monthly hours in one day if you want. Clips are ready for Reels, TikTok and Shorts.</p>
+    <div class="pgrid">
+      <article class="plan">
+        <h3>Basic</h3>
+        <div class="price"><span data-price="basic">Rs 1,000</span><small> /month</small></div>
+        <div class="per">Monthly plan · for starters</div>
+        <ul>
+          <li data-hours-line="basic"><b>10 hours of clips per month</b> — 3,600 clips of 10 seconds</li>
+          <li><b>No daily limit</b> — use your hours any time, even in one day</li>
+          <li>Write 1 to 10 prompts — empty boxes are ignored</li>
+          <li>All styles</li>
+          <li>720p and 1080p quality</li>
+          <li>Sound included in every clip</li>
+          <li>Caption text on clips</li>
+          <li>Download clips one by one or all as one ZIP</li>
+          <li>No watermark</li>
+        </ul>
+        <button type="button" class="btn primary buy-btn" data-buy="basic">Buy Basic on WhatsApp</button>
+      </article>
+      <article class="plan featured">
+        <span class="tag">MOST POPULAR</span>
+        <h3>Pro</h3>
+        <div class="price"><span data-price="pro">Rs 2,000</span><small> /month</small></div>
+        <div class="per">Monthly plan · for page owners</div>
+        <ul>
+          <li data-hours-line="pro"><b>15 hours of clips per month</b> — 5,400 clips of 10 seconds</li>
+          <li><b>No daily limit</b> — use your hours any time, even in one day</li>
+          <li>Write 1 to 10 prompts — empty boxes are ignored</li>
+          <li>All styles</li>
+          <li>720p and 1080p quality</li>
+          <li>Sound included in every clip</li>
+          <li>Caption text on clips</li>
+          <li>Download clips one by one or all as one ZIP</li>
+          <li>No watermark</li>
+        </ul>
+        <button type="button" class="btn primary buy-btn" data-buy="pro">Buy Pro on WhatsApp</button>
+      </article>
+      <article class="plan">
+        <h3>Premium</h3>
+        <div class="price"><span data-price="premium">Rs 3,000</span><small> /month</small></div>
+        <div class="per">Monthly plan · maximum hours</div>
+        <ul>
+          <li data-hours-line="premium"><b>30 hours of clips per month</b> — 10,800 clips of 10 seconds</li>
+          <li><b>No daily limit</b> — use your hours any time, even in one day</li>
+          <li>Write 1 to 10 prompts — empty boxes are ignored</li>
+          <li>All styles</li>
+          <li>720p and 1080p quality</li>
+          <li>Sound included in every clip</li>
+          <li>Caption text on clips</li>
+          <li>Download clips one by one or all as one ZIP</li>
+          <li>No watermark</li>
+        </ul>
+        <button type="button" class="btn primary buy-btn" data-buy="premium">Buy Premium on WhatsApp</button>
+      </article>
+    </div>
+    <div class="plans-note"><b>How to buy:</b> Send the plan amount to JazzCash <b data-jazz-name>Rasool Bukhsh</b> — <b data-jazz-number>03264877252</b>. Then send the payment screenshot on WhatsApp to <b>Mr Jafri <span data-whatsapp>03062917512</span></b> with your Gmail. You will get the client link + activation code for that Gmail. Contact Gmail: <b data-contact-gmail>rbjafri4@gmail.com</b>.<br><button type="button" class="btn small copy-jazz-btn">Copy JazzCash number</button></div>
+  </section>
+
+  <footer>Jafri Clips Generate · Animated clips made in your browser — no API cost.<br>Contact: <a id="footer-gmail" href="mailto:rbjafri4@gmail.com">rbjafri4@gmail.com</a> · WhatsApp Mr Jafri <span data-whatsapp>03062917512</span> · <a href="#owner">Owner login</a></footer>
+</div>
+
+<div class="modal-overlay" id="buy-modal" hidden role="dialog" aria-modal="true" aria-labelledby="buy-title">
+  <div class="modal">
+    <h2 id="buy-title">Buy plan</h2>
+    <p class="sub" id="buy-sub"></p>
+    <ol>
+      <li>Send <b id="buy-amount"></b> to JazzCash <b data-jazz-name>Rasool Bukhsh</b>.</li>
+      <li>Send the payment screenshot on WhatsApp to <b>Mr Jafri <span data-whatsapp>03062917512</span></b>, with your Gmail.</li>
+      <li>You will get the client link + activation code. Open the link, enter your Gmail + code, and your plan starts.</li>
+    </ol>
+    <div class="pay-box">
+      JazzCash account name: <b data-jazz-name>Rasool Bukhsh</b><br>
+      JazzCash number: <span class="num" data-jazz-number>03264877252</span><br>
+      Contact Gmail: <b data-contact-gmail>rbjafri4@gmail.com</b>
+    </div>
+    <div class="mode-actions">
+      <button type="button" class="btn copy-jazz-btn">Copy JazzCash number</button>
+      <a class="btn primary" id="buy-wa-btn" href="#" target="_blank" rel="noopener">Chat on WhatsApp</a>
+      <button type="button" class="btn" id="buy-close-btn">Close</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* ============ Jafri Clips Generate — private in-browser clip studio ============ */
+var $ = function(s){ return document.querySelector(s); };
+var CLIP_SECONDS = 10;
+var state = {
+  style: "cinematic", ratio: "9:16", quality: "720",
+  sound: true, caption: true,
+  generating: false, cancel: false,
+  results: {}, /* index -> {blob,url,ext,prompt,poster,ratio} */
+  watermark: "DEMO · Jafri Clips Generate",
+  audioCtx: null
+};
+var EXAMPLES = [
+  "GTA style police car chase in neon city at night, rain",
+  "Old man walking alone in a village at sunset, emotional story",
+  "Ocean beach waves and a small boat, golden sunset",
+  "Cartoon cat running in a colorful forest with butterflies",
+  "Rocket flying to a ring planet in space with stars",
+  "Mountain lake at sunrise with birds, peaceful nature",
+  "Romantic couple under the moon, love story night",
+  "Haunted house on a hill, horror fog and full moon",
+  "Luxury perfume bottle product ad, golden light",
+  "Desert dunes with camel and cactus, hot sunset"
+];
+var DEFAULT_PROMPT = "Sports car driving through city street at sunset";
+
+/* ---------- seeded random ---------- */
+function hashStr(s){ var h=2166136261; for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return h>>>0; }
+function rng(seed){ var a=seed>>>0; return function(){ a|=0; a=(a+0x6D2B79F5)|0; var t=Math.imul(a^(a>>>15),1|a); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296; }; }
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function lerp(a,b,t){ return a+(b-a)*t; }
+function ease(t){ return t*t*(3-2*t); }
+
+/* ============ App modes: #demo / #client / #owner ============ */
+/* Every plan has the same features — only the monthly hours differ. */
+var PLAN_META = {
+  basic:   { name:"Basic",   batch:10, zip:true, watermark:"", caption:true, styles:null },
+  pro:     { name:"Pro",     batch:10, zip:true, watermark:"", caption:true, styles:null },
+  premium: { name:"Premium", batch:10, zip:true, watermark:"", caption:true, styles:null }
+};
+var CLIPS_PER_HOUR = 360; /* 3600 seconds / 10-second clips */
+var DEFAULT_SETTINGS = {
+  priceBasic:1000, pricePro:2000, pricePremium:3000,
+  hoursBasic:10, hoursPro:15, hoursPremium:30,
+  whatsapp:"03062917512", contactGmail:"rbjafri4@gmail.com",
+  jazzName:"Rasool Bukhsh", jazzNumber:"03264877252",
+  announcement:"Animated 10-second clips with sound — made in your browser, no API cost. Choose a plan and start creating today."
+};
+var LS = {
+  get:function(k){ try{ var v=localStorage.getItem(k); return v? JSON.parse(v):null; }catch(e){ return null; } },
+  set:function(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} },
+  del:function(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+function normalizeSettings(raw){
+  raw = raw || {};
+  function num(v,d,min,max){ v=Number(v); if(!isFinite(v)) v=d; return clamp(Math.round(v),min,max); }
+  function numDec(v,d,min,max){ v=Number(v); if(!isFinite(v)||v<=0) v=d; return clamp(Math.round(v*100)/100,min,max); }
+  function str(v,d,max){ v=(v===undefined||v===null)? d:String(v); return v.slice(0,max||120); }
+  return {
+    priceBasic:num(raw.priceBasic,DEFAULT_SETTINGS.priceBasic,0,1000000),
+    pricePro:num(raw.pricePro,DEFAULT_SETTINGS.pricePro,0,1000000),
+    pricePremium:num(raw.pricePremium,DEFAULT_SETTINGS.pricePremium,0,1000000),
+    hoursBasic:numDec(raw.hoursBasic,DEFAULT_SETTINGS.hoursBasic,0.1,1000),
+    hoursPro:numDec(raw.hoursPro,DEFAULT_SETTINGS.hoursPro,0.1,1000),
+    hoursPremium:numDec(raw.hoursPremium,DEFAULT_SETTINGS.hoursPremium,0.1,1000),
+    whatsapp:str(raw.whatsapp,DEFAULT_SETTINGS.whatsapp,24),
+    contactGmail:str(raw.contactGmail,DEFAULT_SETTINGS.contactGmail,120),
+    jazzName:str(raw.jazzName,DEFAULT_SETTINGS.jazzName,80),
+    jazzNumber:str(raw.jazzNumber,DEFAULT_SETTINGS.jazzNumber,24),
+    announcement:str(raw.announcement,DEFAULT_SETTINGS.announcement,220)
+  };
+}
+var settings = normalizeSettings(LS.get("jcg_settings_v1"));
+var activation = LS.get("jcg_activation_v1");
+var appMode = "demo";
+var appReady = false;
+var lastCodeRecord = null;
+var ownerUnlocked = false;
+try{ ownerUnlocked = sessionStorage.getItem("jcg_owner_unlocked")==="1"; }catch(e){}
+
+function planPrice(id){ return id==="basic"? settings.priceBasic : id==="pro"? settings.pricePro : settings.pricePremium; }
+function planMonthlyHours(id){ return id==="basic"? settings.hoursBasic : id==="pro"? settings.hoursPro : settings.hoursPremium; }
+function clipsForHours(hours){ return Math.floor(hours*CLIPS_PER_HOUR); }
+function planMonthlyClips(id){ return clipsForHours(planMonthlyHours(id)); }
+function fmtHoursValue(hours){
+  var n=Math.round(hours*100)/100;
+  return (n%1===0)? String(n) : String(n).replace(/0+$/,"").replace(/\.$/,"");
+}
+function fmtHoursLimit(hours){ return fmtHoursValue(hours)+(Number(hours)===1? " hour":" hours"); }
+function fmtClipDuration(clips){
+  var sec=Math.max(0,Math.round(clips))*CLIP_SECONDS;
+  var h=Math.floor(sec/3600), m=Math.floor((sec%3600)/60), s=sec%60;
+  if (h>0) return h+"h "+m+"m"+(s? " "+s+"s":"");
+  if (m>0) return m+"m"+(s? " "+s+"s":"");
+  return s+" sec";
+}
+function fmtRs(n){ return "Rs " + Number(n).toLocaleString("en-US"); }
+function fmtDate(ms){ return new Date(ms).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}); }
+function validEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v||""); }
+function normEmail(v){ return (v||"").trim().toLowerCase(); }
+function waNumber(){
+  var d=(settings.whatsapp||"").replace(/\D/g,"");
+  if (d.indexOf("00")===0) d=d.slice(2);
+  if (d.indexOf("0")===0) d="92"+d.slice(1);
+  return d;
+}
+function waLink(message){
+  var n=waNumber();
+  if (!n) return "#plans";
+  return "https://wa.me/"+n+"?text="+encodeURIComponent(message);
+}
+var toastTimer=null;
+function toast(text){
+  var el=$("#toast"); if(!el) return;
+  el.textContent=text; el.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ el.classList.remove("on"); },2400);
+}
+function copyText(text,okText){
+  function done(){ toast(okText||"Copied"); }
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }catch(e){ toast("Copy failed — long-press to copy"); }
+    ta.remove();
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,fallback);
+  } else fallback();
+}
+function showMsg(id,text,ok){
+  var el=$(id); if(!el) return;
+  el.textContent=text||"";
+  el.className="msg"+(text? " on "+(ok?"ok":"err"):"");
+}
+
+/* signed payloads (browser-checked, casual protection like Voice Cloner) */
+var SIGN_SALT="JafriClipsGenerate::rbjafri4::v1";
+function signPayload(payload){
+  var h=hashStr(SIGN_SALT+"|"+payload);
+  for(var i=0;i<64;i++) h=hashStr(h+"|"+SIGN_SALT+"|"+payload);
+  return ("00000000"+h.toString(16)).slice(-8) + ("0000"+hashStr(payload+"|"+h).toString(16)).slice(-4);
+}
+function b64urlEncode(text){
+  return btoa(unescape(encodeURIComponent(text))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function b64urlDecode(text){
+  text=text.replace(/-/g,"+").replace(/_/g,"/");
+  while(text.length%4) text+="=";
+  return decodeURIComponent(escape(atob(text)));
+}
+function makeActivationCode(gmail,plan,expiryMs){
+  var payload=b64urlEncode(JSON.stringify({
+    g:gmail, p:plan, e:Math.floor(expiryMs/1000),
+    n:Math.random().toString(36).slice(2,8)
+  }));
+  return "JCG1."+payload+"."+signPayload(payload);
+}
+function validateActivationCode(code,gmail){
+  var clean=(code||"").trim().replace(/\s+/g,"");
+  var parts=clean.split(".");
+  if (parts.length!==3 || parts[0]!=="JCG1") return {ok:false,error:"This code is not correct. Please copy the full code from WhatsApp and try again."};
+  if (signPayload(parts[1])!==parts[2].toLowerCase()) return {ok:false,error:"This code is not correct. Please check the code or ask Mr Jafri on WhatsApp."};
+  var data;
+  try{ data=JSON.parse(b64urlDecode(parts[1])); }catch(e){ return {ok:false,error:"This code is not correct. Please copy the full code and try again."}; }
+  if (!data || !PLAN_META[data.p] || !data.g || !data.e) return {ok:false,error:"This code is not correct. Please ask Mr Jafri on WhatsApp."};
+  if (normEmail(data.g)!==normEmail(gmail)) return {ok:false,error:"This code is for a different Gmail. Enter the same Gmail you gave at payment time — the code works only with that one Gmail."};
+  var expiryMs=data.e*1000;
+  if (expiryMs<=Date.now()) return {ok:false,expired:true,error:"This plan expired on "+fmtDate(expiryMs)+". Please renew your plan on WhatsApp to get a new code."};
+  return {ok:true,data:{gmail:normEmail(data.g),plan:data.p,expiry:expiryMs,code:clean}};
+}
+
+/* usage on this device: clips made in this plan month (no daily limit).
+   The month is tied to the activation expiry, so a renewed code starts fresh hours. */
+function todayKey(){ var d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+function getUsageRecord(gmail,expiry){
+  var key=gmail+"|"+expiry;
+  var u=LS.get("jcg_usage_v2");
+  if (!u || u.key!==key){
+    var seed=0, old=LS.get("jcg_usage_v1");
+    if (old && old.gmail===gmail && old.date===todayKey()) seed=Number(old.count)||0;
+    return {key:key,monthCount:seed};
+  }
+  return {key:key,monthCount:Number(u.monthCount)||0};
+}
+function incUsage(gmail,expiry){
+  var u=getUsageRecord(gmail,expiry);
+  u.monthCount++;
+  LS.set("jcg_usage_v2",u);
+}
+
+/* demo free clips: 2 per device, remembered in localStorage */
+var DEMO_FREE_TOTAL=2;
+function demoFreeUsed(){
+  var v=LS.get("jcg_demo_free_v1");
+  var n=v? Number(v.used):0;
+  return isFinite(n)? clamp(Math.round(n),0,DEMO_FREE_TOTAL):0;
+}
+function demoFreeLeft(){ return DEMO_FREE_TOTAL-demoFreeUsed(); }
+function incDemoFree(){ LS.set("jcg_demo_free_v1",{used:demoFreeUsed()+1}); }
+function renderDemo(){
+  var left=demoFreeLeft();
+  var counter=$("#demo-free-counter");
+  if (counter) counter.innerHTML='<span class="big">Free clips left: '+left+'/'+DEMO_FREE_TOTAL+'</span>'+
+    (left>0? '<div class="muted">Write 1 to 10 prompts below (empty boxes are ignored) and tap Generate. Each free clip is 10 seconds with sound.</div>'
+            : '<div class="muted">Your 2 free clips are finished. Buy a plan to continue.</div>');
+  var lock=$("#demo-lock-note");
+  if (lock) lock.innerHTML = left>0
+    ? "<b>After your 2 free clips, buy a plan to continue.</b> Pay by JazzCash, send the payment screenshot on WhatsApp, and you will get an activation code for your Gmail. Then open the client link, enter your Gmail + code, and start generating."
+    : "<b>Your 2 free clips are finished. Buy a plan to continue.</b> Pay by JazzCash, send the payment screenshot on WhatsApp, and you will get an activation code for your Gmail. Then open the client link, enter your Gmail + code, and start generating.";
+  if (appMode==="demo"){
+    $("#mode-badge").textContent = left>0? "DEMO · "+left+" FREE CLIP"+(left===1?"":"S") : "DEMO · FREE CLIPS FINISHED";
+    $("#top-note").textContent = left>0
+      ? "Demo mode: "+left+" free clip"+(left===1?"":"s")+" left on this device. Animated clips made in your browser."
+      : "Demo mode: your 2 free clips are finished. Buy a plan to continue.";
+  }
+}
+
+function currentAccess(){
+  if (appMode==="owner"){
+    return { unlocked:ownerUnlocked, reason:ownerUnlocked?"owner":"owner-login", planId:"owner", planName:"Owner",
+      monthlyHours:Infinity, monthlyClips:Infinity,
+      batch:10, zip:true, watermark:"", caption:true, styles:null };
+  }
+  if (appMode==="demo"){
+    var freeLeft=demoFreeLeft();
+    return { unlocked:freeLeft>0, reason:"demo", planId:null, planName:"Demo",
+      monthlyHours:0, monthlyClips:0, freeLeft:freeLeft, freeTotal:DEMO_FREE_TOTAL,
+      batch:10, zip:true, watermark:"DEMO · Jafri Clips Generate", caption:true, styles:null };
+  }
+  if (!activation || !PLAN_META[activation.plan]){
+    return { unlocked:false, reason:"no-plan", planId:null, planName:"Client",
+      monthlyHours:0, monthlyClips:0,
+      batch:0, zip:false, watermark:"", caption:true, styles:null };
+  }
+  var meta=PLAN_META[activation.plan];
+  var expired = activation.expiry<=Date.now();
+  return { unlocked:!expired, reason:expired?"expired":"client", planId:activation.plan, planName:meta.name,
+    gmail:activation.gmail, expiry:activation.expiry,
+    monthlyHours:planMonthlyHours(activation.plan), monthlyClips:planMonthlyClips(activation.plan),
+    batch:meta.batch, zip:meta.zip, watermark:meta.watermark,
+    caption:meta.caption, styles:meta.styles };
+}
+
+function shareLink(mode){
+  var base=location.href.split("#")[0];
+  var link=base+"#"+mode;
+  if (mode!=="owner" && JSON.stringify(settings)!==JSON.stringify(normalizeSettings(DEFAULT_SETTINGS))){
+    var payload=b64urlEncode(JSON.stringify(settings));
+    link+="?cfg="+payload+"."+signPayload("cfg:"+payload);
+  }
+  return link;
+}
+function updateShareLinks(){
+  var d=$("#link-demo"), c=$("#link-client"), o=$("#link-owner");
+  if (d) d.value=shareLink("demo");
+  if (c) c.value=shareLink("client");
+  if (o) o.value=shareLink("owner");
+}
+function applyCfgParam(cfg){
+  if (!cfg) return;
+  var dot=cfg.lastIndexOf(".");
+  if (dot<1) return;
+  var payload=cfg.slice(0,dot), sig=cfg.slice(dot+1);
+  if (signPayload("cfg:"+payload)!==sig.toLowerCase()) return;
+  try{
+    settings=normalizeSettings(JSON.parse(b64urlDecode(payload)));
+    LS.set("jcg_settings_v1",settings);
+  }catch(e){}
+}
+
+function applySettingsUI(){
+  document.querySelectorAll("[data-price]").forEach(function(el){
+    el.textContent=fmtRs(planPrice(el.getAttribute("data-price")));
+  });
+  document.querySelectorAll("[data-hours-line]").forEach(function(el){
+    var id=el.getAttribute("data-hours-line"), hours=planMonthlyHours(id);
+    el.innerHTML="<b>"+fmtHoursLimit(hours)+" of clips per month</b> — "+
+      planMonthlyClips(id).toLocaleString("en-US")+" clips of 10 seconds";
+  });
+  document.querySelectorAll("[data-jazz-name]").forEach(function(el){ el.textContent=settings.jazzName; });
+  document.querySelectorAll("[data-jazz-number]").forEach(function(el){ el.textContent=settings.jazzNumber; });
+  document.querySelectorAll("[data-whatsapp]").forEach(function(el){ el.textContent=settings.whatsapp; });
+  document.querySelectorAll("[data-contact-gmail]").forEach(function(el){ el.textContent=settings.contactGmail; });
+  var fg=$("#footer-gmail");
+  if (fg){ fg.textContent=settings.contactGmail; fg.href="mailto:"+settings.contactGmail; }
+  var generic="Assalamualaikum Mr Jafri, I want to buy a Jafri Clips Generate plan. Please guide me.";
+  var dw=$("#demo-wa"), cw=$("#client-wa");
+  if (dw) dw.href=waLink(generic);
+  if (cw) cw.href=waLink(generic);
+  var ann=$("#announcement");
+  if (ann){
+    ann.textContent=settings.announcement||"";
+    ann.hidden = !settings.announcement || appMode==="owner";
+  }
+  updateShareLinks();
+}
+
+function refreshZipButton(){
+  var btn=$("#zip-btn"); if(!btn) return;
+  var access=currentAccess();
+  var has=Object.keys(state.results).length>0;
+  if (!access.zip){
+    btn.disabled=true;
+    btn.textContent="ZIP download — unlocks with a plan";
+  } else {
+    btn.disabled=!has||state.generating;
+    btn.textContent="Download all as ZIP";
+  }
+  var note=$("#zip-note");
+  if (note) note.textContent = access.zip? "" :
+    "ZIP download is included in every plan and unlocks when your plan is active.";
+}
+
+function applyAccess(){
+  if (!appReady) return;
+  var access=currentAccess();
+  state.watermark=access.watermark;
+  /* every plan: all styles, 720p & 1080p, caption, ZIP, no watermark */
+  var q=$("#quality");
+  if (q) q.querySelectorAll("option").forEach(function(op){ op.disabled=false; });
+  var capBtn=$("#caption-toggle");
+  if (capBtn) capBtn.disabled=false;
+  document.querySelectorAll("#style-seg button").forEach(function(b){
+    if (!state.generating) b.disabled=false;
+    b.title="";
+  });
+  /* access note + generate button */
+  var note=$("#access-note"), gen=$("#generate-all");
+  if (access.reason==="demo"){
+    renderDemo();
+    if (access.freeLeft>0){
+      note.innerHTML="<b>Demo mode:</b> Free clips left: <b>"+access.freeLeft+"/"+access.freeTotal+"</b> on this device. Write 1 to 10 prompts (empty boxes ignored) — only filled prompts generate, one by one.";
+      updateCount();
+    } else {
+      note.innerHTML="<b>Your 2 free clips are finished. Buy a plan to continue.</b>"+
+        '<div class="mode-actions"><button type="button" class="btn primary" data-demo-buy>Buy a plan</button>'+
+        '<a class="btn teal" href="'+waLink("Assalamualaikum Mr Jafri, I tried my 2 free demo clips and I want to buy a Jafri Clips Generate plan. Please guide me.")+'" target="_blank" rel="noopener">WhatsApp Mr Jafri</a></div>';
+      gen.textContent="Buy a plan to continue";
+    }
+  } else if (access.reason==="no-plan"){
+    note.innerHTML="<b>No active plan on this device.</b> Enter your Gmail + activation code above to unlock generation.";
+    gen.textContent="Activate your plan to generate";
+  } else if (access.reason==="expired"){
+    note.innerHTML="<b>Your "+access.planName+" plan expired on "+fmtDate(access.expiry)+".</b> Renew on WhatsApp and enter your new code above.";
+    gen.textContent="Plan expired — renew to generate";
+  } else if (access.reason==="owner-login"){
+    note.innerHTML="<b>Owner login needed.</b> Login above to use unlimited generation.";
+    gen.textContent="Owner login to generate";
+  } else if (access.planId==="owner"){
+    note.innerHTML="<b>Owner mode:</b> unlimited generation, no daily limit, write 1 to 10 prompts (empty boxes ignored), all styles, 720p &amp; 1080p, ZIP, no watermark.";
+    updateCount();
+  } else {
+    var usage=getUsageRecord(access.gmail,access.expiry);
+    var monthLeft=Math.max(0,access.monthlyClips-usage.monthCount);
+    note.innerHTML="<b>"+access.planName+" plan active</b> till "+fmtDate(access.expiry)+
+      " · This month: "+fmtClipDuration(usage.monthCount)+" used, <b>"+fmtClipDuration(monthLeft)+" left</b> of "+fmtHoursLimit(access.monthlyHours)+
+      " · <b>No daily limit</b> — use your hours any time, even in one day"+
+      " · write 1 to 10 prompts (empty boxes ignored) · all styles · 720p &amp; 1080p · ZIP download · no watermark.";
+    updateCount();
+  }
+  refreshZipButton();
+}
+
+function renderClient(){
+  var box=$("#client-status"), form=$("#activate-form"), removeWrap=$("#client-remove-wrap");
+  if (!box) return;
+  if (!activation || !PLAN_META[activation.plan]){
+    box.hidden=true; form.hidden=false; removeWrap.hidden=true;
+    return;
+  }
+  var meta=PLAN_META[activation.plan];
+  var monthlyHours=planMonthlyHours(activation.plan), monthlyClips=planMonthlyClips(activation.plan);
+  var usage=getUsageRecord(activation.gmail,activation.expiry);
+  var monthLeft=Math.max(0,monthlyClips-usage.monthCount);
+  var expired=activation.expiry<=Date.now();
+  var daysLeft=Math.max(0,Math.ceil((activation.expiry-Date.now())/86400000));
+  box.hidden=false; removeWrap.hidden=false;
+  form.hidden=!expired;
+  if (expired) $("#client-gmail").value=activation.gmail;
+  box.innerHTML=
+    '<div class="big">'+meta.name+' plan '+(expired?'— expired':'active')+'</div>'+
+    '<div class="muted">Gmail: <b>'+activation.gmail+'</b><br>'+
+    (expired? 'Expired on <b>'+fmtDate(activation.expiry)+'</b>. Renew on WhatsApp and enter your new code below.'
+            : 'Valid till <b>'+fmtDate(activation.expiry)+'</b> ('+daysLeft+' day'+(daysLeft===1?'':'s')+' left)')+'<br>'+
+    'This month: <b>'+fmtClipDuration(usage.monthCount)+' used</b> · <b>'+fmtClipDuration(monthLeft)+' left</b> of '+fmtHoursLimit(monthlyHours)+' ('+monthlyClips.toLocaleString("en-US")+' clips of 10 seconds)<br>'+
+    '<b>No daily limit</b> — use your hours any time, even in one day<br>'+
+    'Write 1 to 10 prompts (empty boxes ignored) · all styles · 720p &amp; 1080p · sound · caption text · ZIP download · no watermark</div>'+
+    '<div class="usage-bar" aria-label="Monthly hours used"><i style="width:'+clamp(monthlyClips?usage.monthCount/monthlyClips*100:0,0,100)+'%"></i></div>'+
+    (expired?'':'<button type="button" class="btn primary" id="client-go-studio" style="margin-top:10px">Go to studio — make clips</button>');
+}
+
+function ownerPasswordRecord(){ return LS.get("jcg_owner_pw_v1"); }
+function pwHash(pw,salt){
+  var h=hashStr(salt+"|"+pw);
+  for(var i=0;i<2000;i++) h=hashStr(h+"|"+salt+"|"+pw);
+  return ("00000000"+h.toString(16)).slice(-8);
+}
+function setOwnerPassword(pw){
+  var salt=Math.random().toString(36).slice(2,12);
+  LS.set("jcg_owner_pw_v1",{salt:salt,hash:pwHash(pw,salt)});
+}
+function fillSettingsInputs(){
+  $("#set-price-basic").value=settings.priceBasic;
+  $("#set-price-pro").value=settings.pricePro;
+  $("#set-price-premium").value=settings.pricePremium;
+  $("#set-hours-basic").value=settings.hoursBasic;
+  $("#set-hours-pro").value=settings.hoursPro;
+  $("#set-hours-premium").value=settings.hoursPremium;
+  $("#set-whatsapp").value=settings.whatsapp;
+  $("#set-gmail").value=settings.contactGmail;
+  $("#set-jazz-name").value=settings.jazzName;
+  $("#set-jazz-number").value=settings.jazzNumber;
+  $("#set-announcement").value=settings.announcement;
+}
+function readyMessage(rec){
+  return "Assalamualaikum! Your Jafri Clips Generate plan is active.\n\n"+
+    "Plan: "+PLAN_META[rec.plan].name+" ("+fmtRs(planPrice(rec.plan))+"/month) — "+fmtHoursLimit(planMonthlyHours(rec.plan))+" of clips per month ("+planMonthlyClips(rec.plan).toLocaleString("en-US")+" clips of 10 seconds)\n"+
+    "No daily limit — use your hours any time, even in one day. Generate all day until your monthly hours finish.\n"+
+    "Features: write 1 to 10 prompts (empty boxes are ignored), all styles, 720p & 1080p, sound, caption text, ZIP download, no watermark\n"+
+    "Gmail: "+rec.gmail+"\n"+
+    "Valid till: "+fmtDate(rec.expiry)+"\n\n"+
+    "Client link: "+shareLink("client")+"\n"+
+    "Activation code: "+rec.code+"\n\n"+
+    "How to start: open the client link, enter your Gmail + this code, tap Activate plan, then write 1 to 10 prompts and generate — empty boxes are ignored, so you can make 1 clip or 10 clips. This code works only with your Gmail.\n\n"+
+    "For renewal, send payment to JazzCash "+settings.jazzName+" "+settings.jazzNumber+" and send the screenshot on WhatsApp to Mr Jafri "+settings.whatsapp+".\n"+
+    "Contact Gmail: "+settings.contactGmail;
+}
+function renderCodeList(){
+  var list=$("#code-list"), empty=$("#code-list-empty");
+  if (!list) return;
+  var codes=LS.get("jcg_codes_v1")||[];
+  list.innerHTML="";
+  empty.style.display=codes.length? "none":"block";
+  codes.forEach(function(rec){
+    var expired=rec.expiry<=Date.now();
+    var item=document.createElement("div"); item.className="code-item";
+    var top=document.createElement("div"); top.className="top";
+    var title=document.createElement("span");
+    title.textContent=PLAN_META[rec.plan].name+" · "+rec.gmail;
+    var pill=document.createElement("span");
+    pill.className="pill"+(expired?" expired":"");
+    pill.textContent=expired? "EXPIRED":"ACTIVE";
+    top.appendChild(title); top.appendChild(pill);
+    var meta=document.createElement("div"); meta.className="meta";
+    meta.textContent=fmtHoursLimit(planMonthlyHours(rec.plan))+"/month · no daily limit · Valid till "+fmtDate(rec.expiry)+" · Code: "+rec.code;
+    var acts=document.createElement("div"); acts.className="acts";
+    [["copy-code","Copy code"],["copy-msg","Copy WhatsApp message"],["delete","Delete"]].forEach(function(pair){
+      var b=document.createElement("button");
+      b.type="button"; b.className="btn small"+(pair[0]==="delete"?" danger":"");
+      b.textContent=pair[1]; b.setAttribute("data-action",pair[0]); b.setAttribute("data-id",rec.id);
+      acts.appendChild(b);
+    });
+    item.appendChild(top); item.appendChild(meta); item.appendChild(acts);
+    list.appendChild(item);
+  });
+}
+function renderOwner(){
+  var login=$("#owner-login"), dash=$("#owner-dashboard");
+  if (!login) return;
+  login.hidden=ownerUnlocked;
+  dash.hidden=!ownerUnlocked;
+  fillSettingsInputs(); /* always show current prices/limits/contact values */
+  if (!ownerUnlocked){
+    var hasPw=!!ownerPasswordRecord();
+    $("#owner-login-title").textContent=hasPw? "Owner login":"Set your owner password";
+    $("#owner-login-sub").textContent=hasPw
+      ? "This area is only for Jafri. Enter your owner password to open the dashboard, activate client plans and change settings."
+      : "First time here: set a password only you know. After this, the owner dashboard will ask for this password every time.";
+    $("#owner-password-label").textContent=hasPw? "Owner password":"New owner password";
+    $("#owner-password").setAttribute("autocomplete",hasPw?"current-password":"new-password");
+    $("#owner-confirm-wrap").hidden=hasPw;
+    $("#owner-login-btn").textContent=hasPw? "Open owner dashboard":"Set password & open dashboard";
+  } else {
+    fillSettingsInputs();
+    renderCodeList();
+    updateShareLinks();
+  }
+}
+
+function scrollToId(id){
+  var el=document.getElementById(id);
+  if (el) el.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function goMode(mode){
+  if (mode===appMode){ window.scrollTo({top:0,behavior:"smooth"}); return; }
+  location.hash=mode;
+}
+function applyMode(mode,initial){
+  appMode=mode;
+  document.body.setAttribute("data-mode",mode);
+  $("#demo-panel").hidden = mode!=="demo";
+  $("#client-panel").hidden = mode!=="client";
+  $("#owner-panel").hidden = mode!=="owner";
+  var ownerLocked = mode==="owner" && !ownerUnlocked;
+  $("#studio").hidden=ownerLocked;
+  $("#results-section").hidden=ownerLocked;
+  $("#plans").hidden=ownerLocked;
+  var badge=$("#mode-badge"), note=$("#top-note"), navMode=$("#nav-mode");
+  if (mode==="demo"){
+    navMode.textContent="Activate plan"; navMode.setAttribute("data-target","client");
+    renderDemo();
+  } else if (mode==="client"){
+    badge.textContent= activation && activation.expiry>Date.now()? "CLIENT · "+PLAN_META[activation.plan].name.toUpperCase() : "CLIENT";
+    note.textContent="Client mode: enter your Gmail + activation code to generate clips.";
+    navMode.textContent="Demo"; navMode.setAttribute("data-target","demo");
+  } else {
+    badge.textContent=ownerUnlocked? "OWNER · UNLIMITED":"OWNER LOGIN";
+    note.textContent=ownerUnlocked? "Owner mode: unlimited generation. Activate client plans and change settings below."
+                                  : "Owner area: login to activate plans and change settings.";
+    navMode.textContent="Demo"; navMode.setAttribute("data-target","demo");
+  }
+  applySettingsUI();
+  renderClient();
+  renderOwner();
+  applyAccess();
+  if (!initial) window.scrollTo({top:0,behavior:"smooth"});
+}
+function parseHash(){
+  var raw=(location.hash||"").replace(/^#/,"");
+  var q=raw.indexOf("?");
+  var name=q===-1? raw : raw.slice(0,q);
+  var cfg=null;
+  if (q>-1){
+    try{ cfg=new URLSearchParams(raw.slice(q+1)).get("cfg"); }catch(e){}
+  }
+  if (name==="studio"||name==="plans") return {anchor:name,cfg:cfg};
+  if (name==="client"||name==="owner"||name==="demo") return {mode:name,cfg:cfg};
+  return {mode:"demo",cfg:cfg};
+}
+
+function openBuy(planId){
+  var meta=PLAN_META[planId];
+  $("#buy-title").textContent="Buy "+meta.name+" plan";
+  $("#buy-sub").textContent=meta.name+" plan: "+fmtHoursLimit(planMonthlyHours(planId))+" of clips per month ("+planMonthlyClips(planId).toLocaleString("en-US")+" clips of 10 seconds). No daily limit — use your hours any time, even in one day. Write 1 to 10 prompts (empty boxes are ignored), all styles, 720p & 1080p, sound, caption text, ZIP download, no watermark.";
+  $("#buy-amount").textContent=fmtRs(planPrice(planId));
+  applySettingsUI();
+  $("#buy-wa-btn").href=waLink("Assalamualaikum Mr Jafri, I want to buy the "+meta.name+" plan ("+fmtRs(planPrice(planId))+"/month, "+fmtHoursLimit(planMonthlyHours(planId))+" of clips per month) for Jafri Clips Generate. My Gmail is: ");
+  $("#buy-modal").hidden=false;
+  $("#buy-close-btn").focus();
+}
+function closeBuy(){ $("#buy-modal").hidden=true; }
+
+function initApp(){
+  appReady=true;
+  $("#nav-studio").addEventListener("click",function(){
+    if (appMode==="owner"&&!ownerUnlocked){ toast("Login first to open the studio"); scrollToId("owner-panel"); return; }
+    scrollToId("studio");
+  });
+  $("#nav-plans").addEventListener("click",function(){
+    if (appMode==="owner"&&!ownerUnlocked){ toast("Login first to see plans"); scrollToId("owner-panel"); return; }
+    scrollToId("plans");
+  });
+  $("#nav-mode").addEventListener("click",function(){ goMode(this.getAttribute("data-target")||"demo"); });
+  $("#demo-buy-btn").addEventListener("click",function(){ scrollToId("plans"); });
+  $("#access-note").addEventListener("click",function(e){
+    if (e.target.closest("[data-demo-buy]")) scrollToId("plans");
+  });
+  $("#client-buy-btn").addEventListener("click",function(){ scrollToId("plans"); });
+  document.querySelectorAll("[data-buy]").forEach(function(b){
+    b.addEventListener("click",function(){ openBuy(b.getAttribute("data-buy")); });
+  });
+  document.querySelectorAll(".copy-jazz-btn").forEach(function(b){
+    b.addEventListener("click",function(){ copyText(settings.jazzNumber,"JazzCash number copied"); });
+  });
+  $("#buy-close-btn").addEventListener("click",closeBuy);
+  $("#buy-modal").addEventListener("click",function(e){ if(e.target===this) closeBuy(); });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeBuy(); });
+
+  $("#client-status").addEventListener("click",function(e){
+    if (e.target.id==="client-go-studio") scrollToId("studio");
+  });
+  $("#activate-form").addEventListener("submit",function(e){
+    e.preventDefault();
+    var gmail=normEmail($("#client-gmail").value);
+    var code=$("#client-code").value;
+    if (!validEmail(gmail)){ showMsg("#client-msg","Please enter a correct Gmail address.",false); return; }
+    var result=validateActivationCode(code,gmail);
+    if (!result.ok){ showMsg("#client-msg",result.error,false); return; }
+    activation=result.data;
+    LS.set("jcg_activation_v1",activation);
+    showMsg("#client-msg","Plan activated! Your "+PLAN_META[activation.plan].name+" plan ("+fmtHoursLimit(planMonthlyHours(activation.plan))+" of clips per month, no daily limit — use your hours any time, even in one day) is active till "+fmtDate(activation.expiry)+". Now go to the studio and make clips.",true);
+    toast("Plan activated");
+    applyMode("client",true);
+    scrollToId("client-panel");
+  });
+  $("#client-remove-btn").addEventListener("click",function(){
+    activation=null;
+    LS.del("jcg_activation_v1");
+    showMsg("#client-msg","Activation removed from this device. Enter a Gmail + code to activate again.",true);
+    applyMode("client",true);
+  });
+
+  $("#owner-login-form").addEventListener("submit",function(e){
+    e.preventDefault();
+    var pw=$("#owner-password").value;
+    var record=ownerPasswordRecord();
+    if (!record){
+      if (pw.length<6){ showMsg("#owner-login-msg","Password must be at least 6 characters.",false); return; }
+      if (pw!==$("#owner-password-confirm").value){ showMsg("#owner-login-msg","Both passwords are not the same. Type the same password in both boxes.",false); return; }
+      setOwnerPassword(pw);
+      toast("Owner password set");
+    } else if (pwHash(pw,record.salt)!==record.hash){
+      showMsg("#owner-login-msg","Wrong password. Try again.",false);
+      return;
+    }
+    ownerUnlocked=true;
+    try{ sessionStorage.setItem("jcg_owner_unlocked","1"); }catch(err){}
+    $("#owner-password").value=""; $("#owner-password-confirm").value="";
+    showMsg("#owner-login-msg","",true);
+    applyMode("owner",true);
+    toast("Welcome, Jafri");
+  });
+  $("#owner-lock-btn").addEventListener("click",function(){
+    ownerUnlocked=false;
+    try{ sessionStorage.removeItem("jcg_owner_unlocked"); }catch(e){}
+    applyMode("owner",true);
+    toast("Owner locked");
+  });
+  document.querySelectorAll("[data-go]").forEach(function(b){
+    b.addEventListener("click",function(){ goMode(b.getAttribute("data-go")); });
+  });
+  $("#app-home-owner").addEventListener("click",function(){ scrollToId("owner-panel"); });
+  document.querySelectorAll("[data-copy-link]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var input=document.getElementById(b.getAttribute("data-copy-link"));
+      copyText(input.value,"Link copied");
+    });
+  });
+
+  $("#code-form").addEventListener("submit",function(e){
+    e.preventDefault();
+    var gmail=normEmail($("#code-gmail").value);
+    var plan=$("#code-plan").value;
+    var days=clamp(Math.round(Number($("#code-days").value)||30),1,365);
+    if (!validEmail(gmail)){ showMsg("#code-msg","Please enter the client correct Gmail.",false); return; }
+    var expiryDate=new Date();
+    expiryDate.setDate(expiryDate.getDate()+days);
+    expiryDate.setHours(23,59,59,999);
+    var rec={
+      id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+      gmail:gmail, plan:plan, expiry:expiryDate.getTime(),
+      code:makeActivationCode(gmail,plan,expiryDate.getTime()),
+      created:Date.now()
+    };
+    var codes=LS.get("jcg_codes_v1")||[];
+    codes.unshift(rec);
+    LS.set("jcg_codes_v1",codes);
+    lastCodeRecord=rec;
+    $("#code-output").hidden=false;
+    $("#code-output-meta").textContent=PLAN_META[plan].name+" plan ("+fmtHoursLimit(planMonthlyHours(plan))+"/month, no daily limit) for "+gmail+" · valid till "+fmtDate(rec.expiry);
+    $("#code-output-code").textContent=rec.code;
+    $("#send-whatsapp-btn").href="https://api.whatsapp.com/send?text="+encodeURIComponent(readyMessage(rec));
+    showMsg("#code-msg","Code ready. Copy the WhatsApp message and send it to the client.",true);
+    renderCodeList();
+    $("#code-output").scrollIntoView({behavior:"smooth",block:"center"});
+  });
+  $("#copy-code-btn").addEventListener("click",function(){
+    if (lastCodeRecord) copyText(lastCodeRecord.code,"Activation code copied");
+  });
+  $("#copy-message-btn").addEventListener("click",function(){
+    if (lastCodeRecord) copyText(readyMessage(lastCodeRecord),"WhatsApp message copied");
+  });
+  $("#code-list").addEventListener("click",function(e){
+    var btn=e.target.closest("button"); if(!btn) return;
+    var codes=LS.get("jcg_codes_v1")||[];
+    var rec=null;
+    codes.forEach(function(c){ if(c.id===btn.getAttribute("data-id")) rec=c; });
+    if (!rec) return;
+    var action=btn.getAttribute("data-action");
+    if (action==="copy-code") copyText(rec.code,"Activation code copied");
+    else if (action==="copy-msg") copyText(readyMessage(rec),"WhatsApp message copied");
+    else if (action==="delete"){
+      if (btn.getAttribute("data-armed")==="1"){
+        LS.set("jcg_codes_v1",codes.filter(function(c){ return c.id!==rec.id; }));
+        renderCodeList();
+        toast("Code deleted from list");
+      } else {
+        btn.setAttribute("data-armed","1");
+        btn.textContent="Tap again to delete";
+        setTimeout(function(){ btn.removeAttribute("data-armed"); btn.textContent="Delete"; },3000);
+      }
+    }
+  });
+
+  $("#settings-form").addEventListener("submit",function(e){
+    e.preventDefault();
+    var next=normalizeSettings({
+      priceBasic:$("#set-price-basic").value, pricePro:$("#set-price-pro").value, pricePremium:$("#set-price-premium").value,
+      hoursBasic:$("#set-hours-basic").value, hoursPro:$("#set-hours-pro").value, hoursPremium:$("#set-hours-premium").value,
+      whatsapp:$("#set-whatsapp").value.trim(), contactGmail:$("#set-gmail").value.trim(),
+      jazzName:$("#set-jazz-name").value.trim(), jazzNumber:$("#set-jazz-number").value.trim(),
+      announcement:$("#set-announcement").value.trim()
+    });
+    if (next.whatsapp.replace(/\D/g,"").length<10){ showMsg("#settings-msg","Please enter a correct WhatsApp number, e.g. 03062917512.",false); return; }
+    if (next.contactGmail && !validEmail(next.contactGmail)){ showMsg("#settings-msg","Please enter a correct contact Gmail.",false); return; }
+    settings=next;
+    LS.set("jcg_settings_v1",settings);
+    applySettingsUI(); renderClient(); applyAccess(); updateShareLinks();
+    showMsg("#settings-msg","Settings saved. Now copy the new demo/client links above and share those so clients see your changes.",true);
+    toast("Settings saved");
+  });
+  $("#settings-reset-btn").addEventListener("click",function(){
+    settings=normalizeSettings(DEFAULT_SETTINGS);
+    LS.set("jcg_settings_v1",settings);
+    fillSettingsInputs(); applySettingsUI(); renderClient(); applyAccess(); updateShareLinks();
+    showMsg("#settings-msg","Settings reset to defaults: Basic Rs 1,000 = 10 hours/month, Pro Rs 2,000 = 15 hours/month, Premium Rs 3,000 = 30 hours/month, no daily limit. WhatsApp 03062917512, JazzCash Rasool Bukhsh 03264877252.",true);
+    toast("Defaults restored");
+  });
+  $("#change-password-btn").addEventListener("click",function(){
+    var pw=$("#set-new-password").value;
+    if (pw.length<6){ showMsg("#settings-msg","New password must be at least 6 characters.",false); return; }
+    setOwnerPassword(pw);
+    $("#set-new-password").value="";
+    showMsg("#settings-msg","Owner password changed. Use the new password next time you login.",true);
+    toast("Password changed");
+  });
+
+  window.addEventListener("hashchange",function(){
+    var parsed=parseHash();
+    if (parsed.anchor){ scrollToId(parsed.anchor); return; }
+    applyCfgParam(parsed.cfg);
+    applyMode(parsed.mode,false);
+  });
+
+  var initial=parseHash();
+  applyCfgParam(initial.cfg);
+  applyMode(initial.mode||"demo",true);
+  if (initial.anchor) setTimeout(function(){ scrollToId(initial.anchor); },60);
+}
+
+
+
+/* ---------- scene detection ---------- */
+function detectScene(prompt, style){
+  var p = " " + (prompt||"").toLowerCase() + " ";
+  function has(words){ for(var i=0;i<words.length;i++){ if(p.indexOf(words[i])>-1) return true; } return false; }
+  var f = {
+    rain: has(["rain","baarish","barish","storm","thunder"]),
+    snow: has(["snow","winter","barf","frozen","ice"]),
+    night: has(["night","raat","midnight","moon","stars","dark"]),
+    sunset: has(["sunset","sunrise","golden","evening","shaam","dusk","dawn"]),
+    car: has(["car","gta","police","chase","race","racing","bike","motorcycle","truck","drive","driving","road","street"]),
+    animal: has(["cat","dog","deer","horse","lion","tiger","elephant","bird","animal","camel","rabbit","fox","wolf","butterfly","butterflies"]),
+    oldman: has(["old man","oldman","elderly","baba","grandfather","dada","lonely","alone"]),
+    couple: has(["couple","love","romantic","romance","wedding","girl and boy","husband","wife"]),
+    police: has(["police","cop"])
+  };
+  var base = "landscape", name = "Golden landscape";
+  if (has(["space","rocket","planet","galaxy","astronaut","moon landing","alien","universe"])) { base="space"; name="Space journey"; }
+  else if (has(["ocean","beach","sea","wave","boat","ship","island","samandar","river","waterfall","lake shore"])) { base="ocean"; name="Ocean & beach"; }
+  else if (has(["desert","dune","cactus","sahara","camel","sand"])) { base="desert"; name="Desert dunes"; }
+  else if (has(["horror","haunted","ghost","scary","bhoot","dark house","graveyard","zombie"])) { base="horror"; name="Haunted night"; }
+  else if (has(["product","perfume","bottle","phone ad","shoe","watch ad","advertisement","commercial","brand"])) { base="product"; name="Product showcase"; }
+  else if (has(["city","gta","street","traffic","building","neon city","town road","highway","police","car chase","urban"])) { base="city"; name="City street"; }
+  else if (has(["village","gaon","farm","field","cottage","old man","elderly","story","kahani"])) { base="village"; name="Village story"; }
+  else if (has(["mountain","pahad","peak","valley","lake","hill"])) { base="mountain"; name="Mountain lake"; }
+  else if (has(["forest","jungle","tree","nature","garden","park","flower","green"])) { base="forest"; name="Forest nature"; }
+  else if (f.car) { base="city"; name="City street"; }
+  else if (f.couple) { base="love"; name="Love story"; }
+  else if (f.animal) { base="forest"; name="Animal in nature"; }
+  else if (has(["cartoon","animation","animated","cute","kids","children"])) { base="cartoon"; name="Cartoon world"; }
+  if (has(["cartoon","animation","animated"]) && base!=="space") { f.cartoon=true; }
+  if (style==="cartoon") f.cartoon = true;
+  if (style==="neon") { f.night = true; }
+  if (style==="city" && (base==="landscape")) { base="city"; name="City street"; }
+  if (style==="nature" && base==="landscape") { base="forest"; name="Forest nature"; }
+  if (style==="story" && base==="landscape") { base="village"; name="Village story"; }
+  if (base==="horror" || base==="space") f.night = true;
+  if (f.rain) name += " · rain";
+  else if (f.snow) name += " · snow";
+  else if (f.night && base!=="horror" && base!=="space") name += " · night";
+  else if (f.sunset) name += " · sunset";
+  return { base:base, name:name, flags:f, seed:hashStr((prompt||DEFAULT_PROMPT).toLowerCase()) };
+}
+
+/* ---------- palettes ---------- */
+function palette(scene, style){
+  var f = scene.flags, base = scene.base;
+  var pal;
+  if (base==="space") pal = { sky:["#050816","#101736","#2a1e5c"], far:"#1b2450", mid:"#141c40", ground:"#0a0f28", accent:"#7dd3fc", sun:"#e0f2fe" };
+  else if (base==="horror") pal = { sky:["#070b14","#101827","#1d2a3d"], far:"#16202f", mid:"#0f1722", ground:"#0a0f16", accent:"#facc15", sun:"#e8eef7" };
+  else if (f.night || style==="neon") pal = { sky:["#0b1026","#1b2450","#3b2a63"], far:"#232c52", mid:"#171f3d", ground:"#0d1226", accent:"#22d3ee", sun:"#fde68a" };
+  else if (f.rain) pal = { sky:["#334155","#52677d","#7d93a8"], far:"#47596b", mid:"#35485a", ground:"#24313f", accent:"#fbbf24", sun:"#e2e8f0" };
+  else if (f.snow) pal = { sky:["#7fb2d9","#bcd9ee","#eef6fc"], far:"#9db8cc", mid:"#c7dbe9", ground:"#f4f9fd", accent:"#e8890c", sun:"#fff7d6" };
+  else if (f.sunset || base==="desert" || base==="ocean") pal = { sky:["#2e2a63","#b34a6e","#f59e4c"], far:"#6d3a5e", mid:"#4a2c4e", ground:"#2c1e33", accent:"#ffd166", sun:"#ffdf8e" };
+  else if (base==="forest" || base==="mountain" || style==="nature") pal = { sky:["#3d8bc2","#7ec3e8","#cdeffd"], far:"#5b8a72", mid:"#3c6b52", ground:"#274d38", accent:"#ffd166", sun:"#fff3b0" };
+  else if (base==="product") pal = { sky:["#14100c","#2a1f14","#4a3319"], far:"#33261a", mid:"#241a12", ground:"#171008", accent:"#f5c451", sun:"#ffe9b0" };
+  else pal = { sky:["#2f6fb4","#6fb3e0","#cfeafb"], far:"#7d94ad", mid:"#54687f", ground:"#33414f", accent:"#f59e0b", sun:"#fff3b0" };
+  if (style==="cartoon") { pal.sky=["#38b6e8","#7ad9f7","#d8f7ff"]; if(!f.night){ pal.far="#5ec46a"; pal.mid="#3da34d"; pal.ground="#2c7a3c"; } pal.accent="#ff5d8f"; }
+  if (style==="story" && !f.night) { pal.sky=["#7a5a8c","#c47a6d","#f2b879"]; pal.far="#7a5560"; pal.mid="#5c4048"; pal.ground="#3d2c30"; pal.accent="#ffd9a0"; }
+  if (style==="neon") { pal.accent="#ff2ea6"; }
+  return pal;
+}
+
+/* ---------- drawing helpers ---------- */
+function rr(ctx,x,y,w,h,r){ r=Math.min(r,w/2,h/2); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function circle(ctx,x,y,r){ ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); }
+function wrapX(x, span){ return ((x % span) + span) % span; }
+
+function drawSky(ctx,W,H,pal,scene,t,rand){
+  var g = ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,pal.sky[0]); g.addColorStop(0.55,pal.sky[1]); g.addColorStop(1,pal.sky[2]);
+  ctx.fillStyle=g; ctx.fillRect(-W*0.15,-H*0.15,W*1.3,H*1.3);
+  var f=scene.flags;
+  /* stars */
+  if (f.night || scene.base==="space" || scene.base==="horror"){
+    var r=rng(scene.seed+7);
+    for(var i=0;i<150;i++){
+      var sx=r()*W*1.2-W*0.1, sy=r()*H*0.62, sr=r()*1.8+0.4;
+      var tw=0.45+0.55*Math.abs(Math.sin(t*1.6+i*1.7));
+      ctx.globalAlpha=tw*(scene.base==="space"?1:0.8);
+      ctx.fillStyle="#ffffff"; circle(ctx,sx,sy,sr); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+  }
+  /* sun / moon */
+  var horizon=H*0.72;
+  if (scene.base!=="space" && scene.base!=="product"){
+    var sunX=W*(0.72-0.05*Math.sin(t*0.25)), sunY;
+    if (f.night||scene.base==="horror") sunY=H*0.20;
+    else if (f.sunset) sunY=horizon-H*0.16+Math.sin(t*0.3)*H*0.008;
+    else sunY=H*0.18;
+    var sunR=Math.min(W,H)*0.085;
+    var glow=ctx.createRadialGradient(sunX,sunY,sunR*0.4,sunX,sunY,sunR*4.2);
+    glow.addColorStop(0, (f.night?"rgba(220,232,255,0.5)":"rgba(255,205,110,0.55)"));
+    glow.addColorStop(1,"rgba(255,205,110,0)");
+    ctx.fillStyle=glow; circle(ctx,sunX,sunY,sunR*4.2); ctx.fill();
+    ctx.fillStyle=pal.sun; circle(ctx,sunX,sunY,sunR); ctx.fill();
+    if (f.night||scene.base==="horror"){
+      ctx.fillStyle="rgba(160,175,200,0.5)";
+      circle(ctx,sunX-sunR*0.3,sunY-sunR*0.15,sunR*0.16); ctx.fill();
+      circle(ctx,sunX+sunR*0.25,sunY+sunR*0.3,sunR*0.12); ctx.fill();
+      circle(ctx,sunX+sunR*0.45,sunY-sunR*0.4,sunR*0.09); ctx.fill();
+    }
+    scene._sun={x:sunX,y:sunY,r:sunR};
+  }
+  /* clouds */
+  if (scene.base!=="space" && scene.base!=="product"){
+    var cr=rng(scene.seed+21);
+    ctx.fillStyle = f.night? "rgba(190,200,230,0.15)" : (f.rain? "rgba(40,52,66,0.5)" : (f.sunset? "rgba(255,205,185,0.5)" : "rgba(255,255,255,0.85)"));
+    for(var c=0;c<6;c++){
+      var cw=W*(0.13+cr()*0.14);
+      var cx=wrapX(cr()*W*1.4 + t*(6+c*2.2), W*1.5)-W*0.25;
+      var cy=H*(0.06+cr()*0.24);
+      circle(ctx,cx,cy,cw*0.3); ctx.fill();
+      circle(ctx,cx-cw*0.3,cy+cw*0.1,cw*0.21); ctx.fill();
+      circle(ctx,cx+cw*0.3,cy+cw*0.08,cw*0.23); ctx.fill();
+      circle(ctx,cx-cw*0.08,cy-cw*0.14,cw*0.22); ctx.fill();
+      rr(ctx,cx-cw*0.48,cy+cw*0.02,cw*0.96,cw*0.24,cw*0.12); ctx.fill();
+    }
+  }
+  /* birds */
+  if (!f.night && scene.base!=="space" && scene.base!=="product" && scene.base!=="horror"){
+    ctx.strokeStyle="rgba(20,30,45,0.75)"; ctx.lineWidth=Math.max(1.6,W*0.003); ctx.lineCap="round";
+    for(var b=0;b<5;b++){
+      var bx=wrapX(W*0.1+b*W*0.16 + t*W*0.035, W*1.3)-W*0.15;
+      var by=H*(0.16+0.045*Math.sin(b*2.1)) + Math.sin(t*2+b)*H*0.008;
+      var s=W*0.018, flap=Math.sin(t*9+b*1.8)*s*0.55;
+      ctx.beginPath();
+      ctx.moveTo(bx-s,by-flap); ctx.quadraticCurveTo(bx-s*0.4,by+s*0.3,bx,by);
+      ctx.quadraticCurveTo(bx+s*0.4,by+s*0.3,bx+s,by-flap);
+      ctx.stroke();
+    }
+  }
+}
+
+function drawMountains(ctx,W,H,baseY,color,seed,par,t,snowCaps){
+  var r=rng(seed), peaks=[], x=-W*0.2;
+  while(x<W*1.2){ var w=W*(0.22+r()*0.3); peaks.push({x:x,w:w,h:H*(0.16+r()*0.24)}); x+=w*0.72; }
+  ctx.fillStyle=color;
+  peaks.forEach(function(p){
+    var px=p.x - (t*par)%(W*0.05);
+    ctx.beginPath();
+    ctx.moveTo(px,baseY); ctx.lineTo(px+p.w*0.5,baseY-p.h); ctx.lineTo(px+p.w,baseY); ctx.closePath(); ctx.fill();
+    if (snowCaps){
+      ctx.fillStyle="rgba(255,255,255,0.92)";
+      var sx=px+p.w*0.5, sy=baseY-p.h, sw=p.w*0.16, sh=p.h*0.2;
+      ctx.beginPath(); ctx.moveTo(sx-sw,sy+sh); ctx.lineTo(sx,sy); ctx.lineTo(sx+sw,sy+sh);
+      ctx.lineTo(sx+sw*0.4,sy+sh*0.72); ctx.lineTo(sx,sy+sh*1.05); ctx.lineTo(sx-sw*0.45,sy+sh*0.7);
+      ctx.closePath(); ctx.fill(); ctx.fillStyle=color;
+    }
+  });
+}
+
+function drawSkyline(ctx,W,H,baseY,color,seed,par,t,lit,neon){
+  var r=rng(seed), span=W*1.6, off=wrapX(t*par, span);
+  for(var rep=-1;rep<2;rep++){
+    var rr2=rng(seed), x=-W*0.3 + rep*span - off;
+    while(x < -W*0.3 + (rep+1)*span){
+      var bw=W*(0.07+rr2()*0.1), bh=H*(0.18+rr2()*0.34);
+      ctx.fillStyle=color; ctx.fillRect(x,baseY-bh,bw,bh);
+      if (rr2()>0.6){ ctx.fillRect(x+bw*0.35,baseY-bh-H*0.035,bw*0.3,H*0.035); }
+      if (lit){
+        var cols=Math.max(2,Math.floor(bw/(W*0.022))), rows=Math.max(3,Math.floor(bh/(H*0.045)));
+        for(var cx=0;cx<cols;cx++) for(var cy=0;cy<rows;cy++){
+          var on = rr2()>0.42;
+          if(!on) continue;
+          var flick = 0.75+0.25*Math.sin(t*2+cx*3.1+cy*5.7);
+          ctx.globalAlpha=0.9*flick;
+          ctx.fillStyle = neon? ( (cx+cy)%3===0? "#ff2ea6" : ((cx+cy)%3===1? "#22d3ee":"#fde68a") ) : "#ffd98a";
+          ctx.fillRect(x+bw*0.14+cx*(bw*0.72/cols), baseY-bh+H*0.025+cy*(bh*0.88/rows), bw*0.11, H*0.016);
+        }
+        ctx.globalAlpha=1;
+      }
+      x += bw + W*0.012;
+    }
+  }
+}
+
+function drawPine(ctx,x,baseY,h,color){
+  var w=h*0.42;
+  ctx.fillStyle="#3a2a1c"; ctx.fillRect(x-w*0.045,baseY-h*0.14,w*0.09,h*0.14);
+  ctx.fillStyle=color;
+  for(var i=0;i<3;i++){
+    var ty=baseY-h*(0.12+i*0.27), tw=w*(1-i*0.26), th=h*0.42;
+    ctx.beginPath(); ctx.moveTo(x-tw/2,ty); ctx.lineTo(x,ty-th); ctx.lineTo(x+tw/2,ty); ctx.closePath(); ctx.fill();
+  }
+}
+function drawRoundTree(ctx,x,baseY,h,leaf,trunk){
+  ctx.strokeStyle=trunk||"#4a3421"; ctx.lineWidth=h*0.07; ctx.lineCap="round";
+  ctx.beginPath(); ctx.moveTo(x,baseY); ctx.quadraticCurveTo(x+h*0.04,baseY-h*0.4,x,baseY-h*0.62); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x,baseY-h*0.42); ctx.lineTo(x-h*0.2,baseY-h*0.62); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x,baseY-h*0.48); ctx.lineTo(x+h*0.22,baseY-h*0.68); ctx.stroke();
+  ctx.fillStyle=leaf;
+  circle(ctx,x,baseY-h*0.8,h*0.3); ctx.fill();
+  circle(ctx,x-h*0.24,baseY-h*0.66,h*0.21); ctx.fill();
+  circle(ctx,x+h*0.25,baseY-h*0.67,h*0.22); ctx.fill();
+}
+function drawHouse(ctx,x,baseY,w,h,wall,roof,lit,t){
+  ctx.fillStyle=wall; ctx.fillRect(x-w/2,baseY-h,w,h);
+  ctx.fillStyle=roof;
+  ctx.beginPath(); ctx.moveTo(x-w*0.62,baseY-h); ctx.lineTo(x,baseY-h-h*0.55); ctx.lineTo(x+w*0.62,baseY-h); ctx.closePath(); ctx.fill();
+  ctx.fillStyle="#3a2a1c"; rr(ctx,x-w*0.11,baseY-h*0.52,w*0.22,h*0.52,3); ctx.fill();
+  ctx.fillStyle= lit? "#ffd98a" : "#bfe3f2";
+  ctx.globalAlpha= lit? 0.85+0.15*Math.sin(t*3+x) : 1;
+  ctx.fillRect(x-w*0.38,baseY-h*0.78,w*0.2,h*0.26);
+  ctx.fillRect(x+w*0.18,baseY-h*0.78,w*0.2,h*0.26);
+  ctx.globalAlpha=1;
+}
+
+/* ---------- hero elements ---------- */
+function drawCar(ctx,x,y,s,color,t,police,neon){
+  /* s = car length */
+  var bob=Math.sin(t*22)*s*0.004;
+  y+=bob;
+  ctx.save(); ctx.translate(x,y);
+  /* shadow + reflection */
+  ctx.fillStyle="rgba(0,0,0,0.4)"; ctx.beginPath(); ctx.ellipse(0,s*0.055,s*0.52,s*0.055,0,0,Math.PI*2); ctx.fill();
+  /* headlight beam */
+  var beam=ctx.createLinearGradient(s*0.48,0,s*1.25,0);
+  beam.addColorStop(0,"rgba(255,240,190,0.5)"); beam.addColorStop(1,"rgba(255,240,190,0)");
+  ctx.fillStyle=beam;
+  ctx.beginPath(); ctx.moveTo(s*0.47,-s*0.1); ctx.lineTo(s*1.25,s*0.1); ctx.lineTo(s*1.25,-s*0.34); ctx.closePath(); ctx.fill();
+  /* body */
+  var bodyG=ctx.createLinearGradient(0,-s*0.34,0,s*0.05);
+  bodyG.addColorStop(0,color); bodyG.addColorStop(1,"#10151d");
+  ctx.fillStyle=bodyG;
+  ctx.beginPath();
+  ctx.moveTo(-s*0.5,-s*0.02);
+  ctx.quadraticCurveTo(-s*0.52,-s*0.15,-s*0.38,-s*0.17);
+  ctx.quadraticCurveTo(-s*0.24,-s*0.31,-s*0.02,-s*0.32);
+  ctx.quadraticCurveTo(s*0.18,-s*0.32,s*0.3,-s*0.19);
+  ctx.quadraticCurveTo(s*0.52,-s*0.15,s*0.5,-s*0.03);
+  ctx.quadraticCurveTo(s*0.5,s*0.03,s*0.4,s*0.03);
+  ctx.lineTo(-s*0.4,s*0.03);
+  ctx.quadraticCurveTo(-s*0.5,s*0.03,-s*0.5,-s*0.02);
+  ctx.closePath(); ctx.fill();
+  if (police){
+    ctx.fillStyle="#f4f6f8"; ctx.fillRect(-s*0.3,-s*0.2,s*0.55,s*0.16);
+    ctx.fillStyle="#1d4ed8"; ctx.font="900 "+Math.round(s*0.085)+"px Archivo,sans-serif";
+    ctx.textAlign="center"; ctx.fillText("POLICE",-s*0.02,-s*0.075);
+  }
+  /* windows */
+  ctx.fillStyle= neon? "rgba(34,211,238,0.85)" : "rgba(170,220,245,0.92)";
+  ctx.beginPath();
+  ctx.moveTo(-s*0.19,-s*0.185); ctx.quadraticCurveTo(-s*0.1,-s*0.29,s*0.02,-s*0.29);
+  ctx.quadraticCurveTo(s*0.15,-s*0.29,s*0.24,-s*0.185); ctx.closePath(); ctx.fill();
+  ctx.fillStyle="rgba(16,21,29,0.85)"; ctx.fillRect(s*0.01,-s*0.295,s*0.032,s*0.115);
+  /* lights */
+  ctx.fillStyle="#fff3c4"; circle(ctx,s*0.485,-s*0.115,s*0.032); ctx.fill();
+  ctx.fillStyle="#ef4444"; circle(ctx,-s*0.495,-s*0.12,s*0.028); ctx.fill();
+  if (police){
+    var flash=Math.sin(t*14)>0;
+    ctx.fillStyle= flash? "#ef4444":"#7f1d1d"; rr(ctx,-s*0.09,-s*0.375,s*0.09,s*0.05,s*0.02); ctx.fill();
+    ctx.fillStyle= flash? "#1e3a8a":"#3b82f6"; rr(ctx,s*0.005,-s*0.375,s*0.09,s*0.05,s*0.02); ctx.fill();
+    ctx.globalAlpha=0.16; ctx.fillStyle= flash? "#ef4444":"#3b82f6";
+    circle(ctx,0,-s*0.355,s*0.22); ctx.fill(); ctx.globalAlpha=1;
+  }
+  /* wheels */
+  [-s*0.31,s*0.31].forEach(function(wx){
+    ctx.fillStyle="#0a0d12"; circle(ctx,wx,0,s*0.105); ctx.fill();
+    ctx.fillStyle="#c7d0da"; circle(ctx,wx,0,s*0.052); ctx.fill();
+    ctx.strokeStyle="#5b6875"; ctx.lineWidth=s*0.016;
+    for(var i=0;i<3;i++){
+      var a=t*16+i*Math.PI/3;
+      ctx.beginPath(); ctx.moveTo(wx-Math.cos(a)*s*0.045,-Math.sin(a)*s*0.045);
+      ctx.lineTo(wx+Math.cos(a)*s*0.045,Math.sin(a)*s*0.045); ctx.stroke();
+    }
+  });
+  /* speed lines */
+  ctx.strokeStyle="rgba(255,255,255,0.35)"; ctx.lineWidth=s*0.012; ctx.lineCap="round";
+  for(var i2=0;i2<3;i2++){
+    var ly=-s*(0.08+i2*0.11), lx=-s*(0.62+0.14*Math.sin(t*7+i2*2));
+    ctx.beginPath(); ctx.moveTo(lx,ly); ctx.lineTo(lx-s*0.22,ly); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawPerson(ctx,x,baseY,h,color,t,opts){
+  opts=opts||{};
+  var walk=opts.walk? Math.sin(t*5.2)*0.5 : 0;
+  var bob=opts.walk? Math.abs(Math.sin(t*5.2))*h*0.02 : Math.sin(t*1.8)*h*0.008;
+  ctx.save(); ctx.translate(x,baseY-bob);
+  ctx.fillStyle="rgba(0,0,0,0.35)"; ctx.beginPath(); ctx.ellipse(0,bob+h*0.01,h*0.24,h*0.035,0,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineCap="round";
+  /* legs */
+  ctx.lineWidth=h*0.085;
+  ctx.beginPath(); ctx.moveTo(0,-h*0.48); ctx.lineTo(Math.sin(walk)*h*0.2,-h*0.02); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0,-h*0.48); ctx.lineTo(Math.sin(walk+Math.PI)*h*0.2,-h*0.02); ctx.stroke();
+  /* coat / body */
+  ctx.beginPath();
+  ctx.moveTo(-h*0.15,-h*0.42); ctx.quadraticCurveTo(-h*0.17,-h*0.8,0,-h*0.84);
+  ctx.quadraticCurveTo(h*0.17,-h*0.8,h*0.15,-h*0.42);
+  ctx.quadraticCurveTo(0,-h*0.36,-h*0.15,-h*0.42); ctx.closePath(); ctx.fill();
+  /* arms */
+  ctx.lineWidth=h*0.07;
+  var armSwing=opts.walk? Math.sin(walk+Math.PI)*h*0.13 : h*0.05;
+  ctx.beginPath(); ctx.moveTo(-h*0.1,-h*0.76); ctx.lineTo(-h*0.2+armSwing,-h*0.46); ctx.stroke();
+  if (opts.cane){
+    ctx.beginPath(); ctx.moveTo(h*0.1,-h*0.76); ctx.lineTo(h*0.26,-h*0.5); ctx.stroke();
+    ctx.strokeStyle="#5a3d22"; ctx.lineWidth=h*0.035;
+    ctx.beginPath(); ctx.moveTo(h*0.26,-h*0.52); ctx.lineTo(h*0.32,-h*0.02); ctx.stroke();
+    ctx.beginPath(); ctx.arc(h*0.22,-h*0.52,h*0.045,Math.PI,0); ctx.stroke();
+  } else if (opts.holdHand){
+    ctx.beginPath(); ctx.moveTo(h*0.1,-h*0.76); ctx.lineTo(h*0.3,-h*0.52); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.moveTo(h*0.1,-h*0.76); ctx.lineTo(h*0.2-armSwing,-h*0.46); ctx.stroke();
+  }
+  /* head */
+  circle(ctx,0,-h*0.93,h*0.105); ctx.fillStyle=opts.skin||color; ctx.fill();
+  if (opts.hat){
+    ctx.fillStyle=color;
+    ctx.fillRect(-h*0.16,-h*0.99,h*0.32,h*0.035);
+    rr(ctx,-h*0.1,-h*1.1,h*0.2,h*0.12,h*0.03); ctx.fill();
+  }
+  if (opts.longHair){
+    ctx.fillStyle=color;
+    ctx.beginPath(); ctx.ellipse(-h*0.02,-h*0.86,h*0.12,h*0.2,0.15,0,Math.PI*2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawDeer(ctx,x,baseY,s,color,t){
+  var bob=Math.abs(Math.sin(t*6))*s*0.05;
+  ctx.save(); ctx.translate(x,baseY-bob);
+  ctx.fillStyle="rgba(0,0,0,0.3)"; ctx.beginPath(); ctx.ellipse(0,bob+s*0.02,s*0.42,s*0.05,0,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineCap="round";
+  ctx.lineWidth=s*0.07;
+  [[-0.3,0],[ -0.18,2.2],[0.24,3.1],[0.36,1.1]].forEach(function(l){
+    var sw=Math.sin(t*6+l[1])*s*0.16;
+    ctx.beginPath(); ctx.moveTo(l[0]*s,-s*0.42); ctx.lineTo(l[0]*s+sw,-s*0.02); ctx.stroke();
+  });
+  ctx.beginPath(); ctx.ellipse(0,-s*0.55,s*0.44,s*0.24,-0.05,0,Math.PI*2); ctx.fill();
+  ctx.lineWidth=s*0.13;
+  ctx.beginPath(); ctx.moveTo(s*0.34,-s*0.62); ctx.quadraticCurveTo(s*0.52,-s*0.85,s*0.58,-s*0.98); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(s*0.66,-s*1.0,s*0.17,s*0.1,0.5,0,Math.PI*2); ctx.fill();
+  ctx.lineWidth=s*0.035;
+  [[0,0],[0.09,-0.04]].forEach(function(o){
+    ctx.beginPath(); ctx.moveTo(s*(0.56+o[0]),-s*(1.08+o[1]));
+    ctx.quadraticCurveTo(s*(0.5+o[0]),-s*(1.3+o[1]),s*(0.38+o[0]),-s*(1.42+o[1])); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(s*(0.5+o[0]),-s*(1.26+o[1])); ctx.lineTo(s*(0.56+o[0]),-s*(1.4+o[1])); ctx.stroke();
+  });
+  ctx.beginPath(); ctx.moveTo(-s*0.42,-s*0.62); ctx.lineTo(-s*0.56,-s*0.45); ctx.lineWidth=s*0.06; ctx.stroke();
+  ctx.restore();
+}
+function drawCat(ctx,x,baseY,s,color,t){
+  var hop=Math.abs(Math.sin(t*7))*s*0.22;
+  ctx.save(); ctx.translate(x,baseY-hop);
+  ctx.fillStyle="rgba(0,0,0,0.25)"; ctx.beginPath(); ctx.ellipse(0,hop+s*0.02,s*0.4,s*0.06,0,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineCap="round";
+  ctx.lineWidth=s*0.14;
+  ctx.beginPath(); ctx.moveTo(-s*0.38,-s*0.42);
+  ctx.quadraticCurveTo(-s*0.72,-s*0.75,-s*0.6,-s*1.05+Math.sin(t*7)*s*0.08); ctx.stroke();
+  ctx.lineWidth=s*0.11;
+  [[-0.26,0],[0.26,2.4]].forEach(function(l){
+    var sw=Math.sin(t*7+l[1])*s*0.18;
+    ctx.beginPath(); ctx.moveTo(l[0]*s,-s*0.3); ctx.lineTo(l[0]*s+sw,-s*0.02); ctx.stroke();
+  });
+  ctx.beginPath(); ctx.ellipse(0,-s*0.45,s*0.46,s*0.3,0,0,Math.PI*2); ctx.fill();
+  circle(ctx,s*0.5,-s*0.72,s*0.27); ctx.fill();
+  [[0.34,-0.95],[0.62,-0.97]].forEach(function(e){
+    ctx.beginPath(); ctx.moveTo(s*(e[0]-0.1),s*(e[1]+0.14)); ctx.lineTo(s*e[0],s*e[1]); ctx.lineTo(s*(e[0]+0.13),s*(e[1]+0.15)); ctx.closePath(); ctx.fill();
+  });
+  ctx.fillStyle="#fff"; circle(ctx,s*0.58,-s*0.76,s*0.055); ctx.fill();
+  ctx.fillStyle="#16202b"; circle(ctx,s*0.6,-s*0.76,s*0.028); ctx.fill();
+  ctx.fillStyle="#ff8fab"; circle(ctx,s*0.75,-s*0.66,s*0.035); ctx.fill();
+  ctx.restore();
+}
+function drawBoat(ctx,x,y,s,t,sailColor){
+  var bob=Math.sin(t*1.7)*s*0.05, tilt=Math.sin(t*1.3)*0.045;
+  ctx.save(); ctx.translate(x,y+bob); ctx.rotate(tilt);
+  ctx.fillStyle="#5a3d22";
+  ctx.beginPath(); ctx.moveTo(-s*0.55,0); ctx.lineTo(s*0.55,0); ctx.lineTo(s*0.38,s*0.26); ctx.lineTo(-s*0.34,s*0.26); ctx.closePath(); ctx.fill();
+  ctx.fillStyle="#7a5230"; ctx.fillRect(-s*0.55,-s*0.05,s*1.1,s*0.07);
+  ctx.strokeStyle="#3a2a1c"; ctx.lineWidth=s*0.045;
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-s*1.05); ctx.stroke();
+  ctx.fillStyle=sailColor||"#fff7e6";
+  ctx.beginPath(); ctx.moveTo(s*0.04,-s*1.02); ctx.quadraticCurveTo(s*0.55,-s*0.55,s*0.05,-s*0.12); ctx.closePath(); ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,0.75)";
+  ctx.beginPath(); ctx.moveTo(-s*0.04,-s*0.92); ctx.quadraticCurveTo(-s*0.42,-s*0.5,-s*0.04,-s*0.12); ctx.closePath(); ctx.fill();
+  ctx.fillStyle="#e5484d";
+  ctx.beginPath(); ctx.moveTo(0,-s*1.05); ctx.lineTo(s*0.24,-s*0.98+Math.sin(t*8)*s*0.02); ctx.lineTo(0,-s*0.9); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function drawRocket(ctx,x,y,s,t){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(0.5+Math.sin(t*1.4)*0.05);
+  var flame=0.8+0.35*Math.sin(t*26);
+  var fg=ctx.createLinearGradient(0,s*0.45,0,s*(0.45+0.85*flame));
+  fg.addColorStop(0,"rgba(255,240,180,0.95)"); fg.addColorStop(0.4,"rgba(255,140,40,0.85)"); fg.addColorStop(1,"rgba(255,60,40,0)");
+  ctx.fillStyle=fg;
+  ctx.beginPath(); ctx.moveTo(-s*0.16,s*0.42); ctx.quadraticCurveTo(0,s*(0.45+0.9*flame),s*0.16,s*0.42); ctx.closePath(); ctx.fill();
+  ctx.fillStyle="#e5484d";
+  ctx.beginPath(); ctx.moveTo(-s*0.2,s*0.18); ctx.quadraticCurveTo(-s*0.52,s*0.5,-s*0.46,s*0.62); ctx.lineTo(-s*0.18,s*0.5); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(s*0.2,s*0.18); ctx.quadraticCurveTo(s*0.52,s*0.5,s*0.46,s*0.62); ctx.lineTo(s*0.18,s*0.5); ctx.closePath(); ctx.fill();
+  var bg=ctx.createLinearGradient(-s*0.24,0,s*0.24,0);
+  bg.addColorStop(0,"#b9c6d4"); bg.addColorStop(0.5,"#ffffff"); bg.addColorStop(1,"#93a5ba");
+  ctx.fillStyle=bg;
+  ctx.beginPath(); ctx.moveTo(0,-s*0.85);
+  ctx.quadraticCurveTo(s*0.26,-s*0.4,s*0.23,s*0.45); ctx.lineTo(-s*0.23,s*0.45);
+  ctx.quadraticCurveTo(-s*0.26,-s*0.4,0,-s*0.85); ctx.closePath(); ctx.fill();
+  ctx.fillStyle="#e5484d"; ctx.fillRect(-s*0.235,s*0.28,s*0.47,s*0.1);
+  ctx.fillStyle="#123a5c"; circle(ctx,0,-s*0.28,s*0.13); ctx.fill();
+  ctx.fillStyle="#7dd3fc"; circle(ctx,-s*0.04,-s*0.33,s*0.055); ctx.fill();
+  ctx.restore();
+}
+function drawCamel(ctx,x,baseY,s,color,t){
+  var bob=Math.abs(Math.sin(t*3.4))*s*0.03;
+  ctx.save(); ctx.translate(x,baseY-bob);
+  ctx.fillStyle="rgba(0,0,0,0.25)"; ctx.beginPath(); ctx.ellipse(0,bob+s*0.02,s*0.5,s*0.05,0,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineCap="round";
+  ctx.lineWidth=s*0.075;
+  [[-0.34,0],[-0.2,3.0],[0.28,1.4],[0.42,4.4]].forEach(function(l){
+    var sw=Math.sin(t*3.4+l[1])*s*0.13;
+    ctx.beginPath(); ctx.moveTo(l[0]*s,-s*0.5); ctx.lineTo(l[0]*s+sw,-s*0.02); ctx.stroke();
+  });
+  ctx.beginPath(); ctx.ellipse(0,-s*0.62,s*0.5,s*0.26,0,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(-s*0.08,-s*0.9,s*0.2,s*0.17,0,0,Math.PI*2); ctx.fill();
+  ctx.lineWidth=s*0.13;
+  ctx.beginPath(); ctx.moveTo(s*0.42,-s*0.68); ctx.quadraticCurveTo(s*0.62,-s*0.95,s*0.66,-s*1.12); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(s*0.76,-s*1.14,s*0.17,s*0.09,0.25,0,Math.PI*2); ctx.fill();
+  ctx.lineWidth=s*0.05;
+  ctx.beginPath(); ctx.moveTo(-s*0.48,-s*0.66); ctx.quadraticCurveTo(-s*0.6,-s*0.4,-s*0.56,-s*0.24); ctx.stroke();
+  ctx.restore();
+}
+function drawHeart(ctx,x,y,s,color,alpha){
+  ctx.save(); ctx.globalAlpha=alpha; ctx.fillStyle=color; ctx.translate(x,y); ctx.scale(s,s);
+  ctx.beginPath(); ctx.moveTo(0,0.32);
+  ctx.bezierCurveTo(-0.55,-0.05,-0.34,-0.5,0,-0.22);
+  ctx.bezierCurveTo(0.34,-0.5,0.55,-0.05,0,0.32);
+  ctx.fill(); ctx.restore();
+}
+function drawButterfly(ctx,x,y,s,color,t){
+  var flap=Math.abs(Math.sin(t*14))*0.75+0.25;
+  ctx.save(); ctx.translate(x,y);
+  ctx.fillStyle=color;
+  ctx.beginPath(); ctx.ellipse(-s*0.32*flap,-s*0.1,s*0.34*flap,s*0.22,-0.5,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(s*0.32*flap,-s*0.1,s*0.34*flap,s*0.22,0.5,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle="#2b2b3a"; ctx.beginPath(); ctx.ellipse(0,0,s*0.07,s*0.3,0,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+
+/* ---------- main scene renderer ---------- */
+var noiseCanvas=null;
+function getNoise(){
+  if (noiseCanvas) return noiseCanvas;
+  noiseCanvas=document.createElement("canvas"); noiseCanvas.width=140; noiseCanvas.height=140;
+  var nctx=noiseCanvas.getContext("2d"), img=nctx.createImageData(140,140);
+  for(var i=0;i<img.data.length;i+=4){ var v=Math.floor(Math.random()*255); img.data[i]=v; img.data[i+1]=v; img.data[i+2]=v; img.data[i+3]=255; }
+  nctx.putImageData(img,0,0); return noiseCanvas;
+}
+
+function drawScene(ctx,W,H,t,scene,style,prompt,captionOn,watermarkText){
+  var pal=palette(scene,style), f=scene.flags, base=scene.base;
+  var u=Math.min(W,H), horizon=H*0.72;
+  var prog=t/CLIP_SECONDS;
+  /* camera: slow push-in + gentle pan */
+  var zoom=1.04+0.09*ease(prog);
+  var panX=Math.sin(prog*Math.PI)*W*0.012, panY=-prog*H*0.012;
+  ctx.save();
+  ctx.translate(W/2+panX,H/2+panY); ctx.scale(zoom,zoom); ctx.translate(-W/2,-H/2);
+
+  drawSky(ctx,W,H,pal,scene,t);
+  var lit = f.night || f.rain || f.sunset || style==="neon";
+
+  if (base==="space"){
+    /* nebula */
+    [["rgba(124,58,237,0.35)",0.22,0.3,0.42],["rgba(34,211,238,0.25)",0.82,0.18,0.36],["rgba(255,46,166,0.2)",0.65,0.62,0.4]].forEach(function(n,i){
+      var nx=W*n[1]+Math.sin(t*0.2+i*2)*W*0.02, ny=H*n[2], nr=u*n[3];
+      var ng=ctx.createRadialGradient(nx,ny,0,nx,ny,nr);
+      ng.addColorStop(0,n[0]); ng.addColorStop(1,"rgba(0,0,0,0)");
+      ctx.fillStyle=ng; circle(ctx,nx,ny,nr); ctx.fill();
+    });
+    /* ring planet */
+    var px=W*0.72, py=H*0.3+Math.sin(t*0.5)*H*0.008, pr=u*0.21;
+    ctx.save(); ctx.translate(px,py); ctx.rotate(-0.32);
+    ctx.strokeStyle="rgba(196,181,253,0.75)"; ctx.lineWidth=pr*0.16;
+    ctx.beginPath(); ctx.ellipse(0,0,pr*1.65,pr*0.42,0,Math.PI*0.08,Math.PI*0.92); ctx.stroke();
+    ctx.restore();
+    var pg=ctx.createRadialGradient(px-pr*0.4,py-pr*0.4,pr*0.2,px,py,pr);
+    pg.addColorStop(0,"#c4b5fd"); pg.addColorStop(0.55,"#7c5cd6"); pg.addColorStop(1,"#3b2a7a");
+    ctx.fillStyle=pg; circle(ctx,px,py,pr); ctx.fill();
+    ctx.save(); circle(ctx,px,py,pr); ctx.clip();
+    ctx.fillStyle="rgba(255,255,255,0.16)";
+    [-0.45,-0.1,0.3].forEach(function(o){ ctx.beginPath(); ctx.ellipse(px,py+pr*o,pr*1.05,pr*0.16,0,0,Math.PI*2); ctx.fill(); });
+    ctx.restore();
+    ctx.save(); ctx.translate(px,py); ctx.rotate(-0.32);
+    ctx.strokeStyle="rgba(221,214,254,0.9)"; ctx.lineWidth=pr*0.13;
+    ctx.beginPath(); ctx.ellipse(0,0,pr*1.65,pr*0.42,0,Math.PI*1.02,Math.PI*1.98); ctx.stroke();
+    ctx.restore();
+    /* small moon + shooting star */
+    ctx.fillStyle="#dbe4f0"; circle(ctx,W*0.16,H*0.16,u*0.045); ctx.fill();
+    ctx.fillStyle="rgba(150,165,190,0.6)"; circle(ctx,W*0.145,H*0.15,u*0.012); ctx.fill();
+    var shoot=(t%3.4)/3.4;
+    if (shoot<0.22){
+      var sxp=W*(0.85-shoot*1.6), syp=H*(0.1+shoot*0.55);
+      var sg=ctx.createLinearGradient(sxp,syp,sxp+W*0.14,syp-H*0.05);
+      sg.addColorStop(0,"rgba(255,255,255,0.95)"); sg.addColorStop(1,"rgba(255,255,255,0)");
+      ctx.strokeStyle=sg; ctx.lineWidth=2.4; ctx.lineCap="round";
+      ctx.beginPath(); ctx.moveTo(sxp,syp); ctx.lineTo(sxp+W*0.14,syp-H*0.05); ctx.stroke();
+    }
+    /* ground planet surface */
+    ctx.fillStyle=pal.ground;
+    ctx.beginPath(); ctx.ellipse(W*0.5,H*1.12,W*0.95,H*0.42,0,Math.PI,Math.PI*2); ctx.fill();
+    var cr=rng(scene.seed+33);
+    ctx.fillStyle="rgba(255,255,255,0.07)";
+    for(var ci=0;ci<9;ci++){ ctx.beginPath(); ctx.ellipse(cr()*W,H*(0.86+cr()*0.12),u*(0.03+cr()*0.06),u*0.014,0,0,Math.PI*2); ctx.fill(); }
+    /* rocket path */
+    var rx=lerp(W*0.16,W*0.6,ease(prog)), ry=lerp(H*0.78,H*0.34,ease(prog))+Math.sin(t*2.2)*H*0.008;
+    drawRocket(ctx,rx,ry,u*0.34,t);
+  }
+  else if (base==="ocean"){
+    drawMountains(ctx,W,H,horizon,pal.far,scene.seed+3,W*0.004,t,false);
+    /* sea */
+    var seaG=ctx.createLinearGradient(0,horizon,0,H);
+    if (f.night){ seaG.addColorStop(0,"#16294d"); seaG.addColorStop(1,"#0a1730"); }
+    else if (f.sunset){ seaG.addColorStop(0,"#7a4a72"); seaG.addColorStop(0.35,"#3d4a7d"); seaG.addColorStop(1,"#1d2c52"); }
+    else { seaG.addColorStop(0,"#2e9bc6"); seaG.addColorStop(1,"#14618c"); }
+    ctx.fillStyle=seaG; ctx.fillRect(-W*0.15,horizon,W*1.3,H-horizon+H*0.15);
+    /* sun reflection */
+    if (scene._sun){
+      var rfl=rng(scene.seed+55);
+      for(var i=0;i<70;i++){
+        var ry2=horizon+ (i/70)*(H-horizon)*0.92;
+        var rw=u*(0.02+ (i/70)*0.16)*(0.5+rfl());
+        var rx2=scene._sun.x + Math.sin(t*2.4+i*1.9)*u*0.03 + (rfl()-0.5)*u*0.05;
+        ctx.globalAlpha=0.5*(1-i/90);
+        ctx.fillStyle= f.night? "#cfe2ff":"#ffd98a";
+        rr(ctx,rx2-rw/2,ry2,rw,Math.max(2,H*0.004),3); ctx.fill();
+      }
+      ctx.globalAlpha=1;
+    }
+    /* wave layers */
+    for(var wl=0;wl<4;wl++){
+      var wy=horizon+H*(0.05+wl*0.065);
+      ctx.strokeStyle="rgba(255,255,255,"+(0.16+wl*0.1)+")";
+      ctx.lineWidth=Math.max(2,H*0.005); ctx.lineCap="round";
+      ctx.beginPath();
+      for(var wx=-W*0.1;wx<=W*1.1;wx+=W*0.03){
+        var yy=wy+Math.sin(wx/(W*0.09)+t*(1.6+wl*0.4)+wl*2)*H*0.008;
+        if(wx===-W*0.1) ctx.moveTo(wx,yy); else ctx.lineTo(wx,yy);
+      }
+      ctx.stroke();
+    }
+    /* foam shore */
+    ctx.fillStyle= f.sunset? "#e8b48a":"#f2dfae";
+    ctx.beginPath(); ctx.moveTo(-W*0.15,H*1.15); ctx.lineTo(-W*0.15,H*0.94);
+    ctx.quadraticCurveTo(W*0.4,H*0.86+Math.sin(t*1.4)*H*0.008,W*1.15,H*0.97);
+    ctx.lineTo(W*1.15,H*1.15); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,0.85)"; ctx.lineWidth=H*0.008;
+    ctx.beginPath(); ctx.moveTo(-W*0.15,H*0.94);
+    ctx.quadraticCurveTo(W*0.4,H*0.86+Math.sin(t*1.4)*H*0.008,W*1.15,H*0.97); ctx.stroke();
+    drawBoat(ctx,lerp(W*0.22,W*0.52,prog),horizon+H*0.045,u*0.34,t, f.sunset? "#ffe3c2":"#ffffff");
+    /* palm */
+    ctx.strokeStyle="#4a3421"; ctx.lineWidth=u*0.03; ctx.lineCap="round";
+    ctx.beginPath(); ctx.moveTo(W*0.9,H*0.99); ctx.quadraticCurveTo(W*0.86,H*0.8,W*0.8,H*0.68); ctx.stroke();
+    ctx.strokeStyle= f.night? "#1d4a38":"#2c7a4c"; ctx.lineWidth=u*0.02;
+    for(var pf=0;pf<6;pf++){
+      var ang=-0.3-pf*0.5+Math.sin(t*1.6+pf)*0.05;
+      ctx.beginPath(); ctx.moveTo(W*0.8,H*0.68);
+      ctx.quadraticCurveTo(W*0.8+Math.cos(ang)*u*0.2,H*0.68+Math.sin(ang)*u*0.16-u*0.05,
+                           W*0.8+Math.cos(ang)*u*0.34,H*0.68+Math.sin(ang)*u*0.2+u*0.06);
+      ctx.stroke();
+    }
+  }
+  else if (base==="desert"){
+    /* dunes */
+    function dune(yBase,amp,color,phase,speed){
+      ctx.fillStyle=color; ctx.beginPath(); ctx.moveTo(-W*0.15,H*1.15); ctx.lineTo(-W*0.15,yBase);
+      for(var x=-W*0.15;x<=W*1.15;x+=W*0.04){
+        ctx.lineTo(x, yBase + Math.sin(x/(W*0.32)+phase+t*speed)*amp + Math.sin(x/(W*0.13)+phase*2)*amp*0.35);
+      }
+      ctx.lineTo(W*1.15,H*1.15); ctx.closePath(); ctx.fill();
+    }
+    dune(horizon-H*0.06,H*0.045, f.night? "#3d3358":"#c97e4a",1.2,0.05);
+    dune(horizon+H*0.05,H*0.05, f.night? "#2c2447":"#e09a55",3.4,0.03);
+    dune(H*0.9,H*0.04, f.night? "#1d1836":"#eda964",5.1,0.02);
+    /* cactus */
+    function cactus(x,y,s,color){
+      ctx.strokeStyle=color; ctx.lineCap="round"; ctx.lineWidth=s*0.2;
+      ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x,y-s); ctx.stroke();
+      ctx.lineWidth=s*0.15;
+      ctx.beginPath(); ctx.moveTo(x,y-s*0.55); ctx.quadraticCurveTo(x-s*0.34,y-s*0.55,x-s*0.34,y-s*0.82); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x,y-s*0.4); ctx.quadraticCurveTo(x+s*0.32,y-s*0.4,x+s*0.32,y-s*0.68); ctx.stroke();
+    }
+    cactus(W*0.14,H*0.88,u*0.2, f.night? "#173d2e":"#2c7a4c");
+    cactus(W*0.88,H*0.8,u*0.13, f.night? "#173d2e":"#358a56");
+    drawCamel(ctx,lerp(W*0.3,W*0.62,prog),H*0.9,u*0.42, f.night? "#17122b":"#6e4525",t);
+    /* heat / sand particles */
+    var sr=rng(scene.seed+77);
+    ctx.fillStyle="rgba(255,220,160,0.5)";
+    for(var si=0;si<40;si++){
+      var sx3=wrapX(sr()*W + t*W*0.05*(0.5+sr()),W*1.2)-W*0.1;
+      var sy3=H*(0.55+sr()*0.42)+Math.sin(t*2+si)*4;
+      circle(ctx,sx3,sy3,1.6+sr()*2.2); ctx.fill();
+    }
+  }
+  else if (base==="horror"){
+    drawMountains(ctx,W,H,horizon,"#131e2e",scene.seed+5,W*0.003,t,false);
+    ctx.fillStyle=pal.ground; ctx.fillRect(-W*0.15,horizon,W*1.3,H-horizon+H*0.15);
+    /* hill */
+    ctx.fillStyle="#0d141f";
+    ctx.beginPath(); ctx.ellipse(W*0.5,H*1.05,W*0.75,H*0.4,0,Math.PI,Math.PI*2); ctx.fill();
+    /* haunted house */
+    var hx=W*0.5, hy=H*0.8, hw=u*0.52, hh=u*0.5;
+    ctx.fillStyle="#0a0f18"; ctx.fillRect(hx-hw/2,hy-hh,hw,hh);
+    ctx.beginPath(); ctx.moveTo(hx-hw*0.62,hy-hh); ctx.lineTo(hx,hy-hh-hh*0.62); ctx.lineTo(hx+hw*0.62,hy-hh); ctx.closePath(); ctx.fill();
+    ctx.fillRect(hx+hw*0.3,hy-hh-hh*0.78,hw*0.14,hh*0.4);
+    /* tower */
+    ctx.fillRect(hx+hw*0.34,hy-hh*1.25,hw*0.3,hh*1.25);
+    ctx.beginPath(); ctx.moveTo(hx+hw*0.28,hy-hh*1.25); ctx.lineTo(hx+hw*0.49,hy-hh*1.72); ctx.lineTo(hx+hw*0.7,hy-hh*1.25); ctx.closePath(); ctx.fill();
+    var flick=0.65+0.35*Math.sin(t*11)+ (Math.sin(t*23)>0.92? -0.5:0);
+    ctx.fillStyle="#facc15"; ctx.globalAlpha=clamp(flick,0.15,1);
+    ctx.fillRect(hx-hw*0.36,hy-hh*0.78,hw*0.17,hh*0.26);
+    ctx.fillRect(hx+hw*0.42,hy-hh*1.05,hw*0.14,hh*0.2);
+    ctx.globalAlpha=0.9; ctx.fillStyle="#fde68a";
+    ctx.fillRect(hx+hw*0.08,hy-hh*0.7,hw*0.15,hh*0.22);
+    ctx.globalAlpha=1;
+    ctx.fillStyle="#05080e"; rr(ctx,hx-hw*0.1,hy-hh*0.48,hw*0.2,hh*0.48,hw*0.09); ctx.fill();
+    /* dead trees */
+    function deadTree(x,y,s){
+      ctx.strokeStyle="#05080e"; ctx.lineCap="round"; ctx.lineWidth=s*0.09;
+      ctx.beginPath(); ctx.moveTo(x,y); ctx.quadraticCurveTo(x+s*0.08,y-s*0.5,x,y-s); ctx.stroke();
+      ctx.lineWidth=s*0.05;
+      [[-0.42,0.72],[-0.3,0.9],[0.4,0.8],[0.3,0.97]].forEach(function(b){
+        ctx.beginPath(); ctx.moveTo(x,y-s*b[1]*0.75);
+        ctx.quadraticCurveTo(x+s*b[0]*0.6,y-s*b[1],x+s*b[0],y-s*(b[1]+0.14)); ctx.stroke();
+      });
+    }
+    deadTree(W*0.13,H*0.92,u*0.34); deadTree(W*0.9,H*0.9,u*0.27);
+    /* bats */
+    ctx.strokeStyle="rgba(5,8,14,0.9)"; ctx.lineWidth=Math.max(2,u*0.006); ctx.lineCap="round";
+    for(var bi=0;bi<6;bi++){
+      var bx2=wrapX(W*0.1+bi*W*0.17+t*W*0.045,W*1.3)-W*0.15;
+      var by2=H*(0.2+0.05*Math.sin(bi*2.4+t*1.7));
+      var bs=u*0.035, bf=Math.sin(t*16+bi*2)*bs*0.7;
+      ctx.beginPath();
+      ctx.moveTo(bx2-bs,by2-bf); ctx.quadraticCurveTo(bx2-bs*0.4,by2+bs*0.35,bx2,by2);
+      ctx.quadraticCurveTo(bx2+bs*0.4,by2+bs*0.35,bx2+bs,by2-bf); ctx.stroke();
+    }
+    /* fog bands */
+    for(var fg=0;fg<4;fg++){
+      var fy=H*(0.78+fg*0.055);
+      var fogG=ctx.createLinearGradient(0,fy-H*0.035,0,fy+H*0.035);
+      fogG.addColorStop(0,"rgba(190,205,225,0)"); fogG.addColorStop(0.5,"rgba(190,205,225,"+(0.13+fg*0.04)+")"); fogG.addColorStop(1,"rgba(190,205,225,0)");
+      ctx.fillStyle=fogG;
+      var fx=wrapX(t*W*0.02*(fg+1),W*0.4)-W*0.2;
+      ctx.fillRect(-W*0.15+fx*0.3,fy-H*0.035,W*1.3,H*0.07);
+    }
+    /* path + lantern person */
+    ctx.fillStyle="rgba(220,230,245,0.08)";
+    ctx.beginPath(); ctx.moveTo(W*0.46,H*0.8); ctx.lineTo(W*0.54,H*0.8); ctx.lineTo(W*0.66,H*1.05); ctx.lineTo(W*0.34,H*1.05); ctx.closePath(); ctx.fill();
+    var lx=lerp(W*0.36,W*0.47,prog);
+    var lg=ctx.createRadialGradient(lx,H*0.9,2,lx,H*0.9,u*0.2);
+    lg.addColorStop(0,"rgba(255,205,110,0.55)"); lg.addColorStop(1,"rgba(255,205,110,0)");
+    ctx.fillStyle=lg; circle(ctx,lx,H*0.9,u*0.2); ctx.fill();
+    drawPerson(ctx,lx-u*0.05,H*0.985,u*0.2,"#05080e",t,{walk:true,hat:true});
+    ctx.fillStyle="#ffd98a"; rr(ctx,lx+u*0.015,H*0.9,u*0.035,u*0.05,3); ctx.fill();
+  }
+  else if (base==="product"){
+    /* studio backdrop */
+    var bg2=ctx.createRadialGradient(W*0.5,H*0.42,u*0.1,W*0.5,H*0.42,u*0.95);
+    bg2.addColorStop(0,"rgba(245,196,81,0.4)"); bg2.addColorStop(0.55,"rgba(160,105,40,0.16)"); bg2.addColorStop(1,"rgba(0,0,0,0)");
+    ctx.fillStyle=bg2; ctx.fillRect(-W*0.15,-H*0.15,W*1.3,H*1.3);
+    /* light rays rotating */
+    ctx.save(); ctx.translate(W*0.5,H*0.44); ctx.rotate(t*0.12);
+    ctx.fillStyle="rgba(255,220,150,0.055)";
+    for(var ray=0;ray<8;ray++){ ctx.rotate(Math.PI/4); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(u*1.1,-u*0.13); ctx.lineTo(u*1.1,u*0.13); ctx.closePath(); ctx.fill(); }
+    ctx.restore();
+    /* sparkles */
+    var spr=rng(scene.seed+91);
+    for(var sp=0;sp<46;sp++){
+      var spx=spr()*W, spy=spr()*H*0.85, sps=1.5+spr()*3.2;
+      var tw2=0.3+0.7*Math.abs(Math.sin(t*2.6+sp*1.9));
+      ctx.globalAlpha=tw2; ctx.fillStyle="#ffe9b0";
+      ctx.beginPath();
+      ctx.moveTo(spx,spy-sps*2); ctx.quadraticCurveTo(spx,spy,spx+sps*2,spy);
+      ctx.quadraticCurveTo(spx,spy,spx,spy+sps*2); ctx.quadraticCurveTo(spx,spy,spx-sps*2,spy);
+      ctx.quadraticCurveTo(spx,spy,spx,spy-sps*2); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+    /* pedestal */
+    var pedY=H*0.82;
+    ctx.fillStyle="#241a12"; ctx.beginPath(); ctx.ellipse(W*0.5,pedY,u*0.34,u*0.07,0,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle="#3a2a1a"; ctx.fillRect(W*0.5-u*0.34,pedY,u*0.68,H*0.12);
+    ctx.fillStyle="#57401f"; ctx.beginPath(); ctx.ellipse(W*0.5,pedY,u*0.34,u*0.07,0,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle="rgba(245,196,81,0.8)"; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.ellipse(W*0.5,pedY,u*0.34,u*0.07,0,0,Math.PI*2); ctx.stroke();
+    /* floating product: perfume bottle */
+    var floatY=pedY-u*0.34+Math.sin(t*1.8)*u*0.022;
+    var bw2=u*0.3, bh2=u*0.42, bx3=W*0.5-bw2/2, by3=floatY-bh2/2;
+    ctx.fillStyle="rgba(0,0,0,0.45)"; ctx.beginPath(); ctx.ellipse(W*0.5,pedY-u*0.01,u*0.2,u*0.035,0,0,Math.PI*2); ctx.fill();
+    var bottleG=ctx.createLinearGradient(bx3,0,bx3+bw2,0);
+    bottleG.addColorStop(0,"#8a5a16"); bottleG.addColorStop(0.3,"#f5c451"); bottleG.addColorStop(0.55,"#ffe9b0"); bottleG.addColorStop(1,"#9c6a1e");
+    ctx.fillStyle=bottleG; rr(ctx,bx3,by3,bw2,bh2,u*0.045); ctx.fill();
+    ctx.fillStyle="#2a1f14"; ctx.fillRect(W*0.5-bw2*0.14,by3-u*0.07,bw2*0.28,u*0.07);
+    var capG=ctx.createLinearGradient(W*0.5-bw2*0.2,0,W*0.5+bw2*0.2,0);
+    capG.addColorStop(0,"#6b4a12"); capG.addColorStop(0.5,"#f5c451"); capG.addColorStop(1,"#6b4a12");
+    ctx.fillStyle=capG; rr(ctx,W*0.5-bw2*0.2,by3-u*0.19,bw2*0.4,u*0.13,u*0.025); ctx.fill();
+    /* label */
+    ctx.fillStyle="rgba(20,14,8,0.88)"; rr(ctx,bx3+bw2*0.16,by3+bh2*0.3,bw2*0.68,bh2*0.42,u*0.02); ctx.fill();
+    ctx.fillStyle="#f5c451"; ctx.textAlign="center";
+    ctx.font="900 "+Math.round(u*0.052)+"px Archivo,sans-serif";
+    ctx.fillText("JAFRI",W*0.5,by3+bh2*0.5);
+    ctx.font="700 "+Math.round(u*0.03)+"px Archivo,sans-serif"; ctx.fillStyle="#ffe9b0";
+    ctx.fillText("L U X U R Y",W*0.5,by3+bh2*0.62);
+    /* shine sweep */
+    ctx.save(); rr(ctx,bx3,by3,bw2,bh2,u*0.045); ctx.clip();
+    var shineX=bx3+((t*0.35)%1.6-0.3)*bw2*1.4;
+    var shG=ctx.createLinearGradient(shineX,0,shineX+bw2*0.4,0);
+    shG.addColorStop(0,"rgba(255,255,255,0)"); shG.addColorStop(0.5,"rgba(255,255,255,0.55)"); shG.addColorStop(1,"rgba(255,255,255,0)");
+    ctx.fillStyle=shG; ctx.fillRect(shineX,by3,bw2*0.4,bh2);
+    ctx.restore();
+    /* orbiting gems */
+    for(var gm=0;gm<3;gm++){
+      var ga=t*1.1+gm*Math.PI*2/3;
+      var gx=W*0.5+Math.cos(ga)*u*0.36, gy=floatY+Math.sin(ga)*u*0.13;
+      ctx.fillStyle=["#f5c451","#7dd3fc","#ff8fab"][gm];
+      ctx.save(); ctx.translate(gx,gy); ctx.rotate(ga);
+      ctx.beginPath(); ctx.moveTo(0,-u*0.035); ctx.lineTo(u*0.026,0); ctx.lineTo(0,u*0.035); ctx.lineTo(-u*0.026,0); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+  }
+  else if (base==="city"){
+    drawSkyline(ctx,W,H,horizon,pal.far,scene.seed+11,W*0.012,t,lit,style==="neon");
+    drawSkyline(ctx,W,H,horizon+H*0.02,pal.mid,scene.seed+13,W*0.03,t,lit,style==="neon");
+    /* street */
+    var roadG=ctx.createLinearGradient(0,horizon,0,H);
+    roadG.addColorStop(0, f.night? "#1a2338":"#46536a"); roadG.addColorStop(1,"#11161f");
+    ctx.fillStyle=roadG; ctx.fillRect(-W*0.15,horizon,W*1.3,H-horizon+H*0.15);
+    ctx.fillStyle= f.night? "#232f4a":"#5b6b82"; ctx.fillRect(-W*0.15,horizon,W*1.3,H*0.035);
+    /* lane dashes moving */
+    ctx.fillStyle= style==="neon"? "#22d3ee":"#ffd166";
+    var dashSpan=W*0.24, dashOff=wrapX(t*W*0.55,dashSpan);
+    for(var d=-1;d<7;d++){
+      var dx=d*dashSpan-dashOff;
+      ctx.save(); ctx.translate(dx,H*0.885); ctx.transform(1,0,-0.35,1,0,0);
+      ctx.globalAlpha=0.9; rr(ctx,0,0,W*0.13,H*0.014,H*0.007); ctx.fill(); ctx.restore();
+    }
+    ctx.globalAlpha=1;
+    /* street lamps */
+    var lampSpan=W*0.42, lampOff=wrapX(t*W*0.16,lampSpan);
+    for(var lp=-1;lp<4;lp++){
+      var lx2=lp*lampSpan-lampOff+W*0.1, ly2=horizon+H*0.02;
+      ctx.strokeStyle="#141a24"; ctx.lineWidth=u*0.012; ctx.lineCap="round";
+      ctx.beginPath(); ctx.moveTo(lx2,ly2+H*0.16); ctx.lineTo(lx2,ly2-H*0.13); ctx.quadraticCurveTo(lx2,ly2-H*0.17,lx2+u*0.07,ly2-H*0.17); ctx.stroke();
+      if (lit){
+        var lg2=ctx.createRadialGradient(lx2+u*0.07,ly2-H*0.17,2,lx2+u*0.07,ly2-H*0.17,u*0.17);
+        lg2.addColorStop(0,"rgba(255,214,140,0.75)"); lg2.addColorStop(1,"rgba(255,214,140,0)");
+        ctx.fillStyle=lg2; circle(ctx,lx2+u*0.07,ly2-H*0.17,u*0.17); ctx.fill();
+      }
+      ctx.fillStyle="#ffe2a8"; circle(ctx,lx2+u*0.07,ly2-H*0.17,u*0.018); ctx.fill();
+    }
+    /* wet reflection streaks */
+    if (f.rain || f.night){
+      var wr=rng(scene.seed+61);
+      for(var wi=0;wi<26;wi++){
+        ctx.globalAlpha=0.14+wr()*0.2;
+        ctx.fillStyle= style==="neon"? ["#ff2ea6","#22d3ee","#ffd166"][wi%3] : "#ffd98a";
+        var wx2=wrapX(wr()*W - t*W*0.3,W*1.2)-W*0.1;
+        rr(ctx,wx2,horizon+H*(0.06+wr()*0.2),u*(0.05+wr()*0.14),3,2); ctx.fill();
+      }
+      ctx.globalAlpha=1;
+    }
+    var carColor = style==="neon"? "#7c3aed" : (f.police? "#1f2a3a" : "#d63a2f");
+    if ((prompt||"").toLowerCase().indexOf("yellow")>-1) carColor="#f5b301";
+    if ((prompt||"").toLowerCase().indexOf("blue")>-1) carColor="#2563eb";
+    if ((prompt||"").toLowerCase().indexOf("black")>-1) carColor="#1a1f28";
+    drawCar(ctx,W*0.46,H*0.855,u*0.78,carColor,t,f.police,style==="neon");
+    if (f.police) drawCar(ctx,W*0.46-u*0.72,H*0.8,u*0.52,"#24344d",t,true,style==="neon");
+  }
+  else {
+    /* village / forest / mountain / love / cartoon / landscape */
+    var cartoon = f.cartoon || style==="cartoon";
+    if (base==="mountain" || base==="landscape") drawMountains(ctx,W,H,horizon,pal.far,scene.seed+3,W*0.004,t,base==="mountain"||f.snow);
+    if (base==="village") drawMountains(ctx,W,H,horizon,pal.far,scene.seed+3,W*0.003,t,false);
+    /* rolling hills */
+    function hill(yBase,amp,color,phase){
+      ctx.fillStyle=color; ctx.beginPath(); ctx.moveTo(-W*0.15,H*1.15); ctx.lineTo(-W*0.15,yBase);
+      for(var x=-W*0.15;x<=W*1.15;x+=W*0.04) ctx.lineTo(x,yBase+Math.sin(x/(W*0.3)+phase)*amp);
+      ctx.lineTo(W*1.15,H*1.15); ctx.closePath(); ctx.fill();
+    }
+    hill(horizon-H*0.02,H*0.035,pal.mid,1.4);
+    if (base==="mountain"){
+      /* lake */
+      var lakeG=ctx.createLinearGradient(0,horizon+H*0.04,0,H);
+      lakeG.addColorStop(0, f.night? "#1c3358":"#7ec3e8"); lakeG.addColorStop(1, f.night? "#0e1e3a":"#2e7db3");
+      ctx.fillStyle=lakeG; ctx.fillRect(-W*0.15,horizon+H*0.04,W*1.3,H*0.3);
+      var lkr=rng(scene.seed+71);
+      for(var li=0;li<44;li++){
+        ctx.globalAlpha=0.25+lkr()*0.4; ctx.fillStyle="#ffffff";
+        var lx3=wrapX(lkr()*W+t*W*0.015,W*1.1)-W*0.05;
+        rr(ctx,lx3,horizon+H*(0.07+lkr()*0.2),u*(0.03+lkr()*0.1),2.6,2); ctx.fill();
+      }
+      ctx.globalAlpha=1;
+      hill(H*0.94,H*0.025,pal.ground,4.2);
+    } else {
+      hill(H*0.86,H*0.03,pal.ground,4.2);
+    }
+    /* trees parallax */
+    var treeSpan=W*0.34, treeOff=wrapX(t*W*0.018,treeSpan);
+    for(var tr=-1;tr<5;tr++){
+      var tx=tr*treeSpan-treeOff+W*0.08;
+      var th=u*(0.2+((tr*37)%10)/10*0.12);
+      if (base==="forest"||base==="mountain") drawPine(ctx,tx,H*0.84,th, f.night? "#12291e":(cartoon? "#1e8a46":"#2c5f43"));
+      else drawRoundTree(ctx,tx,H*0.85,th, f.night? "#1d3a2a":(cartoon? "#35b558":(f.sunset? "#4a5d3a":"#3f7d4a")));
+    }
+    var treeSpan2=W*0.5, treeOff2=wrapX(t*W*0.045,treeSpan2);
+    for(var tr2=-1;tr2<4;tr2++){
+      var tx2=tr2*treeSpan2-treeOff2+W*0.2;
+      if (base==="forest"||base==="mountain") drawPine(ctx,tx2,H*0.97,u*0.34, f.night? "#0c1f16":(cartoon? "#177a3c":"#1f4a33"));
+      else drawRoundTree(ctx,tx2,H*0.98,u*0.3, f.night? "#14291e":(cartoon? "#2c9e4b":"#33543a"));
+    }
+    /* flowers / grass sparkle */
+    if (!f.night && !f.snow){
+      var flr=rng(scene.seed+83);
+      var cols= cartoon? ["#ff5d8f","#ffd166","#ffffff","#b388ff"] : ["#ffd166","#ffffff","#ffb3c7"];
+      for(var fl=0;fl<60;fl++){
+        ctx.fillStyle=cols[fl%cols.length];
+        circle(ctx,flr()*W,H*(0.86+flr()*0.13),2+flr()*2.6); ctx.fill();
+      }
+    }
+    /* village houses + path */
+    if (base==="village"){
+      drawHouse(ctx,W*0.16,H*0.845,u*0.3,u*0.24, f.night? "#2c3444":"#f2e3c8", f.night? "#1a2230":"#b3502e",lit,t);
+      drawHouse(ctx,W*0.84,H*0.845,u*0.34,u*0.27, f.night? "#333d4f":"#f7ecd4", f.night? "#1f2938":"#9c4526",lit,t);
+      drawHouse(ctx,W*0.62,H*0.825,u*0.22,u*0.18, f.night? "#28303f":"#ecd9b8", f.night? "#18202c":"#a8542f",lit,t);
+      ctx.fillStyle= f.night? "rgba(230,220,200,0.13)":"rgba(240,220,180,0.75)";
+      ctx.beginPath(); ctx.moveTo(W*0.44,H*0.84); ctx.lineTo(W*0.56,H*0.84); ctx.lineTo(W*0.72,H*1.06); ctx.lineTo(W*0.28,H*1.06); ctx.closePath(); ctx.fill();
+    }
+    /* heroes */
+    var heroY=H*0.965;
+    if (f.couple || base==="love"){
+      drawPerson(ctx,W*0.44,heroY,u*0.34, f.night? "#0d1226":"#33415c",t,{walk:true,holdHand:true});
+      drawPerson(ctx,W*0.44+u*0.17,heroY,u*0.32, f.night? "#1a1030":"#8c3a5b",t,{walk:true,longHair:true});
+      for(var ht=0;ht<7;ht++){
+        var hprog=((t*0.14+ht/7)%1);
+        drawHeart(ctx,W*0.5+Math.sin(t*1.6+ht*2.2)*u*0.09, heroY-u*0.42-hprog*u*0.4, u*0.05*(1-hprog*0.4), "#ff5d8f", (1-hprog)*0.9);
+      }
+    } else if (f.oldman || base==="village" || style==="story"){
+      drawPerson(ctx,lerp(W*0.38,W*0.52,prog),heroY,u*0.36, f.night? "#0d1226":"#3d332a",t,{walk:true,cane:true,hat:true});
+    } else if (f.animal){
+      var pLow=(prompt||"").toLowerCase();
+      if (pLow.indexOf("cat")>-1||pLow.indexOf("dog")>-1||pLow.indexOf("rabbit")>-1)
+        drawCat(ctx,lerp(W*0.3,W*0.6,prog),heroY,u*0.3, cartoon? "#f59e0b":"#8a5a33",t);
+      else if (pLow.indexOf("camel")>-1)
+        drawCamel(ctx,lerp(W*0.3,W*0.6,prog),heroY,u*0.44,"#6e4525",t);
+      else
+        drawDeer(ctx,lerp(W*0.3,W*0.6,prog),heroY,u*0.4, f.night? "#141c2e":"#6e4525",t);
+    } else if (cartoon){
+      /* bouncing round character */
+      var cxp=lerp(W*0.34,W*0.6,prog), cyp=heroY-Math.abs(Math.sin(t*5))*u*0.09;
+      ctx.fillStyle="rgba(0,0,0,0.25)"; ctx.beginPath(); ctx.ellipse(cxp,heroY+4,u*0.14,u*0.03,0,0,Math.PI*2); ctx.fill();
+      var squash=1-Math.abs(Math.sin(t*5))*0.12;
+      ctx.save(); ctx.translate(cxp,cyp); ctx.scale(2-squash,squash);
+      ctx.fillStyle="#ff5d8f"; circle(ctx,0,-u*0.16,u*0.16); ctx.fill();
+      ctx.fillStyle="#ffd6e4"; ctx.beginPath(); ctx.ellipse(0,-u*0.08,u*0.09,u*0.075,0,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle="#fff"; circle(ctx,-u*0.055,-u*0.2,u*0.04); ctx.fill(); circle(ctx,u*0.055,-u*0.2,u*0.04); ctx.fill();
+      ctx.fillStyle="#16202b"; circle(ctx,-u*0.045,-u*0.2,u*0.02); ctx.fill(); circle(ctx,u*0.065,-u*0.2,u*0.02); ctx.fill();
+      ctx.strokeStyle="#16202b"; ctx.lineWidth=u*0.012; ctx.lineCap="round";
+      ctx.beginPath(); ctx.arc(0,-u*0.13,u*0.05,0.25,Math.PI-0.25); ctx.stroke();
+      ctx.strokeStyle="#e5487d"; ctx.lineWidth=u*0.035;
+      var wave=Math.sin(t*10)*u*0.05;
+      ctx.beginPath(); ctx.moveTo(u*0.14,-u*0.18); ctx.lineTo(u*0.24,-u*0.3+wave); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-u*0.14,-u*0.18); ctx.lineTo(-u*0.23,-u*0.08); ctx.stroke();
+      ctx.restore();
+    } else if (f.car){
+      drawCar(ctx,W*0.48,H*0.93,u*0.7,"#d63a2f",t,false,false);
+    } else {
+      drawPerson(ctx,lerp(W*0.4,W*0.54,prog),heroY,u*0.34, f.night? "#0d1226":"#33415c",t,{walk:true});
+    }
+    /* butterflies / fireflies */
+    if (cartoon || base==="forest"){
+      var bcols=["#ff5d8f","#ffd166","#7dd3fc","#b388ff"];
+      for(var bf2=0;bf2<4;bf2++){
+        var bxp=W*(0.2+bf2*0.2)+Math.sin(t*0.9+bf2*2.1)*W*0.06;
+        var byp=H*(0.55+0.1*Math.sin(bf2*1.7))+Math.cos(t*1.7+bf2)*H*0.03;
+        drawButterfly(ctx,bxp,byp,u*0.05,bcols[bf2],t+bf2);
+      }
+    }
+    if (f.night && (base==="forest"||base==="village"||base==="love")){
+      var ffr=rng(scene.seed+97);
+      for(var ff=0;ff<36;ff++){
+        var fxp=ffr()*W+Math.sin(t*0.8+ff*2.3)*14;
+        var fyp=H*(0.5+ffr()*0.42)+Math.cos(t*1.1+ff)*10;
+        ctx.globalAlpha=0.25+0.75*Math.abs(Math.sin(t*2+ff*1.7));
+        ctx.fillStyle="#ffe98a"; circle(ctx,fxp,fyp,2.2); ctx.fill();
+      }
+      ctx.globalAlpha=1;
+    }
+  }
+
+  /* weather overlays */
+  if (f.rain){
+    ctx.strokeStyle="rgba(190,220,245,0.55)"; ctx.lineWidth=Math.max(1.4,u*0.003); ctx.lineCap="round";
+    var rnr=rng(scene.seed+101);
+    ctx.beginPath();
+    for(var rn=0;rn<130;rn++){
+      var rxp=wrapX(rnr()*W*1.2 - t*W*0.12, W*1.2)-W*0.1;
+      var ryp=wrapX(rnr()*H + t*H*0.85, H*1.1)-H*0.05;
+      ctx.moveTo(rxp,ryp); ctx.lineTo(rxp-u*0.02,ryp+u*0.05);
+    }
+    ctx.stroke();
+    if (Math.sin(t*0.9)>0.985){ ctx.fillStyle="rgba(230,240,255,0.35)"; ctx.fillRect(-W*0.15,-H*0.15,W*1.3,H*1.3); }
+  }
+  if (f.snow){
+    var snr=rng(scene.seed+103);
+    ctx.fillStyle="rgba(255,255,255,0.92)";
+    for(var sn=0;sn<150;sn++){
+      var sxp2=wrapX(snr()*W + Math.sin(t*1.2+sn)*18 + t*W*0.015, W*1.1)-W*0.05;
+      var syp2=wrapX(snr()*H + t*H*(0.05+snr()*0.06), H*1.1)-H*0.05;
+      circle(ctx,sxp2,syp2,1.6+snr()*3); ctx.fill();
+    }
+  }
+  /* floating dust / pollen */
+  if (!f.rain && !f.snow && base!=="space"){
+    var dur=rng(scene.seed+107);
+    ctx.fillStyle= f.night? "rgba(255,240,200,0.35)":"rgba(255,255,255,0.4)";
+    for(var du=0;du<34;du++){
+      var dxp=wrapX(dur()*W + t*W*0.012*(0.5+dur()),W*1.1)-W*0.05;
+      var dyp=H*(0.25+dur()*0.65)+Math.sin(t*1.4+du*2)*8;
+      circle(ctx,dxp,dyp,1.4+dur()*2); ctx.fill();
+    }
+  }
+
+  ctx.restore(); /* camera */
+
+  /* style grade */
+  if (style==="story"){ ctx.fillStyle="rgba(180,110,50,0.10)"; ctx.fillRect(0,0,W,H); }
+  if (style==="neon"){ ctx.fillStyle="rgba(80,0,120,0.10)"; ctx.fillRect(0,0,W,H); }
+  if (style==="cinematic"){ ctx.fillStyle="rgba(0,60,70,0.07)"; ctx.fillRect(0,0,W,H); }
+
+  /* vignette */
+  var vg=ctx.createRadialGradient(W/2,H/2,u*0.42,W/2,H/2,Math.max(W,H)*0.78);
+  vg.addColorStop(0,"rgba(0,0,0,0)"); vg.addColorStop(1, style==="cartoon"? "rgba(0,0,0,0.16)":"rgba(0,0,0,0.42)");
+  ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
+
+  /* film grain */
+  if (style!=="cartoon"){
+    ctx.save(); ctx.globalAlpha=0.05;
+    var pat=ctx.createPattern(getNoise(),"repeat");
+    ctx.translate(-Math.floor(Math.random()*70),-Math.floor(Math.random()*70));
+    ctx.fillStyle=pat; ctx.fillRect(0,0,W+140,H+140);
+    ctx.restore();
+  }
+
+  /* fade in / out */
+  var fade=0;
+  if (t<0.6) fade=1-t/0.6;
+  if (t>CLIP_SECONDS-0.7) fade=(t-(CLIP_SECONDS-0.7))/0.7;
+  if (fade>0){ ctx.fillStyle="rgba(0,0,0,"+(fade*0.9)+")"; ctx.fillRect(0,0,W,H); }
+
+  /* watermark (demo only — every plan has no watermark) */
+  if (watermarkText){
+    var wfs=Math.round(clamp(u*0.03,13,30));
+    ctx.font="800 "+wfs+"px Archivo,sans-serif";
+    var wtw=ctx.measureText(watermarkText).width;
+    var wpad=wfs*0.55, wx=W*0.04, wy=H*0.032;
+    ctx.save(); ctx.globalAlpha=0.92;
+    ctx.fillStyle="rgba(5,8,12,0.58)";
+    rr(ctx,wx,wy,wtw+wpad*2,wfs+wpad*1.15,(wfs+wpad*1.15)/2); ctx.fill();
+    ctx.fillStyle="#f59e0b"; circle(ctx,wx+wpad*0.72,wy+(wfs+wpad*1.15)/2,wfs*0.17); ctx.fill();
+    ctx.fillStyle="#ffffff"; ctx.textAlign="left"; ctx.textBaseline="middle";
+    ctx.fillText(watermarkText,wx+wpad*1.25,wy+(wfs+wpad*1.15)/2+1);
+    ctx.restore(); ctx.textBaseline="alphabetic";
+  }
+
+  /* caption */
+  if (captionOn && prompt){
+    var capAlpha=clamp((t-0.5)/0.7,0,1)*clamp((CLIP_SECONDS-0.4-t)/0.6,0,1);
+    if (capAlpha>0.01){
+      var text=prompt.trim();
+      if (text.length>90) text=text.slice(0,87)+"…";
+      var fs=Math.round(clamp(u*0.042,17,44));
+      ctx.font="800 "+fs+"px Archivo,sans-serif";
+      var maxW=W*0.86, words=text.split(/\s+/), lines=[], line="";
+      words.forEach(function(w){
+        var test=line? line+" "+w : w;
+        if (ctx.measureText(test).width>maxW && line){ lines.push(line); line=w; }
+        else line=test;
+      });
+      if (line) lines.push(line);
+      lines=lines.slice(0,3);
+      var lh=fs*1.28, boxH=lines.length*lh+fs*0.9;
+      var boxY=H-boxH-H*0.045;
+      ctx.save(); ctx.globalAlpha=capAlpha;
+      ctx.fillStyle="rgba(5,8,12,0.62)";
+      rr(ctx,W*0.05,boxY,W*0.9,boxH,fs*0.45); ctx.fill();
+      ctx.fillStyle="#f59e0b"; rr(ctx,W*0.05,boxY,fs*0.16,boxH,fs*0.08); ctx.fill();
+      ctx.fillStyle="#ffffff"; ctx.textAlign="center"; ctx.textBaseline="middle";
+      lines.forEach(function(ln,i){ ctx.fillText(ln,W/2,boxY+fs*0.45+lh*(i+0.5)); });
+      ctx.restore(); ctx.textBaseline="alphabetic";
+    }
+  }
+}
+
+/* ---------- generated sound (WebAudio) ---------- */
+function getAudioCtx(){
+  if (!state.audioCtx){
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if (!AC) return null;
+    state.audioCtx=new AC();
+  }
+  if (state.audioCtx.state==="suspended") state.audioCtx.resume();
+  return state.audioCtx;
+}
+function startSound(scene, style, dest){
+  var ctx=state.audioCtx;
+  var t0=ctx.currentTime+0.06, dur=CLIP_SECONDS;
+  var master=ctx.createGain(); master.gain.value=0;
+  var comp=ctx.createDynamicsCompressor();
+  master.connect(comp); comp.connect(dest);
+  master.gain.setValueAtTime(0,t0);
+  master.gain.linearRampToValueAtTime(0.9,t0+0.5);
+  master.gain.setValueAtTime(0.9,t0+dur-0.8);
+  master.gain.linearRampToValueAtTime(0,t0+dur-0.05);
+  var nodes=[];
+  function track(n){ nodes.push(n); return n; }
+  var f=scene.flags, base=scene.base;
+  var mood="warm";
+  if (base==="horror") mood="dark";
+  else if (base==="space") mood="space";
+  else if (base==="city"||style==="neon") mood="drive";
+  else if (base==="ocean"||base==="mountain"||base==="forest") mood="calm";
+  else if (f.couple||base==="love") mood="love";
+  else if (f.cartoon||style==="cartoon") mood="happy";
+  var roots={warm:196,calm:174.61,drive:146.83,dark:110,space:130.81,love:220,happy:261.63};
+  var root=roots[mood]||196;
+  var progs={
+    warm:[[0,4,7],[ -3,0,4],[-5,-1,2],[-7,-3,0]],
+    calm:[[0,4,7,11],[-3,0,4,7],[-5,-1,2,5],[-7,-3,0,4]],
+    drive:[[0,3,7],[0,3,7],[-2,2,5],[-4,0,3]],
+    dark:[[0,3,6],[0,3,6],[-1,2,5],[0,3,6]],
+    space:[[0,7,14],[-3,4,11],[-5,2,9],[-7,0,7]],
+    love:[[0,4,7,11],[-3,0,4,7],[5,9,12],[-7,-3,0,4]],
+    happy:[[0,4,7],[5,9,12],[7,11,14],[0,4,7]]
+  };
+  var prog=progs[mood];
+  var tempo={warm:76,calm:68,drive:118,dark:54,space:60,love:74,happy:122}[mood];
+  var beat=60/tempo;
+  function freq(semi,oct){ return root*Math.pow(2,(semi+(oct||0)*12)/12); }
+  /* pad chords, one per 2.5s */
+  prog.forEach(function(chord,ci){
+    var start=t0+ci*(dur/4);
+    chord.forEach(function(semi){
+      [0,4].forEach(function(det){
+        var o=track(ctx.createOscillator()); o.type= mood==="dark"? "sawtooth":"triangle";
+        o.frequency.value=freq(semi,0); o.detune.value=det-2;
+        var g=ctx.createGain(); g.gain.value=0;
+        var fl=ctx.createBiquadFilter(); fl.type="lowpass"; fl.frequency.value= mood==="dark"? 500:1400;
+        o.connect(fl); fl.connect(g); g.connect(master);
+        g.gain.setValueAtTime(0,start);
+        g.gain.linearRampToValueAtTime(mood==="dark"?0.028:0.045,start+0.7);
+        g.gain.setValueAtTime(mood==="dark"?0.028:0.045,start+dur/4-0.5);
+        g.gain.linearRampToValueAtTime(0,start+dur/4+0.4);
+        o.start(start); o.stop(start+dur/4+0.5);
+      });
+    });
+  });
+  /* bass pulse */
+  for(var b=0;b<Math.floor(dur/beat);b++){
+    var chord2=prog[Math.floor(b*beat/(dur/4))%4];
+    var o2=track(ctx.createOscillator()); o2.type="sine";
+    o2.frequency.value=freq(chord2[0],-1);
+    var g2=ctx.createGain(); g2.gain.value=0;
+    o2.connect(g2); g2.connect(master);
+    var bs=t0+b*beat;
+    g2.gain.setValueAtTime(0,bs);
+    g2.gain.linearRampToValueAtTime(mood==="drive"?0.16:0.1,bs+0.03);
+    g2.gain.exponentialRampToValueAtTime(0.001,bs+beat*0.92);
+    o2.start(bs); o2.stop(bs+beat);
+    if (mood==="drive"||mood==="happy"){
+      /* hat tick on off-beats */
+      var hb=noiseSource(ctx); track(hb.src);
+      var hf=ctx.createBiquadFilter(); hf.type="highpass"; hf.frequency.value=6500;
+      var hg=ctx.createGain(); hg.gain.value=0;
+      hb.src.connect(hf); hf.connect(hg); hg.connect(master);
+      var hs=bs+beat/2;
+      hg.gain.setValueAtTime(0.06,hs); hg.gain.exponentialRampToValueAtTime(0.001,hs+0.06);
+      hb.src.start(hs); hb.src.stop(hs+0.09);
+    }
+  }
+  /* gentle arpeggio melody */
+  var scale=[0,2,4,7,9,12,14,16];
+  var mr=rng(scene.seed+201);
+  var steps=Math.floor(dur/(beat/2));
+  for(var s2=0;s2<steps;s2++){
+    if (mr()< (mood==="dark"?0.72:0.34)) continue;
+    var note=scale[Math.floor(mr()*scale.length)];
+    var o3=track(ctx.createOscillator()); o3.type= mood==="space"? "sine":"triangle";
+    o3.frequency.value=freq(note,1);
+    var g3=ctx.createGain(); g3.gain.value=0;
+    o3.connect(g3); g3.connect(master);
+    var ms=t0+s2*(beat/2);
+    g3.gain.setValueAtTime(0,ms);
+    g3.gain.linearRampToValueAtTime(0.075,ms+0.025);
+    g3.gain.exponentialRampToValueAtTime(0.001,ms+beat*0.9);
+    o3.start(ms); o3.stop(ms+beat);
+  }
+  /* ambient layer */
+  function noiseSource(c){
+    var len=c.sampleRate*2, buf=c.createBuffer(1,len,c.sampleRate), d=buf.getChannelData(0);
+    var last=0;
+    for(var i=0;i<len;i++){ var w=Math.random()*2-1; last=(last+0.04*w)/1.04; d[i]=last*3.2; }
+    var src=c.createBufferSource(); src.buffer=buf; src.loop=true;
+    return {src:src};
+  }
+  function ambient(filterType,filterFreq,gainVal,lfoRate,lfoDepth){
+    var n=noiseSource(ctx); track(n.src);
+    var fl=ctx.createBiquadFilter(); fl.type=filterType; fl.frequency.value=filterFreq;
+    var g=ctx.createGain(); g.gain.value=gainVal;
+    n.src.connect(fl); fl.connect(g); g.connect(master);
+    if (lfoRate){
+      var lfo=track(ctx.createOscillator()); lfo.frequency.value=lfoRate;
+      var lg=ctx.createGain(); lg.gain.value=lfoDepth;
+      lfo.connect(lg); lg.connect(g.gain);
+      lfo.start(t0); lfo.stop(t0+dur);
+    }
+    n.src.start(t0); n.src.stop(t0+dur);
+  }
+  if (f.rain) ambient("highpass",1400,0.11,0,0);
+  if (base==="ocean") ambient("lowpass",520,0.2,0.14,0.12);
+  else if (base==="desert"||base==="mountain") ambient("bandpass",420,0.07,0.09,0.045);
+  else if (base==="forest"||base==="village") ambient("lowpass",700,0.045,0.07,0.025);
+  if (f.car||base==="city"){
+    var eng=track(ctx.createOscillator()); eng.type="sawtooth";
+    eng.frequency.setValueAtTime(52,t0);
+    eng.frequency.linearRampToValueAtTime(84,t0+2.4);
+    eng.frequency.linearRampToValueAtTime(66,t0+6);
+    eng.frequency.linearRampToValueAtTime(92,t0+dur);
+    var ef=ctx.createBiquadFilter(); ef.type="lowpass"; ef.frequency.value=320;
+    var eg=ctx.createGain(); eg.gain.value=0.05;
+    eng.connect(ef); ef.connect(eg); eg.connect(master);
+    eng.start(t0); eng.stop(t0+dur);
+    if (f.police){
+      var sir=track(ctx.createOscillator()); sir.type="triangle";
+      for(var sw=0;sw<dur;sw+=0.7){
+        sir.frequency.setValueAtTime(720,t0+sw);
+        sir.frequency.linearRampToValueAtTime(1180,t0+sw+0.35);
+        sir.frequency.linearRampToValueAtTime(720,t0+sw+0.7);
+      }
+      var sg2=ctx.createGain(); sg2.gain.value=0.016;
+      sir.connect(sg2); sg2.connect(master);
+      sir.start(t0); sir.stop(t0+dur);
+    }
+  }
+  /* birds / crickets */
+  if ((base==="forest"||base==="village"||base==="mountain"||base==="ocean") && !f.night){
+    for(var bd=0;bd<7;bd++){
+      var bo=track(ctx.createOscillator()); bo.type="sine";
+      var bt=t0+0.6+bd*1.35+mr()*0.5;
+      bo.frequency.setValueAtTime(2600+mr()*900,bt);
+      bo.frequency.exponentialRampToValueAtTime(3400+mr()*800,bt+0.09);
+      bo.frequency.exponentialRampToValueAtTime(2400,bt+0.18);
+      var bg3=ctx.createGain(); bg3.gain.value=0;
+      bo.connect(bg3); bg3.connect(master);
+      bg3.gain.setValueAtTime(0,bt);
+      bg3.gain.linearRampToValueAtTime(0.028,bt+0.04);
+      bg3.gain.linearRampToValueAtTime(0,bt+0.2);
+      bo.start(bt); bo.stop(bt+0.25);
+    }
+  }
+  if (f.night && base!=="city" && base!=="space"){
+    for(var ck=0;ck<40;ck++){
+      var co=track(ctx.createOscillator()); co.type="sine"; co.frequency.value=4300;
+      var cg=ctx.createGain(); cg.gain.value=0;
+      co.connect(cg); cg.connect(master);
+      var ct=t0+ck*0.25;
+      cg.gain.setValueAtTime(0,ct);
+      cg.gain.linearRampToValueAtTime(0.008,ct+0.03);
+      cg.gain.linearRampToValueAtTime(0,ct+0.09);
+      co.start(ct); co.stop(ct+0.12);
+    }
+  }
+  return function stopSound(){
+    try{ master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(0,ctx.currentTime,0.05); }catch(e){}
+    nodes.forEach(function(n){ try{ n.stop(ctx.currentTime+0.25); }catch(e){} });
+  };
+}
+
+/* ---------- ZIP writer (store, no compression) ---------- */
+var CRC_TABLE=null;
+function crc32(bytes){
+  if (!CRC_TABLE){
+    CRC_TABLE=[];
+    for(var n=0;n<256;n++){ var c=n; for(var k=0;k<8;k++) c=(c&1)? (0xEDB88320^(c>>>1)) : (c>>>1); CRC_TABLE[n]=c>>>0; }
+  }
+  var crc=0xFFFFFFFF;
+  for(var i=0;i<bytes.length;i++) crc=CRC_TABLE[(crc^bytes[i])&0xFF]^(crc>>>8);
+  return (crc^0xFFFFFFFF)>>>0;
+}
+function makeZip(files){ /* files: [{name, data:Uint8Array}] -> Blob */
+  var enc=new TextEncoder(), chunks=[], central=[], offset=0;
+  var now=new Date();
+  var dosTime=((now.getHours()&31)<<11)|((now.getMinutes()&63)<<5)|((Math.floor(now.getSeconds()/2))&31);
+  var dosDate=(((Math.max(1980,now.getFullYear())-1980)&127)<<9)|(((now.getMonth()+1)&15)<<5)|(now.getDate()&31);
+  files.forEach(function(file){
+    var nameBytes=enc.encode(file.name), data=file.data, crc=crc32(data);
+    var local=new DataView(new ArrayBuffer(30));
+    local.setUint32(0,0x04034b50,true); local.setUint16(4,20,true); local.setUint16(6,0x0800,true);
+    local.setUint16(8,0,true); local.setUint16(10,dosTime,true); local.setUint16(12,dosDate,true);
+    local.setUint32(14,crc,true); local.setUint32(18,data.length,true); local.setUint32(22,data.length,true);
+    local.setUint16(26,nameBytes.length,true); local.setUint16(28,0,true);
+    chunks.push(new Uint8Array(local.buffer),nameBytes,data);
+    var cen=new DataView(new ArrayBuffer(46));
+    cen.setUint32(0,0x02014b50,true); cen.setUint16(4,20,true); cen.setUint16(6,20,true);
+    cen.setUint16(8,0x0800,true); cen.setUint16(10,0,true); cen.setUint16(12,dosTime,true);
+    cen.setUint16(14,dosDate,true); cen.setUint32(16,crc,true);
+    cen.setUint32(20,data.length,true); cen.setUint32(24,data.length,true);
+    cen.setUint16(28,nameBytes.length,true); cen.setUint32(42,offset,true);
+    central.push(new Uint8Array(cen.buffer),nameBytes);
+    offset+=30+nameBytes.length+data.length;
+  });
+  var centralSize=central.reduce(function(a,c){return a+c.length;},0);
+  var end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);
+  end.setUint16(8,files.length,true); end.setUint16(10,files.length,true);
+  end.setUint32(12,centralSize,true); end.setUint32(16,offset,true);
+  return new Blob(chunks.concat(central,[new Uint8Array(end.buffer)]),{type:"application/zip"});
+}
+
+/* ---------- UI build ---------- */
+var promptEls=[], statusEls=[], barEls=[], genBtns=[];
+var promptsBox=$("#prompts");
+for(var pi=0;pi<10;pi++){
+  (function(idx){
+    var card=document.createElement("div"); card.className="pcard";
+    card.innerHTML=
+      '<div class="phead"><span class="pnum">CLIP '+(idx+1)+'</span><span class="pstatus">Ready</span></div>'+
+      '<textarea rows="2" maxlength="220" placeholder="Prompt '+(idx+1)+' — e.g. '+(idx===0?"GTA police car chase in neon city at night":"describe your clip…")+'" aria-label="Prompt '+(idx+1)+'"></textarea>'+
+      '<div class="pbar"><i></i></div>'+
+      '<div class="pactions"><button type="button" class="btn small">Generate this clip</button></div>';
+    promptsBox.appendChild(card);
+    var ta=card.querySelector("textarea");
+    promptEls.push(ta);
+    statusEls.push(card.querySelector(".pstatus"));
+    barEls.push(card.querySelector(".pbar"));
+    var btn=card.querySelector(".pactions button");
+    genBtns.push(btn);
+    btn.addEventListener("click",function(){ generateList([idx]); });
+    ta.addEventListener("input",function(){ updateCount(); if(idx===0) refreshPreviewScene(); });
+  })(pi);
+}
+var examplesBox=$("#examples");
+EXAMPLES.forEach(function(ex){
+  var b=document.createElement("button"); b.type="button"; b.textContent=ex;
+  b.addEventListener("click",function(){
+    var target=-1;
+    for(var i=0;i<10;i++){ if(!promptEls[i].value.trim()){ target=i; break; } }
+    if (target===-1) target=0;
+    promptEls[target].value=ex;
+    setStatus(target,"Ready","");
+    updateCount(); refreshPreviewScene();
+    promptEls[target].focus();
+    promptEls[target].scrollIntoView({behavior:"smooth",block:"center"});
+  });
+  examplesBox.appendChild(b);
+});
+function updateCount(){
+  var n=promptEls.filter(function(t){return t.value.trim();}).length;
+  $("#prompt-count").textContent = n? "· "+n+" of 10 filled — "+n+" clip"+(n===1?"":"s")+" will generate" : "· write 1 to 10, empty boxes ignored";
+  if (appReady && !currentAccess().unlocked) return; /* locked label set by applyAccess */
+  $("#generate-all").textContent = n===1? "Generate 1 clip" : n>1? "Generate "+n+" clips" : "Generate clips";
+}
+function setStatus(idx,text,cls){
+  statusEls[idx].textContent=text;
+  statusEls[idx].className="pstatus"+(cls?" "+cls:"");
+}
+function setProgress(idx,frac){
+  if (frac===null){ barEls[idx].classList.remove("on"); barEls[idx].firstElementChild.style.width="0"; }
+  else { barEls[idx].classList.add("on"); barEls[idx].firstElementChild.style.width=Math.round(frac*100)+"%"; }
+}
+
+/* segmented controls */
+function wireSeg(id,attr,fn){
+  var box=$(id);
+  box.addEventListener("click",function(e){
+    var btn=e.target.closest("button"); if(!btn||state.generating) return;
+    box.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", b===btn? "true":"false"); });
+    fn(btn.getAttribute(attr));
+  });
+}
+wireSeg("#style-seg","data-style",function(v){ state.style=v; refreshPreviewScene(); });
+wireSeg("#ratio-seg","data-ratio",function(v){
+  state.ratio=v;
+  var stage=$("#stage");
+  stage.className="stage "+(v==="9:16"?"ratio-916":v==="16:9"?"ratio-169":"ratio-11");
+  sizePreviewCanvas(); refreshPreviewScene();
+});
+$("#quality").addEventListener("change",function(){
+  state.quality=this.value;
+});
+function wireToggle(id,key,label){
+  var btn=$(id);
+  btn.addEventListener("click",function(){
+    state[key]=!state[key];
+    btn.setAttribute("aria-pressed",state[key]?"true":"false");
+    btn.lastChild.textContent=label+" "+(state[key]?"on":"off");
+    refreshPreviewScene();
+  });
+}
+wireToggle("#sound-toggle","sound","Sound");
+wireToggle("#caption-toggle","caption","Caption text");
+$("#clear-btn").addEventListener("click",function(){
+  if (state.generating) return;
+  promptEls.forEach(function(t,i){ t.value=""; setStatus(i,"Ready",""); setProgress(i,null); });
+  updateCount(); refreshPreviewScene();
+});
+
+/* ---------- live preview ---------- */
+var canvas=$("#preview"), pctx=canvas.getContext("2d");
+var previewScene=detectScene(DEFAULT_PROMPT,state.style);
+var previewPrompt=DEFAULT_PROMPT;
+function sizePreviewCanvas(){
+  if (state.ratio==="9:16"){ canvas.width=540; canvas.height=960; }
+  else if (state.ratio==="16:9"){ canvas.width=960; canvas.height=540; }
+  else { canvas.width=720; canvas.height=720; }
+}
+function refreshPreviewScene(){
+  previewPrompt=promptEls[0].value.trim()||DEFAULT_PROMPT;
+  previewScene=detectScene(previewPrompt,state.style);
+  $("#scene-name").textContent=previewScene.name;
+}
+var reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var previewStart=performance.now(), lastFrame=0;
+function previewLoop(now){
+  requestAnimationFrame(previewLoop);
+  if (state.generating) return;
+  if (now-lastFrame<33) return;
+  lastFrame=now;
+  var t=reducedMotion? 3.2 : ((now-previewStart)/1000)%CLIP_SECONDS;
+  drawScene(pctx,canvas.width,canvas.height,t,previewScene,state.style,previewPrompt,state.caption,state.watermark);
+}
+sizePreviewCanvas(); refreshPreviewScene(); updateCount();
+requestAnimationFrame(previewLoop);
+
+/* ---------- recording ---------- */
+function outputSize(){
+  var q=state.quality;
+  if (state.ratio==="9:16") return q==="1080"? [1080,1920]:[720,1280];
+  if (state.ratio==="16:9") return q==="1080"? [1920,1080]:[1280,720];
+  return q==="1080"? [1080,1080]:[720,720];
+}
+function pickMime(){
+  if (typeof MediaRecorder==="undefined") return null;
+  var candidates=[
+    "video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm",
+    "video/mp4;codecs=avc1,mp4a.40.2","video/mp4"
+  ];
+  for(var i=0;i<candidates.length;i++){
+    try{ if (MediaRecorder.isTypeSupported(candidates[i])) return candidates[i]; }catch(e){}
+  }
+  return "";
+}
+function recorderSupported(){
+  return typeof MediaRecorder!=="undefined" &&
+    typeof HTMLCanvasElement!=="undefined" &&
+    typeof HTMLCanvasElement.prototype.captureStream==="function";
+}
+if (!recorderSupported()){
+  var warn=$("#support-warn");
+  warn.textContent="This browser cannot record clips (MediaRecorder is not available). Please open this page in Chrome on Android or a desktop browser to generate and download clips. The preview and plans still work here.";
+  warn.classList.add("on");
+}
+function slugify(text){
+  return text.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,42)||"clip";
+}
+function fmtSize(bytes){
+  if (bytes>1024*1024) return (bytes/1024/1024).toFixed(1)+" MB";
+  return Math.max(1,Math.round(bytes/1024))+" KB";
+}
+
+function recordClip(idx,prompt){
+  return new Promise(function(resolve,reject){
+    var scene=detectScene(prompt,state.style);
+    var size=outputSize();
+    canvas.width=size[0]; canvas.height=size[1];
+    $("#scene-name").textContent=scene.name;
+    var stream;
+    try{ stream=canvas.captureStream(30); }
+    catch(e){ reject(new Error("Canvas recording is not supported in this browser.")); return; }
+    var stopSound=null;
+    if (state.sound){
+      var actx=getAudioCtx();
+      if (actx){
+        try{
+          var dest=actx.createMediaStreamDestination();
+          dest.stream.getAudioTracks().forEach(function(tr){ stream.addTrack(tr); });
+          stopSound=startSound(scene,state.style,dest);
+        }catch(e){ stopSound=null; }
+      }
+    }
+    var mime=pickMime();
+    var recorder;
+    try{
+      recorder=new MediaRecorder(stream,{
+        mimeType:mime||undefined,
+        videoBitsPerSecond: state.quality==="1080"? 9000000:5500000,
+        audioBitsPerSecond:128000
+      });
+    }catch(e){
+      try{ recorder=new MediaRecorder(stream); }
+      catch(e2){ if(stopSound)stopSound(); reject(new Error("Video recording is not supported in this browser.")); return; }
+    }
+    var chunks=[];
+    recorder.ondataavailable=function(e){ if(e.data&&e.data.size) chunks.push(e.data); };
+    recorder.onerror=function(){ if(stopSound)stopSound(); reject(new Error("Recording failed. Please try again.")); };
+    var poster=null;
+    recorder.onstop=function(){
+      if (stopSound) stopSound();
+      if (state.cancel){ resolve(null); return; }
+      var type=recorder.mimeType||mime||"video/webm";
+      var blob=new Blob(chunks,{type:type});
+      if (!blob.size){ reject(new Error("The clip came out empty. Please try again.")); return; }
+      resolve({blob:blob,ext:type.indexOf("mp4")>-1?"mp4":"webm",poster:poster});
+    };
+    /* draw first frame before starting so the clip never opens blank */
+    drawScene(pctx,canvas.width,canvas.height,0.01,scene,state.style,prompt,state.caption,state.watermark);
+    recorder.start(250);
+    var start=performance.now();
+    $("#rec-indicator").classList.add("on");
+    function frame(now){
+      var elapsed=(now-start)/1000;
+      if (state.cancel){ try{recorder.stop();}catch(e){} return; }
+      var t=Math.min(elapsed,CLIP_SECONDS);
+      drawScene(pctx,canvas.width,canvas.height,t,scene,state.style,prompt,state.caption,state.watermark);
+      setProgress(idx,t/CLIP_SECONDS);
+      $("#rec-time").textContent=t.toFixed(1)+"s";
+      if (poster===null && t>1.2){
+        try{ poster=canvas.toDataURL("image/jpeg",0.72); }catch(e){ poster=""; }
+      }
+      if (elapsed>=CLIP_SECONDS){
+        try{ recorder.stop(); }catch(e){}
+        return;
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  });
+}
+
+function saveResult(idx,prompt,recorded){
+  var old=state.results[idx];
+  if (old&&old.url) URL.revokeObjectURL(old.url);
+  state.results[idx]={
+    blob:recorded.blob, ext:recorded.ext, prompt:prompt,
+    url:URL.createObjectURL(recorded.blob), poster:recorded.poster||"",
+    ratio:state.ratio
+  };
+  renderResults();
+}
+function renderResults(){
+  var grid=$("#results-grid"), keys=Object.keys(state.results).sort(function(a,b){return a-b;});
+  $("#results-empty").style.display=keys.length? "none":"block";
+  refreshZipButton();
+  grid.innerHTML="";
+  keys.forEach(function(k){
+    var r=state.results[k], idx=Number(k);
+    var card=document.createElement("div"); card.className="rcard";
+    var vcls=r.ratio==="16:9"?"wide":r.ratio==="1:1"?"square":"";
+    card.innerHTML=
+      '<video class="'+vcls+'" controls playsinline loop preload="metadata"></video>'+
+      '<div class="rbody"><p class="rtitle">Clip '+(idx+1)+' · 10 sec</p>'+
+      '<p class="rprompt"></p><div class="rsize">'+r.ext.toUpperCase()+' · '+fmtSize(r.blob.size)+'</div>'+
+      '<button type="button" class="btn small primary">Download clip '+(idx+1)+'</button></div>';
+    var video=card.querySelector("video");
+    video.src=r.url;
+    if (r.poster) video.poster=r.poster;
+    card.querySelector(".rprompt").textContent=r.prompt;
+    card.querySelector("button").addEventListener("click",function(){
+      downloadBlob(r.blob,"jafri-clip-"+(idx+1)+"-"+slugify(r.prompt)+"."+r.ext);
+    });
+    grid.appendChild(card);
+  });
+}
+function downloadBlob(blob,filename){
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");
+  a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); },4000);
+}
+
+function setGeneratingUI(on){
+  state.generating=on;
+  $("#generate-all").disabled=on;
+  $("#clear-btn").disabled=on;
+  $("#stop-btn").hidden=!on;
+  genBtns.forEach(function(b){ b.disabled=on; });
+  document.querySelectorAll("#style-seg button,#ratio-seg button").forEach(function(b){ b.disabled=on; });
+  $("#quality").disabled=on;
+  refreshZipButton();
+  if (!on && appReady) applyAccess();
+  if (!on) $("#rec-indicator").classList.remove("on");
+}
+$("#stop-btn").addEventListener("click",function(){
+  state.cancel=true;
+  $("#overall").textContent="Stopping…";
+});
+
+async function generateList(indices){
+  if (state.generating) return;
+  var access=currentAccess();
+  if (!access.unlocked){
+    if (access.reason==="demo"){
+      $("#overall").textContent="Your 2 free clips are finished. Buy a plan to continue.";
+      scrollToId("plans");
+    } else if (access.reason==="expired"){
+      $("#overall").textContent="Your plan expired on "+fmtDate(access.expiry)+". Renew on WhatsApp and enter your new code.";
+      scrollToId("client-panel");
+    } else if (access.reason==="owner-login"){
+      $("#overall").textContent="Owner login needed first.";
+      scrollToId("owner-panel");
+    } else {
+      $("#overall").textContent="Activate your plan first: enter your Gmail + activation code above.";
+      scrollToId("client-panel");
+    }
+    return;
+  }
+  /* Only filled prompts generate, one by one in order — empty boxes are ignored. */
+  var jobs=indices.filter(function(i){ return promptEls[i].value.trim(); });
+  if (!jobs.length){
+    $("#overall").textContent = indices.length===1
+      ? "Clip "+(indices[0]+1)+" is empty — write a prompt in this box first, or leave it empty and generate the filled prompts."
+      : "Write 1 to 10 prompts first — empty boxes are ignored — or tap an example above.";
+    promptEls[indices[0]||0].focus();
+    return;
+  }
+  var limitNote="";
+  if (jobs.length>access.batch){
+    limitNote=" Your "+access.planName+" plan allows "+access.batch+" prompts at a time, so only the first "+access.batch+" clips were made.";
+    jobs=jobs.slice(0,access.batch);
+  }
+  if (access.reason==="demo" && jobs.length>access.freeLeft){
+    limitNote+=" You have "+access.freeLeft+" free clip"+(access.freeLeft===1?"":"s")+" left, so only "+access.freeLeft+" clip"+(access.freeLeft===1?" was":"s were")+" made. Buy a plan to continue.";
+    jobs=jobs.slice(0,access.freeLeft);
+  }
+  if (access.planId && access.planId!=="owner"){
+    var usageNow=getUsageRecord(access.gmail,access.expiry);
+    var remainingMonth=access.monthlyClips-usageNow.monthCount;
+    if (remainingMonth<=0){
+      $("#overall").textContent="Monthly hours finished: you have used all "+fmtHoursLimit(access.monthlyHours)+" of your "+access.planName+" plan this month. Renew or upgrade your plan on WhatsApp to get more hours.";
+      return;
+    }
+    if (jobs.length>remainingMonth){
+      limitNote+=" Only "+fmtClipDuration(remainingMonth)+" left this month, so "+remainingMonth+" clip"+(remainingMonth===1?" was":"s were")+" made.";
+      jobs=jobs.slice(0,remainingMonth);
+    }
+  }
+  if (!recorderSupported()){
+    $("#support-warn").classList.add("on");
+    $("#overall").textContent="This browser cannot record clips. Please use Chrome to generate.";
+    return;
+  }
+  if (state.sound) getAudioCtx(); /* unlock audio inside the tap */
+  state.cancel=false;
+  setGeneratingUI(true);
+  var done=0, failed=0;
+  for(var j=0;j<jobs.length;j++){
+    if (state.cancel) break;
+    var idx=jobs[j], prompt=promptEls[idx].value.trim();
+    $("#overall").textContent="Making clip "+(j+1)+" of "+jobs.length+" — keep this page open (10 seconds each)…";
+    setStatus(idx,"Recording…","busy"); setProgress(idx,0);
+    if (window.innerWidth<960) $("#stage").scrollIntoView({behavior:"smooth",block:"center"});
+    try{
+      var recorded=await recordClip(idx,prompt);
+      if (recorded===null){ setStatus(idx,"Stopped","err"); setProgress(idx,null); break; }
+      saveResult(idx,prompt,recorded);
+      if (access.planId && access.planId!=="owner"){ incUsage(access.gmail,access.expiry); renderClient(); }
+      if (access.reason==="demo"){ incDemoFree(); renderDemo(); }
+      setStatus(idx,"Done ✓","ok"); setProgress(idx,1);
+      done++;
+    }catch(err){
+      setStatus(idx,"Failed","err"); setProgress(idx,null);
+      $("#overall").textContent="Clip "+(idx+1)+" failed: "+err.message;
+      failed++;
+    }
+  }
+  setGeneratingUI(false);
+  sizePreviewCanvas(); refreshPreviewScene();
+  if (state.cancel){
+    $("#overall").textContent="Stopped. "+done+" clip"+(done===1?"":"s")+" finished and ready below.";
+  } else if (done){
+    var usageAfter=(access.planId&&access.planId!=="owner")? getUsageRecord(access.gmail,access.expiry):null;
+    $("#overall").textContent="All done — "+done+" clip"+(done===1?"":"s")+" ready below. Download one by one or all as ZIP."+limitNote+
+      (usageAfter ? " This month: "+fmtClipDuration(usageAfter.monthCount)+" used, "+fmtClipDuration(Math.max(0,access.monthlyClips-usageAfter.monthCount))+" left of "+fmtHoursLimit(access.monthlyHours)+". No daily limit — keep generating any time." : "")+
+      (access.reason==="demo" ? (demoFreeLeft()>0 ? " Free clips left: "+demoFreeLeft()+"/"+DEMO_FREE_TOTAL+"." : " Your 2 free clips are finished. Buy a plan to continue.") : "");
+    document.querySelector(".results").scrollIntoView({behavior:"smooth",block:"start"});
+  } else if (!failed){
+    $("#overall").textContent="";
+  }
+}
+$("#generate-all").addEventListener("click",function(){
+  generateList([0,1,2,3,4,5,6,7,8,9]);
+});
+$("#zip-btn").addEventListener("click",async function(){
+  if (!currentAccess().zip){
+    $("#overall").textContent="ZIP download is included in every plan and unlocks when your plan is active.";
+    return;
+  }
+  var keys=Object.keys(state.results).sort(function(a,b){return a-b;});
+  if (!keys.length) return;
+  var btn=this; btn.disabled=true; btn.textContent="Making ZIP…";
+  try{
+    var files=[], lines=["Jafri Clips Generate — your clips",""];
+    for(var i=0;i<keys.length;i++){
+      var r=state.results[keys[i]], idx=Number(keys[i]);
+      var name="clip-"+String(idx+1).padStart(2,"0")+"-"+slugify(r.prompt)+"."+r.ext;
+      var buf=await r.blob.arrayBuffer();
+      files.push({name:name,data:new Uint8Array(buf)});
+      lines.push(name,"Prompt: "+r.prompt,"");
+    }
+    files.push({name:"prompts.txt",data:new TextEncoder().encode(lines.join("\n"))});
+    var zip=makeZip(files);
+    downloadBlob(zip,"jafri-clips.zip");
+    $("#overall").textContent="ZIP ready — "+keys.length+" clip"+(keys.length===1?"":"s")+" ("+fmtSize(zip.size)+") downloaded.";
+  }catch(e){
+    $("#overall").textContent="ZIP failed: "+e.message+" You can still download clips one by one.";
+  }
+  refreshZipButton();
+});
+initApp();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
