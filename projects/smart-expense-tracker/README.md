@@ -1,6 +1,15 @@
 # Smart Expense Tracker
 
-Expense tracker with localStorage, category charts and rule-based smart spending insights.
+Track daily expenses by category, see charts, and get smart insights about where your money goes. Data is saved in your browser.
+
+**▶️ Live demo:** https://rb-tech-512.github.io/rb-tech-portfolio/projects/smart-expense-tracker/
+
+## ✨ Features
+
+- Add and delete expenses, saved with localStorage
+- Category bar charts and totals
+- Smart spending insight
+- Safe handling of corrupted saved data
 
 ## 🛠️ Built With
 
@@ -8,10 +17,15 @@ Expense tracker with localStorage, category charts and rule-based smart spending
 - CSS3
 - JavaScript
 
-## 🚀 Run
+## 🚀 Run Locally
 
-Open `index.html` in your browser — no installation needed.
+Open `index.html` in your browser — no installation or build step needed.
 
 ## 👨‍💻 Author
 
-[RB Tech](https://github.com/rb-tech-512) — Software Engineering Graduate
+**Rasool Bukhsh (RB Tech)** — Software Engineering Graduate
+GitHub: [@rb-tech-512](https://github.com/rb-tech-512)
+
+## 📄 License
+
+MIT — see the [LICENSE](../../LICENSE) file in the repository root.
