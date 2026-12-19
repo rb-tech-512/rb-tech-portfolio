@@ -2119,9 +2119,10 @@ function offerMp3Parts(sourceText){
       return r.blob();
     }).then(function(b){ pieces.push(b); i++; next(); })
     .catch(function(){
-      meta.textContent="Download could not be prepared — check internet and generate again.";
+      meta.textContent="Download could not be prepared — check internet, then tap Download to try again.";
       a.textContent="⬇ Download Voice";
-      a.href=url; a.target="_blank"; a.rel="noopener"; a.style.cssText="";
+      a.removeAttribute("href"); a.style.cssText="";
+      a.onclick=function(ev){ ev.preventDefault(); offerMp3Parts(t); };
     });
   })();
 }
