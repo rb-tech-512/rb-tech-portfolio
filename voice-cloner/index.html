@@ -20,7 +20,7 @@
 })();
 </script>
 <meta name="theme-color" content="#0d0c0a">
-<meta name="jvc-version" content="2026.12.19-2">
+<meta name="jvc-version" content="2026.12.19-3">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -557,6 +557,9 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);
       <button type="button" class="nav-btn" data-view="voices">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
         Voices</button>
+      <button type="button" class="nav-btn" data-view="library">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        My Voices</button>
       <button type="button" class="nav-btn" data-view="plans">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>
         Plans</button>
@@ -928,7 +931,9 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);
         </div>
         <p class="inline-note">Long text is made carefully so the voice never cuts.
           <b>Your full voice appears below in one player with one download</b> — you can start
-          listening as soon as the first seconds are ready. Keep this page open while it works.
+          listening as soon as the first seconds are ready. <b>Voice bante waqt page open rakho</b> —
+          progress save hoti rehti hai, page band ho jaye to My Voices se resume ho jayegi.
+          Internet band ho jaye to bhi saved engine se voice banti rahegi.
           Your minutes are counted <b>only for voice that is successfully made</b> —
           if you cancel or something fails, unfinished minutes are not taken from your 20 hours.
           After the one-time first download, generation happens on this device and
@@ -943,7 +948,10 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);
           <p class="inline-note" style="margin-top:9px">Your voice is being made on this device —
             the bar above keeps moving while it works, so please keep this page open and wait.
             Your full voice appears below in <b>one player with one download</b>, however long
-            it is. You can start listening as soon as the first seconds are ready.</p>
+            it is. You can start listening as soon as the first seconds are ready.
+            <b>Voice bante waqt page open rakho</b> — progress save hoti rehti hai, page band
+            ho jaye to My Voices se resume ho jayegi. Internet band ho jaye to bhi saved
+            engine se voice banti rahegi.</p>
           <div class="now" id="cloneNow" aria-live="polite"></div>
           <div class="controls">
             <button type="button" class="btn btn-ghost" id="cancelCloneBtn" hidden>Cancel generation</button>
@@ -999,6 +1007,22 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);
         </div>
         <div class="lang-chips" id="allLangChips"></div>
       </div>
+    </div>
+
+    <!-- ===== MY VOICES / LIBRARY VIEW ===== -->
+    <div class="view" id="view-library">
+      <div class="banner ok">
+        <div class="grow">
+          <div class="b-title">🎧 My Voices — your saved voices</div>
+          <p>Every voice you make is saved here on this device — play it or download it
+            again any time. If the page or phone closes while a voice is being made, the
+            progress is saved here and you can resume it from where it stopped.
+            <b>Voice bante waqt page open rakho</b> — generation phone ke andar hoti hai,
+            page band ho to peeche nahi chalti, lekin progress save ho jati hai.</p>
+        </div>
+      </div>
+      <p class="inline-note" id="libraryNote">Loading your saved voices…</p>
+      <div class="parts" id="libraryList"></div>
     </div>
 
     <!-- ===== PLANS VIEW ===== -->
@@ -1459,7 +1483,7 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);
    page should hard-code these values.
    ================================================================ */
 var JVC_CONFIG={
-  version:"2026.12.19-2",
+  version:"2026.12.19-3",
   site:"https://rb-tech-512.github.io/rb-tech-portfolio/voice-cloner/",
   ownerName:"Rasool Bukhsh",
   jazzcash:"03264877252",
@@ -2103,6 +2127,16 @@ function offerMp3Parts(sourceText){
   (function next(){
     if(i>=chunks.length){
       var blob=new Blob(pieces,{type:"audio/mpeg"});
+      if(window.JVC_LIBRARY){
+        var lid=JVC_LIBRARY.create({
+          title:voiceTitleFromText(t,lang()[0]),kind:"tts",format:"mp3",
+          langName:lang()[0],status:"complete",size:blob.size,
+          duration:estSeconds(t.length,+rateEl.value),
+          filename:"jafri-voice-cloner-"+lang()[3]+".mp3",
+          textPreview:t.slice(0,120)});
+        JVC_LIBRARY.savePiece(lid,0,blob,0,0);
+        JVC_LIBRARY.finish(lid,"complete",0,0);
+      }
       var url=URL.createObjectURL(blob);
       audio.src=url; a.href=url;
       a.textContent="⬇ Download Voice";
@@ -2590,7 +2624,10 @@ function createSingleVoiceCard(containerId,opts){
   row.appendChild(a); div.appendChild(row);
   $(containerId).appendChild(div);
 
-  var pieces=[], samples=0, url=null, finished=false, started=false;
+  var pieces=(opts.existing&&opts.existing.pieces)||[];
+  var samples=(opts.existing&&opts.existing.samples)||0;
+  var pieceIdx=(opts.existing&&opts.existing.count)||0;
+  var url=null, finished=false, started=false, snapshotSamples=0;
   function blobNow(){
     return new Blob([wavHeaderBytes(samples,sr)].concat(pieces),
       {type:"audio/wav"});
@@ -2617,24 +2654,55 @@ function createSingleVoiceCard(containerId,opts){
       ? fmtTime(dur)+" · "+mb.toFixed(1)+" MB · one full file"
       : fmtTime(dur)+" ready so far · full voice in one file at the end";
   }
+  function snapshot(autoplay){
+    snapshotSamples=samples;
+    setAudio(blobNow(),autoplay);
+  }
+  /* While generation continues, keep the ONE player growing: when
+     playback reaches the end of what is ready, swap in the longer
+     voice and keep playing from the same place. */
+  audio.addEventListener("ended",function(){
+    if(!finished&&samples>snapshotSamples) snapshot(true);
+  });
+  audio.addEventListener("timeupdate",function(){
+    if(finished||samples<=snapshotSamples) return;
+    if(audio.paused||audio.ended) snapshot(false);
+    else if(isFinite(audio.duration)&&audio.duration-audio.currentTime<1.2)
+      snapshot(true);
+  });
+  if(samples>0){ started=true; snapshot(false); refreshMeta(false); }
   return {
     append:function(pcm,sourceSr){
       if(finished||!pcm||!pcm.length) return;
       var out=(sourceSr&&sourceSr!==sr)
         ? resampleCubic(pcm,sourceSr/sr) : pcm;
-      pieces.push(pcm16Bytes(out));
+      var bytes=pcm16Bytes(out);
+      pieces.push(bytes);
       samples+=out.length;
+      if(opts.libraryId&&window.JVC_LIBRARY)
+        JVC_LIBRARY.savePiece(opts.libraryId,pieceIdx,new Blob([bytes]),
+          samples,sr);
+      pieceIdx++;
       refreshMeta(false);
       if(!started){
         started=true;
-        setAudio(blobNow(),!!opts.autoplayFirst);
+        snapshot(!!opts.autoplayFirst);
+      } else if(audio.paused||audio.ended){
+        snapshot(false);
       }
     },
     setNote:function(txt){ if(txt){ note.textContent=txt; note.hidden=false; } },
-    finish:function(){
+    finish:function(status){
       if(finished) return samples>0;
       finished=true;
-      if(!samples){ div.remove(); return false; }
+      if(!samples){
+        div.remove();
+        if(opts.libraryId&&window.JVC_LIBRARY)
+          JVC_LIBRARY.remove(opts.libraryId);
+        return false;
+      }
+      if(opts.libraryId&&window.JVC_LIBRARY)
+        JVC_LIBRARY.finish(opts.libraryId,status||"complete",samples,sr);
       var blob=blobNow();
       setAudio(blob,false);
       a.href=url;
@@ -2643,7 +2711,11 @@ function createSingleVoiceCard(containerId,opts){
       refreshMeta(true);
       return true;
     },
-    remove:function(){ finished=true; div.remove(); },
+    remove:function(){
+      finished=true; div.remove();
+      if(!samples&&opts.libraryId&&window.JVC_LIBRARY)
+        JVC_LIBRARY.remove(opts.libraryId);
+    },
     hasAudio:function(){ return samples>0; }
   };
 }
@@ -2762,9 +2834,13 @@ textEl.addEventListener("input",prewarmHdModel);
 textEl.addEventListener("focus",prewarmHdModel);
 langSel.addEventListener("change",prewarmHdModel);
 
-function generateHd(){
-  var t=textEl.value.trim();
-  var code=lang()[4];
+function voiceTitleFromText(t,prefix){
+  var words=t.replace(/\s+/g," ").trim().split(" ").slice(0,6).join(" ");
+  return (prefix?prefix+" — ":"")+(words||"My voice");
+}
+function generateHd(resume){
+  var t=resume?resume.text:textEl.value.trim();
+  var code=resume?resume.code:lang()[4];
   stopSpeaking(true);
   showPlayer();
   $("parts").innerHTML=""; $("mp3Box").innerHTML=""; $("wave").hidden=true;
@@ -2774,22 +2850,55 @@ function generateHd(){
   setStatus("Generating voice…","busy");
   requestPersistentStorage();
 
-  var chunks=splitFirstChunk(splitChunks(t,570),170);
-  var segments=groupSegments(chunks,170,2400);
-  var totalChars=chunks.reduce(function(a,c){return a+c.text.length;},0);
-  var okChars=0, genStarted=0;
-  var speed=+rateEl.value, pitch=+pitchEl.value;
-  var bestQ=(typeof isBestQuality==="function")?isBestQuality():true;
-  var voiceCard=createSingleVoiceCard("parts",{
-    title:"Your voice", best:bestQ, sr:bestQ?16000:12000,
-    filename:"jafri-voice-cloner-"+lang()[3]+".wav", autoplayFirst:true});
+  var segments,totalChars,startSeg=0,okChars=0,genStarted=0,lastDoneSeg=0;
+  var speed=resume?resume.rate:+rateEl.value;
+  var pitch=resume?resume.pitch:+pitchEl.value;
+  if(resume){
+    segments=resume.segments; totalChars=resume.totalChars;
+    startSeg=resume.nextSeg||0; okChars=resume.okChars||0; lastDoneSeg=startSeg;
+  } else {
+    var chunks=splitFirstChunk(splitChunks(t,570),170);
+    segments=groupSegments(chunks,170,2400);
+    totalChars=chunks.reduce(function(a,c){return a+c.text.length;},0);
+  }
+  var bestQ=resume?!!resume.best
+    :((typeof isBestQuality==="function")?isBestQuality():true);
+  var langEntry=resume?LANGS[resume.langIdx]:lang();
+  var libraryId=resume?resume.voiceId:null;
+  if(!libraryId&&window.JVC_LIBRARY){
+    libraryId=JVC_LIBRARY.create({
+      title:voiceTitleFromText(t,langEntry[0]),kind:"tts",format:"wav",
+      langName:langEntry[0],sr:bestQ?16000:12000,
+      filename:"jafri-voice-cloner-"+langEntry[3]+".wav",
+      textPreview:t.slice(0,120)});
+  }
+  function jobState(nextSeg){
+    return {kind:"tts",voiceId:libraryId,text:t,code:code,
+      langIdx:resume?resume.langIdx:+langSel.value,rate:speed,pitch:pitch,
+      best:bestQ,segments:segments,totalChars:totalChars,
+      nextSeg:nextSeg,okChars:okChars};
+  }
+  if(libraryId&&window.JVC_LIBRARY)
+    JVC_LIBRARY.saveJob(libraryId,jobState(startSeg),"generating");
+  var voiceCard=null;
+  function makeCard(existing){
+    voiceCard=createSingleVoiceCard("parts",{
+      title:"Your voice", best:bestQ, sr:bestQ?16000:12000,
+      filename:"jafri-voice-cloner-"+langEntry[3]+".wav",
+      autoplayFirst:!resume,libraryId:libraryId,existing:existing});
+  }
   var summary=$("genSummary");
   summary.hidden=false;
   summary.innerHTML=voiceSummaryText(t,speed);
   startHdProgress(segments.length,totalChars);
+  hdProg.charsDone=segments.slice(0,startSeg)
+    .reduce(function(a,sg){return a+(sg.chars||0);},0);
   $("player").scrollIntoView({behavior:"smooth",block:"center"});
-
-  loadHdModel(code,{
+  var existingPromise=(resume&&libraryId&&window.JVC_LIBRARY)
+    ?JVC_LIBRARY.loadExisting(libraryId):Promise.resolve(null);
+  existingPromise.then(function(existing){
+    makeCard(existing);
+    return loadHdModel(code,{
     status:function(txt,mode){ setStatus(txt,mode); },
     progress:function(d,tot,label,right,got,total){
       hdProg.label=label;
@@ -2803,7 +2912,7 @@ function generateHd(){
     genStarted=Date.now();
     hdProg.genStarted=genStarted;
     hdProg.phase="generating"; showDlNote("dlNote",false);
-    for(var segIdx=0;segIdx<segments.length;segIdx++){
+    for(var segIdx=startSeg;segIdx<segments.length;segIdx++){
       if(hdCancel) break;
       var seg=segments[segIdx];
       hdProg.part=segIdx+1;
@@ -2830,20 +2939,25 @@ function generateHd(){
       }
       if(pcmList.length&&!hdCancel){
         var processed=applySpeedPitch(joinChunks(pcmList,16000,paraFlags),speed,pitch);
-        if(segIdx===0) drawWave(processed);
+        if(segIdx===startSeg) drawWave(processed);
         voiceCard.append(processed,16000);
         okChars+=segOkChars;
+        lastDoneSeg=segIdx+1;
+        if(libraryId&&window.JVC_LIBRARY)
+          JVC_LIBRARY.saveJob(libraryId,jobState(lastDoneSeg),"generating");
       }
     }
     finish(!hdCancel);
   }).catch(function(err){
-    voiceCard.remove();
+    if(voiceCard){ if(okChars>0) voiceCard.finish("partial");
+      else voiceCard.remove(); }
     stopHdProgress();
     hdRunning=false; $("genBtn").disabled=false;
     setControls({});
     if(typeof refundUsageCharge==="function") refundUsageCharge();
     setStatus("Voice maker could not load — check your internet and try again. No minutes were taken.","");
     offerMp3Parts(t);
+    });
   });
 
   function finish(completed){
@@ -2853,7 +2967,10 @@ function generateHd(){
     hdRunning=false; $("genBtn").disabled=false;
     setControls({});
     if(typeof commitUsage==="function") commitUsage(totalChars?okChars/totalChars:0);
-    if(okChars>0) voiceCard.finish(); else voiceCard.remove();
+    if(okChars>0) voiceCard.finish(completed?"complete":"partial");
+    else if(voiceCard) voiceCard.remove();
+    if(libraryId&&window.JVC_LIBRARY&&!completed)
+      JVC_LIBRARY.saveJob(libraryId,jobState(lastDoneSeg),"partial");
     if(completed&&okChars===0){
       setStatus("Voice could not be made for this text — check the language matches your text and try again. No minutes were taken.","");
       offerMp3Parts(t);
@@ -3550,7 +3667,7 @@ window.addEventListener("hashchange",applyMode);
 
 /* ---------- views ---------- */
 var currentView="tts";
-var VIEW_TITLES={tts:"Text to Speech",clone:"Clone Voice",voices:"Voices",plans:"Plans",help:"Help",owner:"Owner App"};
+var VIEW_TITLES={tts:"Text to Speech",clone:"Clone Voice",voices:"Voices",library:"My Voices",plans:"Plans",help:"Help",owner:"Owner App"};
 function showView(name){
   if(name==="owner"&&mode!=="owner") name="tts"; /* owner view is unreachable in demo/client mode */
   currentView=name;
@@ -3562,6 +3679,7 @@ function showView(name){
   });
   $("viewTitle").textContent=VIEW_TITLES[name]||"Text to Speech";
   window.scrollTo({top:0,behavior:"smooth"});
+  if(name==="library"&&window.JVC_LIBRARY) JVC_LIBRARY.render();
   if(name==="clone"&&typeof prewarmCloneEngine==="function"){
     setTimeout(prewarmCloneEngine,350);
   }
@@ -7384,7 +7502,7 @@ $("addCloneBtn").addEventListener("click",function(){
         :pvEntry[3]==="it"
         ?"Ciao, questa è la mia voce clonata. Ascolta se somiglia alla mia voce."
         :"Hi, this is my clone voice. Listen and check — does it sound like me?";
-      generateClone(clone,pvEntry,pvText);
+      generateClone(clone,pvEntry,pvText,{preview:true});
     },600);
   }).catch(function(err){
     showMsg("sampleMsg",(err&&err.message)?err.message:
@@ -7592,7 +7710,7 @@ $("cloneGenBtn").addEventListener("click",function(){
 });
 
 var activeCloneJobId=0, activeCloneCtx=null;
-function generateClone(clone,entry,text){
+function generateClone(clone,entry,text,resume){
   cloneRunning=true; cloneCancel=false;
   var genBtn=$("cloneGenBtn");
   genBtn.disabled=true; genBtn.textContent="Generating clone voice…";
@@ -7605,14 +7723,21 @@ function generateClone(clone,entry,text){
   cloneSetStatus("Generating in "+clone.name+"'s voice… please wait, it is being made","busy");
   /* Small first part (ready to play/download quickly), then bigger
      parts. The bar starts moving immediately, before anything loads. */
-  var chunks=splitFirstChunk(splitChunks(text,380),90);
-  var segments=groupSegments(chunks,90,2400);
-  var totalChars=chunks.reduce(function(a,c){return a+c.text.length;},0);
+  var allSegments,totalChars,startSeg=0,baseOkChars=0;
+  if(resume&&resume.segments){
+    allSegments=resume.segments; totalChars=resume.totalChars;
+    startSeg=resume.nextSeg||0; baseOkChars=resume.okChars||0;
+  } else {
+    var chunks=splitFirstChunk(splitChunks(text,380),90);
+    allSegments=groupSegments(chunks,90,2400);
+    totalChars=chunks.reduce(function(a,c){return a+c.text.length;},0);
+  }
+  var segments=allSegments.slice(startSeg);
   requestPersistentStorage();
   var summary=$("cloneGenSummary");
   summary.hidden=false;
   summary.innerHTML=voiceSummaryText(text,+$("cloneRate").value);
-  startCloneProgress(segments.length,totalChars);
+  startCloneProgress(allSegments.length,totalChars);
   if(prewarmKey&&prewarmReadyKey!==prewarmKey){
     cloneProg.label="Voice maker is loading on this device — no download "+
       "needed, your voice starts right after…";
@@ -7621,17 +7746,43 @@ function generateClone(clone,entry,text){
   }
   $("clonePlayer").scrollIntoView({behavior:"smooth",block:"center"});
 
-  var rate=+$("cloneRate").value,pitch=+$("clonePitch").value;
-  var bestQ=isBestQuality();
-  var voiceCard=createSingleVoiceCard("cloneParts",{
-    title:"Your clone voice — "+clone.name+" · "+entry[0],
-    best:bestQ, sr:bestQ?CLONE_SR:16000,
-    filename:"jafri-clone-"+clone.name.replace(/[^\w\- ]+/g,"").trim()
-      .replace(/\s+/g,"-").toLowerCase()+"-"+entry[3]+".wav",
-    autoplayFirst:true});
+  var rate=resume&&resume.rate!=null?resume.rate:+$("cloneRate").value;
+  var pitch=resume&&resume.pitch!=null?resume.pitch:+$("clonePitch").value;
+  var bestQ=resume&&resume.best!=null?!!resume.best:isBestQuality();
+  var isPreview=!!(resume&&resume.preview);
+  var libraryId=(!isPreview&&resume&&resume.voiceId)||null;
+  if(!isPreview&&!libraryId&&window.JVC_LIBRARY){
+    libraryId=JVC_LIBRARY.create({
+      title:voiceTitleFromText(text,clone.name),kind:"clone",format:"wav",
+      langName:entry[0],cloneName:clone.name,sr:bestQ?CLONE_SR:16000,
+      filename:"jafri-clone-"+clone.name.replace(/[^\w\- ]+/g,"").trim()
+        .replace(/\s+/g,"-").toLowerCase()+"-"+entry[3]+".wav",
+      textPreview:text.slice(0,120)});
+  }
+  var lastDoneSeg=startSeg;
+  function jobState(nextSeg){
+    return {kind:"clone",voiceId:libraryId,text:text,
+      langIdx:resume&&resume.langIdx!=null?resume.langIdx:+$("genLang").value,
+      rate:rate,pitch:pitch,best:bestQ,segments:allSegments,
+      totalChars:totalChars,nextSeg:nextSeg,
+      okChars:baseOkChars+(ctx?ctx.okChars-baseOkChars:0),
+      cloneName:clone.name,cloneEmb:clone.emb};
+  }
+  var voiceCard=null;
+  function makeCard(existing){
+    voiceCard=createSingleVoiceCard("cloneParts",{
+      title:"Your clone voice — "+clone.name+" · "+entry[0],
+      best:bestQ, sr:bestQ?CLONE_SR:16000,
+      filename:"jafri-clone-"+clone.name.replace(/[^\w\- ]+/g,"").trim()
+        .replace(/\s+/g,"-").toLowerCase()+"-"+entry[3]+".wav",
+      autoplayFirst:!resume||isPreview,libraryId:libraryId,
+      existing:existing});
+  }
   var isItalian=entry[3]==="it";
   var isEnglish=entry[3]==="en";
-  var ctx={okChars:0,totalChars:totalChars,finished:false,cancelTimer:null};
+  var ctx={okChars:baseOkChars,totalChars:totalChars,finished:false,cancelTimer:null};
+  if(libraryId&&window.JVC_LIBRARY)
+    JVC_LIBRARY.saveJob(libraryId,jobState(startSeg),"generating");
   activeCloneCtx=ctx;
 
   function finish(completed,errorMessage){
@@ -7651,9 +7802,13 @@ function generateClone(clone,entry,text){
     /* Minutes count only for voice successfully made. */
     if(ctx.okChars>0) commitUsage(totalChars?ctx.okChars/totalChars:0);
     else refundUsageCharge();
-    if(ctx.hadFallback)
+    if(ctx.hadFallback&&voiceCard)
       voiceCard.setNote("Some of this voice is the clear base voice because the clone sound could not be made clear there — no minutes were taken for that.");
-    if(ctx.okChars>0) voiceCard.finish(); else voiceCard.remove();
+    if(ctx.okChars>0&&voiceCard)
+      voiceCard.finish(completed?"complete":"partial");
+    else if(voiceCard) voiceCard.remove();
+    if(libraryId&&window.JVC_LIBRARY&&!completed)
+      JVC_LIBRARY.saveJob(libraryId,jobState(lastDoneSeg),"partial");
     if(errorMessage){
       cloneSetStatus(errorMessage,"");
       cloneSetProgress(ctx.okChars,totalChars,
@@ -7693,20 +7848,23 @@ function generateClone(clone,entry,text){
       progress:onCloneWorkerProgress,
       part:function(msg){
         if(ctx.finished) return;
-        ctx.okChars=msg.okChars||ctx.okChars;
+        ctx.okChars=baseOkChars+(msg.okChars||0);
+        lastDoneSeg=startSeg+msg.partNo;
         var pcm=msg.pcm;
         voiceCard.append(pcm,CLONE_SR);
+        if(libraryId&&window.JVC_LIBRARY)
+          JVC_LIBRARY.saveJob(libraryId,jobState(lastDoneSeg),"generating");
         if(msg.fallback) ctx.hadFallback=true;
         if(msg.partNo<msg.parts){
           cloneSetStatus("Your voice is being made — you can listen below while the rest is made. The full voice will be in this one player with one download.","busy");
         }
       },
       done:function(msg){
-        ctx.okChars=msg.okChars||ctx.okChars;
+        ctx.okChars=baseOkChars+(msg.okChars||0);
         finish(!msg.cancelled&&!cloneCancel);
       },
       error:function(msg){
-        ctx.okChars=msg.okChars||ctx.okChars;
+        ctx.okChars=baseOkChars+(msg.okChars||0);
         finish(false,msg.message||
           "Voice maker could not load — check your internet and try again. No minutes were taken for the unfinished part.");
       }
@@ -7720,6 +7878,13 @@ function generateClone(clone,entry,text){
     if(cloneCancel) cloneWorkerCancel(jobId);
   }
 
+  var existingPromise=(resume&&libraryId&&window.JVC_LIBRARY)
+    ?JVC_LIBRARY.loadExisting(libraryId):Promise.resolve(null);
+  existingPromise.then(function(existing){
+    makeCard(existing);
+    beginGeneration();
+  });
+  function beginGeneration(){
   if(isItalian||isEnglish){
     /* phonemes per sentence on the page (fast), yielding between
        sentences so the bar keeps moving; heavy work is in worker */
@@ -7750,6 +7915,7 @@ function generateClone(clone,entry,text){
   } else {
     startWorkerJob();
   }
+  }
 }
 
 /* Cancel always works: the page is never busy, so this tap is
@@ -7777,6 +7943,38 @@ $("cancelCloneBtn").addEventListener("click",function(){
     },20000);
   }
 });
+
+/* Resume a saved voice from My Voices after the page/phone closed.
+   Progress and finished audio were saved on this device; generation
+   continues from the exact segment where it stopped, into the same
+   one player / one file. */
+window.JVC_RESUME=function(meta){
+  var job=meta&&meta.job;
+  if(!job){ toast("This voice has no saved progress to resume."); return; }
+  if(hdRunning||cloneRunning){
+    toast("A voice is already generating — please wait for it to finish.");
+    return;
+  }
+  if(!requireUnlock()) return;
+  if(!checkAndCountUsage(job.text)) return;
+  /* Minutes for the already-made part were not charged when the page
+     closed, so the full successful voice is charged once at the end. */
+  if(job.kind==="tts"){
+    showView("tts");
+    langSel.value=job.langIdx; onLangChange();
+    textEl.value=job.text;
+    rateEl.value=job.rate; pitchEl.value=job.pitch;
+    generateHd(job);
+  } else if(job.kind==="clone"){
+    showView("clone");
+    $("genLang").value=job.langIdx;
+    $("cloneText").value=job.text;
+    $("cloneRate").value=job.rate; $("clonePitch").value=job.pitch;
+    var entry=LANGS[job.langIdx];
+    var clone={name:job.cloneName||"My Clone",emb:job.cloneEmb};
+    generateClone(clone,entry,job.text,job);
+  }
+};
 
 /* ---------- engine saved-on-device status ---------- */
 function refreshEngineStatus(){
@@ -8017,6 +8215,277 @@ refreshOwnerView=function(){
   refreshBioUI();
 };
 refreshBioUI();
+</script>
+<script>
+"use strict";
+/* ================================================================
+   My Voices library + saved progress (IndexedDB, this device only)
+   - Every finished voice is saved here: play / download / delete.
+   - While a voice is being made, each finished piece and the job
+     progress are saved. If the page/phone closes, generation cannot
+     keep running in the background without a server — but nothing
+     is lost: reopening shows the saved voice with a Resume button
+     that continues from exactly where it stopped.
+   - Pieces are stored separately so saving a 1-hour voice never
+     rewrites the whole file again and again.
+   ================================================================ */
+window.JVC_LIBRARY=(function(){
+  var dbPromise=null, renderTimer=null;
+  function open(){
+    if(dbPromise) return dbPromise;
+    dbPromise=new Promise(function(resolve,reject){
+      if(!window.indexedDB){ reject(new Error("no idb")); return; }
+      var req=indexedDB.open("jvc-library-v1",1);
+      req.onupgradeneeded=function(){
+        var db=req.result;
+        if(!db.objectStoreNames.contains("voices"))
+          db.createObjectStore("voices",{keyPath:"id"});
+        if(!db.objectStoreNames.contains("pieces")){
+          var st=db.createObjectStore("pieces",{keyPath:["voiceId","idx"]});
+          st.createIndex("voiceId","voiceId",{unique:false});
+        }
+      };
+      req.onsuccess=function(){ resolve(req.result); };
+      req.onerror=function(){ reject(req.error); };
+    });
+    return dbPromise;
+  }
+  function tx(store,mode,fn){
+    return open().then(function(db){
+      return new Promise(function(resolve,reject){
+        var t=db.transaction(store,mode), out;
+        try{ out=fn(t.objectStore(store)); }catch(e){ reject(e); return; }
+        t.oncomplete=function(){ resolve(out&&out._value); };
+        t.onerror=function(){ reject(t.error); };
+        t.onabort=function(){ reject(t.error||new Error("idb abort")); };
+      });
+    });
+  }
+  function reqVal(r){ var box={}; r.onsuccess=function(){ box._value=r.result; };
+    r.onerror=function(){ box._value=undefined; }; return box; }
+  function getVoice(id){
+    return tx("voices","readonly",function(st){ return reqVal(st.get(id)); });
+  }
+  function putVoice(meta){
+    meta.updatedAt=Date.now();
+    return tx("voices","readwrite",function(st){ st.put(meta); })
+      .catch(function(){ toast("Phone storage is full — delete old voices in My Voices."); });
+  }
+  function allVoices(){
+    return tx("voices","readonly",function(st){ return reqVal(st.getAll()); })
+      .then(function(list){
+        return (list||[]).sort(function(a,b){ return b.createdAt-a.createdAt; });
+      }).catch(function(){ return []; });
+  }
+  function piecesOf(id){
+    return open().then(function(db){
+      return new Promise(function(resolve){
+        var out=[], t=db.transaction("pieces","readonly");
+        var idx=t.objectStore("pieces").index("voiceId");
+        var cur=idx.openCursor(IDBKeyRange.only(id));
+        cur.onsuccess=function(){
+          var c=cur.result;
+          if(c){ out.push(c.value); c.continue(); }
+          else resolve(out.sort(function(a,b){ return a.idx-b.idx; }));
+        };
+        cur.onerror=function(){ resolve(out); };
+      });
+    }).catch(function(){ return []; });
+  }
+  function blobOf(meta,pieces){
+    var parts=pieces.map(function(p){ return p.blob; });
+    if(meta.format==="mp3") return new Blob(parts,{type:"audio/mpeg"});
+    return new Blob([wavHeaderBytes(meta.samples||0,meta.sr||16000)].concat(parts),
+      {type:"audio/wav"});
+  }
+  function scheduleRender(){
+    clearTimeout(renderTimer);
+    renderTimer=setTimeout(render,600);
+  }
+  function create(meta){
+    meta.id=meta.id||("v"+Date.now().toString(36)+
+      Math.random().toString(36).slice(2,8));
+    meta.createdAt=meta.createdAt||Date.now();
+    meta.status=meta.status||"generating";
+    meta.samples=meta.samples||0; meta.duration=meta.duration||0;
+    putVoice(meta).then(scheduleRender);
+    return meta.id;
+  }
+  function savePiece(id,idx,blob,samples,sr){
+    tx("pieces","readwrite",function(st){
+      st.put({voiceId:id,idx:idx,blob:blob});
+    }).catch(function(){});
+    getVoice(id).then(function(meta){
+      if(!meta) return;
+      if(samples){ meta.samples=samples; meta.sr=sr;
+        meta.duration=samples/sr; meta.size=44+samples*2; }
+      if(meta.status!=="complete") meta.status="generating";
+      putVoice(meta);
+    }).catch(function(){});
+  }
+  function saveJob(id,job,status){
+    getVoice(id).then(function(meta){
+      if(!meta) return;
+      meta.job=job; if(status) meta.status=status;
+      putVoice(meta).then(scheduleRender);
+    }).catch(function(){});
+  }
+  function finish(id,status,samples,sr){
+    getVoice(id).then(function(meta){
+      if(!meta) return;
+      meta.status=status||"complete";
+      if(samples){ meta.samples=samples; meta.sr=sr;
+        meta.duration=samples/sr; meta.size=44+samples*2; }
+      if(meta.status==="complete") meta.job=null;
+      putVoice(meta).then(scheduleRender);
+    }).catch(function(){});
+  }
+  function remove(id){
+    return open().then(function(db){
+      return new Promise(function(resolve){
+        var t=db.transaction(["voices","pieces"],"readwrite");
+        t.objectStore("voices").delete(id);
+        var idx=t.objectStore("pieces").index("voiceId");
+        var cur=idx.openCursor(IDBKeyRange.only(id));
+        cur.onsuccess=function(){
+          var c=cur.result;
+          if(c){ c.delete(); c.continue(); }
+        };
+        t.oncomplete=function(){ resolve(); scheduleRender(); };
+        t.onerror=function(){ resolve(); };
+      });
+    }).catch(function(){});
+  }
+  function loadExisting(id){
+    return Promise.all([getVoice(id),piecesOf(id)]).then(function(r){
+      var meta=r[0], pieces=r[1];
+      if(!meta) return null;
+      return {meta:meta,pieces:pieces.map(function(p){ return p.blob; }),
+        samples:meta.samples||0,
+        count:pieces.length?pieces[pieces.length-1].idx+1:0};
+    });
+  }
+  function fmtDateTime(ts){
+    try{ return new Date(ts).toLocaleString(); }catch(e){ return ""; }
+  }
+  function render(){
+    var list=$("libraryList"), note=$("libraryNote");
+    if(!list) return;
+    allVoices().then(function(voices){
+      list.innerHTML="";
+      if(!voices.length){
+        note.textContent="No saved voices yet. Make a voice in Text to Speech or Clone Voice and it will be saved here automatically.";
+        return;
+      }
+      note.textContent=voices.length+" saved voice"+(voices.length===1?"":"s")+
+        " on this device. Tap Play to listen, Download to save the file again.";
+      voices.forEach(function(meta){
+        var div=document.createElement("div"); div.className="part";
+        var statusTxt=meta.status==="complete"?"✓ Complete"
+          :meta.status==="partial"?"⏸ Saved — not finished yet"
+          :"⏳ Was being made — progress saved";
+        var head=document.createElement("div"); head.className="p-head";
+        var t=document.createElement("span");
+        t.style.cssText="color:var(--ink);font-size:1rem";
+        t.textContent=meta.title||"My voice";
+        var m=document.createElement("span");
+        m.textContent=fmtDateTime(meta.createdAt)+" · "+
+          fmtTime(meta.duration||0)+" · "+
+          ((meta.size||0)/1048576).toFixed(1)+" MB · "+statusTxt;
+        head.appendChild(t); head.appendChild(m); div.appendChild(head);
+        if(meta.textPreview){
+          var pv=document.createElement("p"); pv.className="inline-note";
+          pv.textContent="“"+meta.textPreview+"”"; div.appendChild(pv);
+        }
+        var audio=document.createElement("audio");
+        audio.controls=true; audio.preload="none"; audio.hidden=true;
+        div.appendChild(audio);
+        var row=document.createElement("div"); row.className="controls";
+        var url=null;
+        function ensureUrl(){
+          if(url) return Promise.resolve(url);
+          return piecesOf(meta.id).then(function(pieces){
+            url=URL.createObjectURL(blobOf(meta,pieces));
+            return url;
+          });
+        }
+        var playBtn=document.createElement("button");
+        playBtn.type="button"; playBtn.className="btn btn-amber";
+        playBtn.textContent="▶ Play";
+        playBtn.disabled=!(meta.samples>0||meta.format==="mp3");
+        playBtn.addEventListener("click",function(){
+          ensureUrl().then(function(u){
+            audio.hidden=false;
+            if(audio.src!==u) audio.src=u;
+            var pr=audio.play(); if(pr&&pr.catch) pr.catch(function(){});
+          });
+        });
+        row.appendChild(playBtn);
+        var dl=document.createElement("button");
+        dl.type="button"; dl.className="btn btn-amber";
+        dl.textContent="⬇ Download Voice";
+        dl.disabled=playBtn.disabled;
+        dl.addEventListener("click",function(){
+          ensureUrl().then(function(u){
+            var a=document.createElement("a");
+            a.href=u; a.download=meta.filename||"jafri-voice.wav";
+            document.body.appendChild(a); a.click(); a.remove();
+          });
+        });
+        row.appendChild(dl);
+        if(meta.job&&(meta.status==="generating"||meta.status==="partial")){
+          var resumeBtn=document.createElement("button");
+          resumeBtn.type="button"; resumeBtn.className="btn btn-black";
+          resumeBtn.textContent="▶ Resume making this voice";
+          resumeBtn.addEventListener("click",function(){
+            if(window.JVC_RESUME) JVC_RESUME(meta);
+          });
+          row.appendChild(resumeBtn);
+        }
+        var renameBtn=document.createElement("button");
+        renameBtn.type="button"; renameBtn.className="btn btn-ghost";
+        renameBtn.textContent="Rename";
+        renameBtn.addEventListener("click",function(){
+          var name=prompt("Voice name:",meta.title||"My voice");
+          if(name&&name.trim()){
+            meta.title=name.trim(); putVoice(meta).then(render);
+          }
+        });
+        row.appendChild(renameBtn);
+        var delBtn=document.createElement("button");
+        delBtn.type="button"; delBtn.className="btn btn-ghost";
+        delBtn.textContent="Delete";
+        delBtn.addEventListener("click",function(){
+          if(confirm("Delete this saved voice from this device?"))
+            remove(meta.id);
+        });
+        row.appendChild(delBtn);
+        div.appendChild(row);
+        list.appendChild(div);
+      });
+    });
+  }
+  /* On open: any voice left "generating" by a closed page becomes
+     "partial" with its saved progress ready to resume. */
+  allVoices().then(function(voices){
+    voices.forEach(function(meta){
+      if(meta.status==="generating"){
+        meta.status="partial"; putVoice(meta);
+      }
+    });
+    scheduleRender();
+  });
+  return {create:create,savePiece:savePiece,saveJob:saveJob,finish:finish,
+    remove:remove,loadExisting:loadExisting,render:render,
+    putVoice:putVoice,getVoice:getVoice,piecesOf:piecesOf};
+})();
+/* Internet band ho jaye to bhi saved engine se voice banti rahegi */
+window.addEventListener("offline",function(){
+  toast("Internet band ho gaya — fikar na karo, saved engine se voice banti rahegi.");
+});
+window.addEventListener("online",function(){
+  toast("Internet wapas aa gaya ✓");
+});
 </script>
 <script>
 "use strict";

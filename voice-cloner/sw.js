@@ -6,7 +6,7 @@
 // reloads once (when the user is not busy) to pick it up.
 // Adds cross-origin isolation headers so the voice engine can use
 // multiple WASM threads. Never deletes the saved voice-maker cache.
-const PAGE_CACHE = "jvc-page-v11";
+const PAGE_CACHE = "jvc-page-v12";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
@@ -50,7 +50,27 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   const sameOrigin = url.origin === self.location.origin;
-  if (!sameOrigin) return; // voice engine models: untouched, own cache
+  // Voice-engine code (ONNX runtime + phoneme engine) from jsDelivr:
+  // cache-first so generation keeps working with no internet after
+  // the first download. Models themselves live in the page's own
+  // saved-engine cache and are untouched here.
+  if (!sameOrigin) {
+    if (url.hostname === "cdn.jsdelivr.net" &&
+        (url.pathname.includes("onnxruntime-web") ||
+         url.pathname.includes("spellophone") ||
+         url.pathname.includes("espeak"))) {
+      event.respondWith((async () => {
+        const cache = await caches.open("jvc-engine-code-v1");
+        const cached = await cache.match(req);
+        if (cached) return cached;
+        const fresh = await fetch(req);
+        if (fresh && (fresh.ok || fresh.type === "opaque"))
+          cache.put(req, fresh.clone());
+        return fresh;
+      })());
+    }
+    return;
+  }
 
   // Version checks must always see the live page, never the cache.
   if (url.searchParams.has("vcheck")) return;
