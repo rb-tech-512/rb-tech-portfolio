@@ -64,7 +64,7 @@
       "name": "Basic Plan",
       "price": "1200",
       "priceCurrency": "PKR",
-      "description": "Text to Speech + Clone Voice, max 20 minutes per generation, 20 hours per month, normal quality."
+      "description": "Text to Speech + Clone Voice, up to 1 hour per generation, 20 hours per month, normal quality."
     },
     {
       "@type": "Offer",
@@ -616,7 +616,7 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);
           <p class="quote">“Hi, this is Mister Jafri. Welcome to my text-to-speech website — a high-quality voice cloner website.”</p>
           <p>Paste your text below, pick a language (73 languages), and tap
             <b>Generate Voice</b>. Or open <b>Clone Voice</b> and make voice in your own voice.
-            Basic plan: up to <b>20 minutes at a time</b>. Pro plan: up to <b>1 hour at a time</b>.
+            Both plans: one voice up to <b>1 hour at a time</b> — Basic normal quality, Pro best/HD quality.
             Both plans: <b>20 hours of voice every month</b>.</p>
           <div class="eq" aria-hidden="true">
             <span style="animation-delay:0s"></span><span style="animation-delay:.12s"></span>
@@ -707,7 +707,7 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);
 
       <div class="studio-grid">
         <section class="card editor" aria-label="Text editor">
-          <label class="flabel" for="text">Paste your text here <span class="hint">— Basic: up to 20 minutes at a time · Pro: up to 1 hour</span></label>
+          <label class="flabel" for="text">Paste your text here <span class="hint">— one voice up to 1 hour (about 60,000 characters)</span></label>
           <textarea id="text" placeholder="Paste your story or any long text here, then tap Generate Voice…"></textarea>
           <div class="stats" id="stats" aria-live="polite"><b>0</b> words · <b>0</b> characters · about <span class="voice-len">0 sec of voice</span></div>
           <div class="toolbar">
@@ -904,7 +904,7 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);
           <div class="inline-note" id="genLangNote"></div>
         </div>
 
-        <label class="flabel" for="cloneText">Paste your text here <span class="hint">— Basic: up to 20 minutes at a time · Pro: up to 1 hour at a time</span></label>
+        <label class="flabel" for="cloneText">Paste your text here <span class="hint">— one voice up to 1 hour (about 60,000 characters)</span></label>
         <textarea id="cloneText" placeholder="Paste any long text here — your clone will speak it…"></textarea>
         <div class="stats" id="cloneStats" aria-live="polite"><b>0</b> words · <b>0</b> characters · about <span class="voice-len">0 sec of voice</span></div>
         <div class="toolbar">
@@ -968,7 +968,7 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);
           <div class="b-title">🎙️ Your own cloned voice</div>
           <p>Add a sample of your voice (30 seconds to 1 minute is best — shorter or longer also works) and generate voice in your own
             voice — Spanish, English, Russian, Italian, Urdu and more clone languages.
-            Up to 20 minutes at a time on Basic, up to 1 hour on Pro, 20 hours every month.</p>
+            One voice up to 1 hour on both plans, 20 hours every month. Basic is normal quality, Pro is best/HD quality.</p>
         </div>
         <button type="button" class="btn btn-amber" data-goto="clone">Open Clone Voice</button>
       </div>
@@ -1042,8 +1042,8 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);
           <ul>
             <li><b>Text to Speech</b> — all 73 world languages</li>
             <li><b>Clone Voice</b> — add your own clone (easy sample, any length)</li>
-            <li>One voice up to <b>20 minutes</b> at a time</li>
-            <li>Make your 20 hours in 20-minute pieces</li>
+            <li>One voice up to <b>1 hour</b> at a time</li>
+            <li>Make your 20 hours in voices of up to 1 hour</li>
             <li><b>Normal quality</b> — clean and clear</li>
             <li>Use on <b>1 mobile + 1 laptop</b> (2 devices)</li>
             <li>Speed and pitch controls</li>
@@ -1110,7 +1110,7 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);
               to set a new one.</p></div>
           <div class="card step"><div class="num">3</div><h3>Generate &amp; download</h3>
             <p>Paste your text, choose language and voice, tap Generate Voice, then download the WAV
-              as one voice file for your video. Basic makes up to 20 minutes at a time, Pro up to 1 hour,
+              as one voice file for your video. Both plans make one voice up to 1 hour at a time,
               and both plans give 20 hours every month. Your remaining time shows in the studio.</p></div>
         </div>
       </div>
@@ -1137,7 +1137,7 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);
               first time), then stays saved. After that, making voice uses no mobile data —
               it happens inside your device, even offline. Your full voice comes below in
               one player with one download, and minutes count only for voice successfully made.
-              Basic makes up to 20 minutes at a time, Pro up to 1 hour — 20 hours every month in both.
+              Both plans make one voice up to 1 hour at a time — 20 hours every month in both. Basic is normal quality, Pro is best/HD quality.
               Listen, then download your voice.</p></div>
         </div>
         <p class="inline-note" style="margin-top:13px">Clone languages are marked “Clone voice” —
@@ -1333,7 +1333,7 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);
               <div class="field" style="margin:0">
                 <label class="flabel" for="clientPlan">Plan</label>
                 <select id="clientPlan">
-                  <option value="Basic" id="optBasic">Basic — Rs 1,200/month · up to 20 minutes at a time · 20 hours/month · normal quality</option>
+                  <option value="Basic" id="optBasic">Basic — Rs 1,200/month · up to 1 hour at a time · 20 hours/month · normal quality</option>
                   <option value="Pro" id="optPro">Pro — Rs 2,500/month · up to 1 hour at a time · 20 hours/month · best/HD quality</option>
                 </select>
               </div>
@@ -1483,7 +1483,7 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);
    page should hard-code these values.
    ================================================================ */
 var JVC_CONFIG={
-  version:"2026.12.19-3",
+  version:"2026.12.19-4",
   site:"https://rb-tech-512.github.io/rb-tech-portfolio/voice-cloner/",
   ownerName:"Rasool Bukhsh",
   jazzcash:"03264877252",
@@ -1491,11 +1491,11 @@ var JVC_CONFIG={
   whatsappIntl:"923062917512",
   gmail:"rbjafri4@gmail.com",
   monthlyHours:20,
-  charsPerMinute:850,
+  charsPerMinute:1000,
   engineMB:125,        /* clone voice maker, first download only */
   baseVoiceMB:38,      /* one Text-to-Speech language voice */
   plans:{
-    Basic:{price:1200,maxMinutes:20,maxLabel:"20 minutes",quality:"Normal quality"},
+    Basic:{price:1200,maxMinutes:60,maxLabel:"1 hour",quality:"Normal quality"},
     Pro:{price:2500,maxMinutes:60,maxLabel:"1 hour",quality:"Best / HD quality"}
   }
 };
@@ -1711,7 +1711,7 @@ function splitChunks(text, maxLen){
   });
   return chunks;
 }
-function estSeconds(chars, rate){ return chars/((850/60)*(rate||1)); } /* about 850 characters = 1 minute of voice */
+function estSeconds(chars, rate){ return chars/((JVC_CONFIG.charsPerMinute/60)*(rate||1)); } /* measured: about 1000 characters = 1 minute of voice */
 function fmtTime(sec){
   sec=Math.round(sec);
   if(sec<60) return sec+" sec";
@@ -1973,11 +1973,17 @@ function chosenVoice(){
   }
   return null;
 }
+/* Tested 2026-12-19: these languages have no downloadable MP3
+   voice; they speak with the phone's own voice only. Say so
+   plainly instead of promising a download that fails. */
+var NO_MP3_LANGS={ps:1,sd:1,fa:1,so:1,az:1,kk:1,uz:1,ky:1,tg:1,ka:1,hy:1,lo:1,ga:1};
 function onLangChange(){
   var L=lang();
   $("langNote").innerHTML = L[4]
     ? "<span class='ok'>✓ Best quality voice</span> in this language — best/HD on Pro, normal on Basic. Tap Generate Voice."
-    : "This language speaks in your phone's own voice, with one download below.";
+    : NO_MP3_LANGS[L[3]]
+    ? "This language speaks in your phone's own voice. MP3 download is not available for this language yet — tap Listen to hear it."
+    : "This language speaks in your phone's own voice, with one MP3 download below.";
   $("genNote").textContent = L[4]
     ? "First time only, this language voice downloads once (about "+JVC_CONFIG.baseVoiceMB+" MB — WiFi recommended first time), then it stays saved on this device and making voice uses no data. "
     : "";
@@ -2571,7 +2577,7 @@ function encodeWav(x,sr){
 /* ================================================================
    ONE voice card: generation may work in pieces inside for speed,
    but the user only ever sees ONE player and ONE download with the
-   FULL voice in one WAV file — 20 minutes or 1 hour, always one.
+   FULL voice in one WAV file — up to 1 hour, always one.
    Memory: each finished piece is converted to 16-bit PCM bytes and
    kept as a Blob piece (2 bytes/sample, no Float32 copies, no big
    joined duplicate), so even a 1-hour voice stays light on phones.
@@ -3387,11 +3393,13 @@ function planOpened(){ return !deviceBlocked &&
 function canGenerate(){ return ownerUnlocked || planActive(); }
 
 /* ---------- plan limits + monthly usage ----------
-   Basic Rs 1,200/month: up to 20 minutes per generation, normal quality.
+   Basic Rs 1,200/month: up to 1 hour per generation, normal quality.
    Pro   Rs 2,500/month: up to 1 hour per generation, best/HD quality.
+   The plans differ by quality only.
    Both: total 20 hours (1200 minutes) per month.
-   Voice minutes are estimated from characters: about 850 characters
-   = 1 minute of voice, for per-generation and monthly limits alike.
+   Voice minutes are estimated from characters: about 1000 characters
+   = 1 minute of voice (measured on the real voices), for
+   per-generation and monthly limits alike.
    Usage is saved on this device per activated client (Gmail + expiry)
    in a rolling 30-day month that starts at activation. */
 var PLAN_INFO=JVC_CONFIG.plans;
@@ -3467,14 +3475,13 @@ function checkAndCountUsage(text){
   var info=planInfo(); if(!info) return true;
   var minutes=estVoiceMinutes(text.length);
   if(minutes>info.maxMinutes){
-    var msg=activation.plan==="Basic"
-      ? "This text is about "+fmtMinutes(minutes)+" of voice. Your Basic plan makes up to "+
-        "20 minutes at a time, so this voice cannot be made in one go. Please split your text "+
-        "into parts of 20 minutes or less (about 17,000 characters each) and generate them one "+
-        "by one — or upgrade to Pro ("+cfgRs(JVC_CONFIG.plans.Pro.price)+"/month) to make up to 1 hour at a time."
-      : "This text is about "+fmtMinutes(minutes)+" of voice. Your Pro plan makes up to "+
-        "1 hour at a time, so this voice cannot be made in one go. Please split your text "+
-        "into parts of 1 hour or less (about 51,000 characters each) and generate them one by one.";
+    var maxChars=Math.floor(info.maxMinutes*CHARS_PER_MINUTE);
+    var removeChars=Math.max(1,text.length-maxChars);
+    var msg="This text is about "+fmtMinutes(minutes)+" of voice ("+
+      text.length.toLocaleString("en-US")+" characters). One voice can be up to "+
+      "1 hour at a time (about "+maxChars.toLocaleString("en-US")+" characters) on both plans. "+
+      "Please remove about "+removeChars.toLocaleString("en-US")+
+      " characters, or split the text into two voices of 1 hour or less and generate them one by one.";
     showPlanLimitMessage(msg);
     toast("Text is too long for your "+activation.plan+" plan — please split it into smaller parts");
     return false;
@@ -3604,7 +3611,7 @@ function applyLockUI(){
   } else {
     banner.className="banner lock";
     title.textContent="🔒 Voice generation is locked in demo mode";
-    text.textContent="You can explore everything and play the demo. Buy a monthly plan to unlock voice generation — Basic "+cfgRs(JVC_CONFIG.plans.Basic.price)+"/month (up to 20 minutes at a time), Pro "+cfgRs(JVC_CONFIG.plans.Pro.price)+"/month (up to 1 hour at a time), both with "+JVC_CONFIG.monthlyHours+" hours every month.";
+    text.textContent="You can explore everything and play the demo. Buy a monthly plan to unlock voice generation — Basic "+cfgRs(JVC_CONFIG.plans.Basic.price)+"/month (normal quality), Pro "+cfgRs(JVC_CONFIG.plans.Pro.price)+"/month (best/HD quality). Both make one voice up to 1 hour at a time, with "+JVC_CONFIG.monthlyHours+" hours every month.";
     buyBtn.hidden=false; actBtn.hidden=false;
     actBtn.textContent="Already bought? Log In / Sign Up";
     deactBtn.hidden=true;
@@ -3700,9 +3707,9 @@ function promoMessage(){
   return "🎙️ *Jafri Voice Cloner* — Make voice from text, in your own voice!\n\n"+
     "Clone your voice and make long voices easily — stories, videos and more.\n\n"+
     "💳 *Plans (monthly):*\n"+
-    "• Basic — "+cfgRs(JVC_CONFIG.plans.Basic.price)+"/month (up to 20 minutes at a time)\n"+
-    "• Pro — "+cfgRs(JVC_CONFIG.plans.Pro.price)+"/month (up to 1 hour at a time)\n"+
-    "Both plans: Text to Speech + Clone Voice, 20 hours of voice every month.\n\n"+
+    "• Basic — "+cfgRs(JVC_CONFIG.plans.Basic.price)+"/month (normal quality)\n"+
+    "• Pro — "+cfgRs(JVC_CONFIG.plans.Pro.price)+"/month (best/HD quality)\n"+
+    "Both plans: Text to Speech + Clone Voice, one voice up to 1 hour at a time, 20 hours of voice every month.\n\n"+
     "👁️ See the demo here:\n"+SITE_LINKS.demo+"\n\n"+
     "📲 To buy a plan, message on WhatsApp: "+JVC_CONFIG.whatsapp;
 }
@@ -5659,6 +5666,8 @@ var CLONE_CONVERTER_URL="https://huggingface.co/moonbox-dev/OpenVoiceV2-ONNX/res
 var KOKORO_BASE="https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/";
 var PIPER_EN_URL="https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/medium/en_US-ryan-medium.onnx";
 var PIPER_EN_CFG="https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/medium/en_US-ryan-medium.onnx.json";
+var PIPER_ES_URL="https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx";
+var PIPER_ES_CFG="https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx.json";
 var CLONE_SR=22050;
 var MODEL_CACHE="jvc-models-v1";
 
@@ -6316,26 +6325,31 @@ function loadItalianBase(onProgress,onCached){
     });
   });
 }
-var piperEnBase=null;
-function loadPiperEnBase(onProgress,onCached){
-  if(piperEnBase) return Promise.resolve(piperEnBase);
+var piperBases={}; /* "en"/"es" -> {session, pmap} */
+function piperLangOf(job){
+  return job.isSpanish?"es":job.isEnglish?"en":null;
+}
+function loadPiperBase(lang,onProgress,onCached){
+  if(piperBases[lang]) return Promise.resolve(piperBases[lang]);
+  var url=lang==="es"?PIPER_ES_URL:PIPER_EN_URL;
+  var cfgUrl=lang==="es"?PIPER_ES_CFG:PIPER_EN_CFG;
   return ensureOrt().then(function(){
-    return fetchTextCached(PIPER_EN_CFG).then(function(txt){
+    return fetchTextCached(cfgUrl).then(function(txt){
       return JSON.parse(txt);
     });
   }).then(function(cfg){
-    return fetchModelCached(PIPER_EN_URL,onProgress,onCached)
+    return fetchModelCached(url,onProgress,onCached)
       .then(function(buf){
         return createSession(buf,false).then(function(session){
-          piperEnBase={session:session,pmap:cfg.phoneme_id_map};
-          return piperEnBase;
+          piperBases[lang]={session:session,pmap:cfg.phoneme_id_map};
+          return piperBases[lang];
         });
       });
   });
 }
-function engineReady(isItalian,baseCode,isEnglish){
+function engineReady(isItalian,baseCode,piperLang){
   return !!(encoderSession&&converterSession&&
-    (isItalian?italianBase:isEnglish?piperEnBase:baseCache[baseCode]));
+    (isItalian?italianBase:piperLang?piperBases[piperLang]:baseCache[baseCode]));
 }
 
 /* ---------- voice profile + tone conversion ---------- */
@@ -6471,11 +6485,13 @@ function synthKokoro(ipa){
   });
 }
 
-function synthPiper(ipa){
-  /* Piper Ryan: a clear male English base voice at 22050 Hz.
-     In testing it cloned far closer to a male sample than the old
-     MMS base (match 0.85 vs 0.80) and speaks about 5x faster. */
-  var pmap=piperEnBase.pmap, ids=[],i,ch;
+function synthPiper(ipa,lang){
+  /* Piper male base voices at 22050 Hz: Ryan (English) and DaveFX
+     (Spanish). In testing they cloned far closer to a male sample
+     than the MMS bases (English match 0.85, Spanish 0.88) and speak
+     several times faster, with every word clear. */
+  var base=piperBases[lang];
+  var pmap=base.pmap, ids=[],i,ch;
   function pushPh(ph){ if(pmap[ph]){ ids.push(pmap[ph][0]); ids.push(0); } }
   pushPh("^");
   for(i=0;i<ipa.length;i++){ ch=ipa[i]; if(pmap[ch]) pushPh(ch); }
@@ -6489,7 +6505,7 @@ function synthPiper(ipa){
     scales:new self.ort.Tensor("float32",
       Float32Array.from([0.667,1.0,0.8]),[3])
   };
-  return piperEnBase.session.run(feeds).then(function(out){
+  return base.session.run(feeds).then(function(out){
     var key=Object.keys(out)[0];
     return out[key].data; /* Float32Array, 22050 Hz */
   });
@@ -6537,8 +6553,9 @@ function loadEngine(job,loadSlice,onLabel){
      Sequential loading keeps the peak low; a warm engine skips
      straight through because every session is already in memory. */
   var baseModel=null;
+  var pLang=piperLangOf(job);
   var baseP=job.isItalian?loadItalianBase(dl("base"),cached("base"))
-    :job.isEnglish?loadPiperEnBase(dl("base"),cached("base"))
+    :pLang?loadPiperBase(pLang,dl("base"),cached("base"))
     :loadBaseModel(job.baseCode,dl("base"),cached("base"));
   return baseP.then(function(model){
     baseModel=model;
@@ -6570,7 +6587,7 @@ function runGenerate(job){
     return Promise.resolve();
   }
   var okChars=0;
-  var ready=engineReady(job.isItalian,job.baseCode,job.isEnglish);
+  var ready=engineReady(job.isItalian,job.baseCode,piperLangOf(job));
   /* Bar layout: loading slice only when the engine still has to
      load; a warm engine goes straight into making voice. Work is
      weighted per character: base voice 1x, clone conversion 2x. */
@@ -6589,7 +6606,7 @@ function runGenerate(job){
   return loadEngine(job,loadSlice).then(function(model){
     checkCancel(job.jobId);
     /* make sure the text is really in the selected language's script */
-    if(!job.isItalian&&!job.isEnglish&&model&&model.vocab){
+    if(!job.isItalian&&!piperLangOf(job)&&model&&model.vocab){
       var total=0,mapped=0,lower=job.text.toLowerCase();
       for(var i=0;i<lower.length;i++){
         var ch=lower[i];
@@ -6608,14 +6625,14 @@ function runGenerate(job){
       " — please wait, it is being made",
       1,segments.length,"generating");
 
-    var srcKey=job.isItalian?"italian":job.isEnglish?"piper-en":job.baseCode;
+    var srcKey=job.isItalian?"italian":piperLangOf(job)?"piper-"+piperLangOf(job):job.baseCode;
     var segIdx=0;
 
     function synthChunkBase(chunk,retried){
       var synthP=job.isItalian
         ? synthKokoro(chunk.ipa||"").then(function(p){ return {pcm:p,sr:24000}; })
-        : job.isEnglish
-        ? synthPiper(chunk.ipa||"").then(function(p){ return {pcm:p,sr:22050}; })
+        : piperLangOf(job)
+        ? synthPiper(chunk.ipa||"",piperLangOf(job)).then(function(p){ return {pcm:p,sr:22050}; })
         : synthMms(model,chunk.text).then(function(p){ return {pcm:p,sr:16000}; });
       return synthP.then(function(res){
         if(!res.pcm.length) throw new Error("empty");
@@ -6742,7 +6759,7 @@ function runGenerate(job){
                converter calls. Queue it and keep making the base
                voice meanwhile. */
             var batchTarget=(segIdx===0&&outList.length===0&&
-              segOkChars===0)?90:700;
+              segOkChars===0)?90:300;
             if(batchChars>=batchTarget) queueConvert();
           }).catch(function(err){
             if(err&&err.jvcCancelled) throw err;
@@ -6957,7 +6974,7 @@ function updateCloneLockUI(){
     $("cloneActivateBtn").textContent="Already bought? Log In / Sign Up";
     if(mode==="client"){
       $("cloneLockTitle").textContent="🔒 Log in to use Clone Voice";
-      $("cloneLockText").textContent="Log in with your Gmail and password in Text to Speech (first time: Sign Up with your activation code). Then you can add your clone and generate clone voices — up to 20 minutes at a time on Basic, up to 1 hour on Pro, 20 hours every month in both plans.";
+      $("cloneLockText").textContent="Log in with your Gmail and password in Text to Speech (first time: Sign Up with your activation code). Then you can add your clone and generate clone voices — one voice up to 1 hour at a time and 20 hours every month in both plans (Basic normal quality, Pro best/HD quality).";
       $("cloneBuyBtn").hidden=false; $("cloneActivateBtn").hidden=false;
     } else if(mode==="owner"){
       $("cloneLockTitle").textContent="🔒 Owner login required";
@@ -7162,6 +7179,8 @@ function mono22050(buffer){
 var KOKORO_BASE="https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/";
 var PIPER_EN_URL="https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/medium/en_US-ryan-medium.onnx";
 var PIPER_EN_CFG="https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/medium/en_US-ryan-medium.onnx.json";
+var PIPER_ES_URL="https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx";
+var PIPER_ES_CFG="https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx.json";
 var cloneWorker=null, cloneWorkerUrl=null, cloneJobSeq=0;
 var cloneJobHandlers={};   /* jobId -> {progress,part,done,error,result,prewarm} */
 var prewarmKey="", prewarmReadyKey="";
@@ -7250,6 +7269,7 @@ function killCloneWorker(){
 function cloneBaseModelUrl(entry){
   if(entry[3]==="it") return KOKORO_BASE+"onnx/model_quantized.onnx";
   if(entry[3]==="en") return PIPER_EN_URL;
+  if(entry[3]==="es") return PIPER_ES_URL;
   var code=cloneBaseCode(entry);
   var src=HD_SOURCES[code]||{
     base:"https://huggingface.co/Xenova/mms-tts-"+code+"/resolve/main/",
@@ -7261,7 +7281,7 @@ function prewarmCloneEngine(){
     if(cloneRunning||addBusy||!canGenerate()) return;
     var entry=LANGS[+$("genLang").value];
     if(!entry||!cloneLangSupported(entry)) return;
-    var key=entry[3]==="it"?"italian":entry[3]==="en"?"piper-en":cloneBaseCode(entry);
+    var key=entry[3]==="it"?"italian":(entry[3]==="en"||entry[3]==="es")?"piper-"+entry[3]:cloneBaseCode(entry);
     if(prewarmKey===key) return;
     Promise.all([
       modelSavedOnDevice(CLONE_ENCODER_URL),
@@ -7272,7 +7292,7 @@ function prewarmCloneEngine(){
       if(cloneRunning||addBusy||prewarmKey===key) return;
       prewarmKey=key;
       cloneWorkerJob(
-        {type:"prewarm",isItalian:entry[3]==="it",isEnglish:entry[3]==="en",
+        {type:"prewarm",isItalian:entry[3]==="it",isEnglish:entry[3]==="en",isSpanish:entry[3]==="es",
          baseCode:cloneBaseCode(entry),parts:0},
         {prewarm:function(ok){
           if(ok){
@@ -7501,6 +7521,10 @@ $("addCloneBtn").addEventListener("click",function(){
         ?"السلام علیکم، یہ میری کلون آواز ہے۔ سن کر بتائیں آواز ملتی ہے یا نہیں۔"
         :pvEntry[3]==="it"
         ?"Ciao, questa è la mia voce clonata. Ascolta se somiglia alla mia voce."
+        :pvEntry[3]==="es"
+        ?"Hola, esta es mi voz clonada. Escucha y dime si suena como mi voz."
+        :pvEntry[3]==="ru"
+        ?"Привет, это мой клонированный голос. Послушайте, похож ли он на мой голос."
         :"Hi, this is my clone voice. Listen and check — does it sound like me?";
       generateClone(clone,pvEntry,pvText,{preview:true});
     },600);
@@ -7672,7 +7696,7 @@ function ensureEspeakIt(){
   if(espeakItPromise) return espeakItPromise;
   var spellReady=window.Spellophone?Promise.resolve():loadScript(SPELL_CDN);
   espeakItPromise=spellReady.then(function(){
-    return window.Spellophone.createEspeak({cdn:"jsdelivr",languages:["it","en"]});
+    return window.Spellophone.createEspeak({cdn:"jsdelivr",languages:["it","en","es"]});
   }).then(function(es){ espeakIt=es; return es; })
   .catch(function(err){ espeakItPromise=null; throw err; });
   return espeakItPromise;
@@ -7680,6 +7704,9 @@ function ensureEspeakIt(){
 function englishIpa(text){
   var ipa=espeakIt.phonemes(text,{voice:"en-us"}).replace(/\n+/g," ").trim();
   return ipa.replace(/tʃ/g,"ʧ").replace(/dʒ/g,"ʤ");
+}
+function spanishIpa(text){
+  return espeakIt.phonemes(text,{voice:"es"}).replace(/\n+/g," ").trim();
 }
 function italianIpa(text){
   var ipa=espeakIt.phonemes(text,{voice:"it"}).replace(/\n+/g," ").trim();
@@ -7780,6 +7807,7 @@ function generateClone(clone,entry,text,resume){
   }
   var isItalian=entry[3]==="it";
   var isEnglish=entry[3]==="en";
+  var isSpanish=entry[3]==="es";
   var ctx={okChars:baseOkChars,totalChars:totalChars,finished:false,cancelTimer:null};
   if(libraryId&&window.JVC_LIBRARY)
     JVC_LIBRARY.saveJob(libraryId,jobState(startSeg),"generating");
@@ -7841,7 +7869,7 @@ function generateClone(clone,entry,text,resume){
     var jobId=cloneWorkerJob({
       type:"generate",
       segments:segments,totalChars:totalChars,text:text,
-      isItalian:isItalian,isEnglish:isEnglish,baseCode:cloneBaseCode(entry),
+      isItalian:isItalian,isEnglish:isEnglish,isSpanish:isSpanish,baseCode:cloneBaseCode(entry),
       entryName:entry[0],entryTl:entry[3],
       tgtEmb:clone.emb,rate:rate,pitch:pitch,parts:segments.length
     },{
@@ -7885,10 +7913,10 @@ function generateClone(clone,entry,text,resume){
     beginGeneration();
   });
   function beginGeneration(){
-  if(isItalian||isEnglish){
+  if(isItalian||isEnglish||isSpanish){
     /* phonemes per sentence on the page (fast), yielding between
        sentences so the bar keeps moving; heavy work is in worker */
-    cloneProg.label=isItalian?"Preparing Italian text…":"Preparing English text…";
+    cloneProg.label=isItalian?"Preparing Italian text…":isSpanish?"Preparing Spanish text…":"Preparing English text…";
     ensureEspeakIt().then(function(){
       var all=[];
       segments.forEach(function(seg){
@@ -7900,7 +7928,7 @@ function generateClone(clone,entry,text,resume){
         if(cloneCancel){ finish(false); return; }
         var end=Math.min(all.length,i+4);
         for(;i<end;i++){
-          try{ all[i].ipa=isItalian?italianIpa(all[i].text):englishIpa(all[i].text); }
+          try{ all[i].ipa=isItalian?italianIpa(all[i].text):isSpanish?spanishIpa(all[i].text):englishIpa(all[i].text); }
           catch(e){ all[i].ipa=""; }
         }
         cloneProg.target=Math.max(cloneProg.target,
@@ -8627,6 +8655,20 @@ window.addEventListener("online",function(){
     try{ reg.update(); }catch(e){}
   }).catch(function(){});
 
+  /* If the service worker already controls this page but the page
+     is not cross-origin isolated, the voice engine would run on ONE
+     thread and generation becomes many times slower. Reload once
+     (only while the user has not started anything) so the fast
+     multi-thread mode switches on. */
+  if(hadController&&!window.crossOriginIsolated){
+    var coiDone=false;
+    try{ coiDone=sessionStorage.getItem("jvc-coi-reload")==="1"; }catch(e){}
+    if(!coiDone&&!busy()){
+      try{ sessionStorage.setItem("jvc-coi-reload","1"); }catch(e){}
+      location.reload();
+      return;
+    }
+  }
   navigator.serviceWorker.addEventListener("controllerchange",function(){
     if(!hadController){
       /* First install just took control. If the page is not yet
@@ -8636,8 +8678,7 @@ window.addEventListener("online",function(){
       hadController=true;
       var reloaded=false;
       try{ reloaded=sessionStorage.getItem("jvc-coi-reload")==="1"; }catch(e){}
-      if(!window.crossOriginIsolated&&!reloaded&&!busy()&&
-         Date.now()-pageOpenedAt<20000){
+      if(!window.crossOriginIsolated&&!reloaded&&!busy()){
         try{ sessionStorage.setItem("jvc-coi-reload","1"); }catch(e){}
         location.reload();
       }
