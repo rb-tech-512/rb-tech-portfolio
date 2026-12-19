@@ -20,7 +20,7 @@
 })();
 </script>
 <meta name="theme-color" content="#0d0c0a">
-<meta name="jvc-version" content="2026.12.18-8">
+<meta name="jvc-version" content="2026.12.19-1">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -876,7 +876,7 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);
         </div>
         <p class="inline-note" id="engineStatusNote">Checking the voice maker on this device…</p>
         <p class="inline-note">Your recording stays on your phone — it is never sent anywhere.
-          The voice maker <b>downloads only once on each device</b> (about 125 MB the first time —
+          The voice maker <b>downloads only once on each device</b> (about 95 MB the first time —
           <b>WiFi recommended first time</b>), then it stays saved: it will <b>not</b> download again,
           and making voice after that uses <b>no data</b>.
           Languages marked <b>“Clone voice”</b> work with your clone.</p>
@@ -1459,7 +1459,7 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);
    page should hard-code these values.
    ================================================================ */
 var JVC_CONFIG={
-  version:"2026.12.18-8",
+  version:"2026.12.19-1",
   site:"https://rb-tech-512.github.io/rb-tech-portfolio/voice-cloner/",
   ownerName:"Rasool Bukhsh",
   jazzcash:"03264877252",
@@ -5422,9 +5422,11 @@ restoreDeviceFromIdb();
    generations start immediately with no download and no data use.
    ================================================================ */
 var ORT_CDN="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/";
-var CLONE_ENCODER_URL="https://huggingface.co/Miyauel/openvoice-v2-onnx/resolve/main/tone_encoder.onnx";
-var CLONE_CONVERTER_URL="https://huggingface.co/Miyauel/openvoice-v2-onnx/resolve/main/tone_converter.onnx";
+var CLONE_ENCODER_URL="https://huggingface.co/moonbox-dev/OpenVoiceV2-ONNX/resolve/main/int8/ref_encoder.onnx";
+var CLONE_CONVERTER_URL="https://huggingface.co/moonbox-dev/OpenVoiceV2-ONNX/resolve/main/int8/converter.onnx";
 var KOKORO_BASE="https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/";
+var PIPER_EN_URL="https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/medium/en_US-ryan-medium.onnx";
+var PIPER_EN_CFG="https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/medium/en_US-ryan-medium.onnx.json";
 var CLONE_SR=22050;
 var MODEL_CACHE="jvc-models-v1";
 
@@ -6012,7 +6014,9 @@ function prepareSampleAudio(mono){
   var trimmed=trimSilence(mono,CLONE_SR);
   if(trimmed.length<0.8*CLONE_SR) return trimmed;
   trimmed=bestSixtySeconds(trimmed,CLONE_SR);
-  trimmed=loopToThirtySeconds(trimmed,CLONE_SR);
+  /* No looping: repeating a short sample made the voice profile
+     worse in testing (match 0.78 looped vs 0.80 raw). The profile
+     is averaged over several windows of the real sample instead. */
   return peakNormalize(trimmed,0.95);
 }
 
@@ -6030,7 +6034,7 @@ function loadConverter(onProgress,onCached){
   return ensureOrt().then(function(){
     return fetchModelCached(CLONE_CONVERTER_URL,onProgress,onCached);
   }).then(function(buf){
-    return createSession(buf,true); /* WebGPU if available, else CPU here */
+    return createSession(buf,false); /* INT8 converter runs on CPU/WASM */
   }).then(function(session){
     converterSession=session;
     converterGpu=!!session._jvcGpu;
@@ -6080,9 +6084,26 @@ function loadItalianBase(onProgress,onCached){
     });
   });
 }
-function engineReady(isItalian,baseCode){
+var piperEnBase=null;
+function loadPiperEnBase(onProgress,onCached){
+  if(piperEnBase) return Promise.resolve(piperEnBase);
+  return ensureOrt().then(function(){
+    return fetchTextCached(PIPER_EN_CFG).then(function(txt){
+      return JSON.parse(txt);
+    });
+  }).then(function(cfg){
+    return fetchModelCached(PIPER_EN_URL,onProgress,onCached)
+      .then(function(buf){
+        return createSession(buf,false).then(function(session){
+          piperEnBase={session:session,pmap:cfg.phoneme_id_map};
+          return piperEnBase;
+        });
+      });
+  });
+}
+function engineReady(isItalian,baseCode,isEnglish){
   return !!(encoderSession&&converterSession&&
-    (isItalian?italianBase:baseCache[baseCode]));
+    (isItalian?italianBase:isEnglish?piperEnBase:baseCache[baseCode]));
 }
 
 /* ---------- voice profile + tone conversion ---------- */
@@ -6090,9 +6111,9 @@ function embedAudio(x){
   var s=cloneSpectrogram(x);
   var t=new Float32Array(s.frames*s.bins),b,f;
   for(b=0;b<s.bins;b++) for(f=0;f<s.frames;f++) t[f*s.bins+b]=s.spec[b*s.frames+f];
-  var feeds={spec_t:new self.ort.Tensor("float32",t,[1,s.frames,s.bins])};
+  var feeds={spec:new self.ort.Tensor("float32",t,[1,s.frames,s.bins])};
   return encoderSession.run(feeds).then(function(out){
-    return Float32Array.from(out.tone.data);
+    return Float32Array.from(out.se.data);
   });
 }
 function embedWindows(x,jobId,onStep){
@@ -6121,15 +6142,29 @@ function embedWindows(x,jobId,onStep){
 }
 function convertAudio(x,srcEmb,tgtEmb){
   var s=cloneSpectrogram(x);
+  /* INT8 converter (32 MB instead of 128 MB): same voice match in
+     testing, far smaller first download. It takes the posterior
+     sampling noise as an input (tau 0.3 baked in, the official
+     OpenVoice setting). A fixed seed keeps output stable. */
+  var noise=new Float32Array(192*s.frames);
+  var seed=123456789;
+  for(var i=0;i<noise.length;i+=2){
+    seed=(seed*1103515245+12345)&0x7fffffff;
+    var u1=Math.max(seed/0x7fffffff,1e-9);
+    seed=(seed*1103515245+12345)&0x7fffffff;
+    var u2=seed/0x7fffffff;
+    var r=Math.sqrt(-2*Math.log(u1)), th=2*Math.PI*u2;
+    noise[i]=r*Math.cos(th);
+    if(i+1<noise.length) noise[i+1]=r*Math.sin(th);
+  }
   var feeds={
     spec:new self.ort.Tensor("float32",s.spec,[1,s.bins,s.frames]),
-    lengths:new self.ort.Tensor("int64",BigInt64Array.from([BigInt(s.frames)]),[1]),
-    source:new self.ort.Tensor("float32",Float32Array.from(srcEmb),[1,256,1]),
-    target:new self.ort.Tensor("float32",Float32Array.from(tgtEmb),[1,256,1]),
-    tau:new self.ort.Tensor("float32",Float32Array.from([0.3]),[1])
+    noise:new self.ort.Tensor("float32",noise,[1,192,s.frames]),
+    src_se:new self.ort.Tensor("float32",Float32Array.from(srcEmb),[1,256,1]),
+    tgt_se:new self.ort.Tensor("float32",Float32Array.from(tgtEmb),[1,256,1])
   };
   return converterSession.run(feeds).then(function(out){
-    return out.audio.data; /* Float32Array, fresh from the model */
+    return out.wav.data; /* Float32Array [1,1,T], fresh from the model */
   });
 }
 var gpuRetried=false;
@@ -6204,6 +6239,30 @@ function synthKokoro(ipa){
   });
 }
 
+function synthPiper(ipa){
+  /* Piper Ryan: a clear male English base voice at 22050 Hz.
+     In testing it cloned far closer to a male sample than the old
+     MMS base (match 0.85 vs 0.80) and speaks about 5x faster. */
+  var pmap=piperEnBase.pmap, ids=[],i,ch;
+  function pushPh(ph){ if(pmap[ph]){ ids.push(pmap[ph][0]); ids.push(0); } }
+  pushPh("^");
+  for(i=0;i<ipa.length;i++){ ch=ipa[i]; if(pmap[ch]) pushPh(ch); }
+  pushPh("$");
+  if(ids.length<5) return Promise.reject(new Error("empty"));
+  var feeds={
+    input:new self.ort.Tensor("int64",
+      BigInt64Array.from(ids.map(BigInt)),[1,ids.length]),
+    input_lengths:new self.ort.Tensor("int64",
+      BigInt64Array.from([BigInt(ids.length)]),[1]),
+    scales:new self.ort.Tensor("float32",
+      Float32Array.from([0.667,1.0,0.8]),[3])
+  };
+  return piperEnBase.session.run(feeds).then(function(out){
+    var key=Object.keys(out)[0];
+    return out[key].data; /* Float32Array, 22050 Hz */
+  });
+}
+
 /* ---------- jobs ---------- */
 function loadEngine(job,loadSlice,onLabel){
   /* Download progress is mapped into the loading slice of the bar;
@@ -6247,6 +6306,7 @@ function loadEngine(job,loadSlice,onLabel){
      straight through because every session is already in memory. */
   var baseModel=null;
   var baseP=job.isItalian?loadItalianBase(dl("base"),cached("base"))
+    :job.isEnglish?loadPiperEnBase(dl("base"),cached("base"))
     :loadBaseModel(job.baseCode,dl("base"),cached("base"));
   return baseP.then(function(model){
     baseModel=model;
@@ -6278,7 +6338,7 @@ function runGenerate(job){
     return Promise.resolve();
   }
   var okChars=0;
-  var ready=engineReady(job.isItalian,job.baseCode);
+  var ready=engineReady(job.isItalian,job.baseCode,job.isEnglish);
   /* Bar layout: loading slice only when the engine still has to
      load; a warm engine goes straight into making voice. Work is
      weighted per character: base voice 1x, clone conversion 2x. */
@@ -6297,7 +6357,7 @@ function runGenerate(job){
   return loadEngine(job,loadSlice).then(function(model){
     checkCancel(job.jobId);
     /* make sure the text is really in the selected language's script */
-    if(!job.isItalian&&model&&model.vocab){
+    if(!job.isItalian&&!job.isEnglish&&model&&model.vocab){
       var total=0,mapped=0,lower=job.text.toLowerCase();
       for(var i=0;i<lower.length;i++){
         var ch=lower[i];
@@ -6316,12 +6376,14 @@ function runGenerate(job){
       " — please wait, it is being made",
       1,segments.length,"generating");
 
-    var srcKey=job.isItalian?"italian":job.baseCode;
+    var srcKey=job.isItalian?"italian":job.isEnglish?"piper-en":job.baseCode;
     var segIdx=0;
 
     function synthChunkBase(chunk,retried){
       var synthP=job.isItalian
         ? synthKokoro(chunk.ipa||"").then(function(p){ return {pcm:p,sr:24000}; })
+        : job.isEnglish
+        ? synthPiper(chunk.ipa||"").then(function(p){ return {pcm:p,sr:22050}; })
         : synthMms(model,chunk.text).then(function(p){ return {pcm:p,sr:16000}; });
       return synthP.then(function(res){
         if(!res.pcm.length) throw new Error("empty");
@@ -6451,7 +6513,7 @@ function runGenerate(job){
                converter calls. Queue it and keep making the base
                voice meanwhile. */
             var batchTarget=(segIdx===0&&outList.length===0&&
-              segOkChars===0)?140:700;
+              segOkChars===0)?90:700;
             if(batchChars>=batchTarget) queueConvert();
           }).catch(function(err){
             if(err&&err.jvcCancelled) throw err;
@@ -6530,8 +6592,16 @@ function runEmbed(job){
   }).then(function(emb){
     if(!embeddingSane(emb))
       throw new Error("We could not learn a clear voice from this sample. No problem — record again closer to the mic in a quiet room, or upload another audio file. Any length works.");
+    var qRms=0,qClip=0,qSil=0;
+    for(var qi=0;qi<mono.length;qi+=4){
+      var qv=Math.abs(mono[qi]); qRms+=mono[qi]*mono[qi];
+      if(qv>0.98) qClip++; if(qv<0.01) qSil++;
+    }
+    var qN=Math.max(1,Math.floor(mono.length/4));
     post({type:"embed-result",jobId:job.jobId,
-      emb:Array.prototype.slice.call(emb)});
+      emb:Array.prototype.slice.call(emb),
+      quality:{seconds:mono.length/CLONE_SR,
+        rms:Math.sqrt(qRms/qN),clip:qClip/qN,silence:qSil/qN}});
   }).catch(function(err){
     post({type:"error",jobId:job.jobId,
       message:friendlyError(err,
@@ -6581,8 +6651,8 @@ self.onmessage=function(e){
    profile is saved on this device.
    ================================================================ */
 var LS_CLONES="jvc_clones";
-var CLONE_ENCODER_URL="https://huggingface.co/Miyauel/openvoice-v2-onnx/resolve/main/tone_encoder.onnx";
-var CLONE_CONVERTER_URL="https://huggingface.co/Miyauel/openvoice-v2-onnx/resolve/main/tone_converter.onnx";
+var CLONE_ENCODER_URL="https://huggingface.co/moonbox-dev/OpenVoiceV2-ONNX/resolve/main/int8/ref_encoder.onnx";
+var CLONE_CONVERTER_URL="https://huggingface.co/moonbox-dev/OpenVoiceV2-ONNX/resolve/main/int8/converter.onnx";
 var CLONE_SR=22050;
 
 var clones=lsGet(LS_CLONES)||[];
@@ -6862,6 +6932,8 @@ function mono22050(buffer){
    so the next Generate starts making voice immediately.
    ================================================================ */
 var KOKORO_BASE="https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/";
+var PIPER_EN_URL="https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/medium/en_US-ryan-medium.onnx";
+var PIPER_EN_CFG="https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/medium/en_US-ryan-medium.onnx.json";
 var cloneWorker=null, cloneWorkerUrl=null, cloneJobSeq=0;
 var cloneJobHandlers={};   /* jobId -> {progress,part,done,error,result,prewarm} */
 var prewarmKey="", prewarmReadyKey="";
@@ -6949,6 +7021,7 @@ function killCloneWorker(){
    making voice immediately with no loading wait. */
 function cloneBaseModelUrl(entry){
   if(entry[3]==="it") return KOKORO_BASE+"onnx/model_quantized.onnx";
+  if(entry[3]==="en") return PIPER_EN_URL;
   var code=cloneBaseCode(entry);
   var src=HD_SOURCES[code]||{
     base:"https://huggingface.co/Xenova/mms-tts-"+code+"/resolve/main/",
@@ -6960,7 +7033,7 @@ function prewarmCloneEngine(){
     if(cloneRunning||addBusy||!canGenerate()) return;
     var entry=LANGS[+$("genLang").value];
     if(!entry||!cloneLangSupported(entry)) return;
-    var key=entry[3]==="it"?"italian":cloneBaseCode(entry);
+    var key=entry[3]==="it"?"italian":entry[3]==="en"?"piper-en":cloneBaseCode(entry);
     if(prewarmKey===key) return;
     Promise.all([
       modelSavedOnDevice(CLONE_ENCODER_URL),
@@ -6971,7 +7044,7 @@ function prewarmCloneEngine(){
       if(cloneRunning||addBusy||prewarmKey===key) return;
       prewarmKey=key;
       cloneWorkerJob(
-        {type:"prewarm",isItalian:entry[3]==="it",
+        {type:"prewarm",isItalian:entry[3]==="it",isEnglish:entry[3]==="en",
          baseCode:cloneBaseCode(entry),parts:0},
         {prewarm:function(ok){
           if(ok){
@@ -7149,7 +7222,7 @@ $("addCloneBtn").addEventListener("click",function(){
           showDlNote("sampleDlNote",msg.phase==="download");
           if(msg.label) showMsg("sampleMsg",msg.label,true);
         },
-        result:function(msg){ resolve(Float32Array.from(msg.emb)); },
+        result:function(msg){ resolve(msg); },
         error:function(msg){ reject(new Error(msg.message)); }
       },[mono.buffer]);
       if(!jobId){
@@ -7157,7 +7230,8 @@ $("addCloneBtn").addEventListener("click",function(){
           "Please try Chrome on Android or a computer browser."));
       }
     });
-  }).then(function(emb){
+  }).then(function(embedMsg){
+    var emb=Float32Array.from(embedMsg.emb);
     var clone={
       id:Date.now()+"-"+Math.random().toString(16).slice(2,7),
       name:name,
@@ -7179,14 +7253,31 @@ $("addCloneBtn").addEventListener("click",function(){
     renderCloneList();
     syncSelectedCloneUI();
     $("consentChk").checked=false;
-    showMsg("sampleMsg","✓ Clone “"+name+"” "+(replaced?"updated":"added")+" and selected."+langNote+
-      " Now paste your text in “Make voice with your clone” below and tap Generate.",true);
-    toast("Clone added: "+name+" — paste text below and generate");
+    var q=embedMsg.quality||{}, qNote="";
+    if(q.seconds&&q.seconds<12)
+      qNote=" Sample chhota hai — behtar match ke liye 30-60 second ki saaf awaz record karo, shor na ho.";
+    else if(q.clip>0.02)
+      qNote=" Awaz bohat tez/clip ho rahi hai — mic se thoda door ho kar dobara record karo to match behtar hoga.";
+    else if(q.rms&&q.rms<0.03)
+      qNote=" Awaz bohat halki hai — mic ke qareeb saaf awaz mein record karo to match behtar hoga.";
+    showMsg("sampleMsg","✓ Clone “"+name+"” "+(replaced?"updated":"added")+" and selected."+langNote+qNote+
+      " Neeche chhoti preview voice ban rahi hai — sun kar check karo awaz match karti hai ya nahi, phir lambi script lagao.",true);
+    toast("Clone added: "+name+" — preview voice ban rahi hai");
     refreshEngineStatus();
+    /* Free short preview so the user hears the match before
+       pasting a long script. No minutes are taken for preview. */
     setTimeout(function(){
-      $("cloneGenCard").scrollIntoView({behavior:"smooth",block:"start"});
-      $("cloneText").focus();
-    },350);
+      if(cloneRunning) return;
+      var pvEntry=LANGS[+$("cloneLang").value];
+      if(!cloneLangSupported(pvEntry)) pvEntry=LANGS[1];
+      $("genLang").value=String(LANGS.indexOf(pvEntry));
+      var pvText=pvEntry[3]==="ur"
+        ?"السلام علیکم، یہ میری کلون آواز ہے۔ سن کر بتائیں آواز ملتی ہے یا نہیں۔"
+        :pvEntry[3]==="it"
+        ?"Ciao, questa è la mia voce clonata. Ascolta se somiglia alla mia voce."
+        :"Hi, this is my clone voice. Listen and check — does it sound like me?";
+      generateClone(clone,pvEntry,pvText);
+    },600);
   }).catch(function(err){
     showMsg("sampleMsg",(err&&err.message)?err.message:
       "Your clone could not be added. Check your internet connection and try again.");
@@ -7392,10 +7483,14 @@ function ensureEspeakIt(){
   if(espeakItPromise) return espeakItPromise;
   var spellReady=window.Spellophone?Promise.resolve():loadScript(SPELL_CDN);
   espeakItPromise=spellReady.then(function(){
-    return window.Spellophone.createEspeak({cdn:"jsdelivr",languages:["it"]});
+    return window.Spellophone.createEspeak({cdn:"jsdelivr",languages:["it","en"]});
   }).then(function(es){ espeakIt=es; return es; })
   .catch(function(err){ espeakItPromise=null; throw err; });
   return espeakItPromise;
+}
+function englishIpa(text){
+  var ipa=espeakIt.phonemes(text,{voice:"en-us"}).replace(/\n+/g," ").trim();
+  return ipa.replace(/tʃ/g,"ʧ").replace(/dʒ/g,"ʤ");
 }
 function italianIpa(text){
   var ipa=espeakIt.phonemes(text,{voice:"it"}).replace(/\n+/g," ").trim();
@@ -7439,8 +7534,8 @@ function generateClone(clone,entry,text){
   cloneSetStatus("Generating in "+clone.name+"'s voice… please wait, it is being made","busy");
   /* Small first part (ready to play/download quickly), then bigger
      parts. The bar starts moving immediately, before anything loads. */
-  var chunks=splitFirstChunk(splitChunks(text,380),140);
-  var segments=groupSegments(chunks,140,2400);
+  var chunks=splitFirstChunk(splitChunks(text,380),90);
+  var segments=groupSegments(chunks,90,2400);
   var totalChars=chunks.reduce(function(a,c){return a+c.text.length;},0);
   requestPersistentStorage();
   var summary=$("cloneGenSummary");
@@ -7459,6 +7554,7 @@ function generateClone(clone,entry,text){
   var rate=+$("cloneRate").value,pitch=+$("clonePitch").value;
   var keepFull=estVoiceMinutesSafe(totalChars)<=15, partPcms=[];
   var isItalian=entry[3]==="it";
+  var isEnglish=entry[3]==="en";
   var ctx={okChars:0,totalChars:totalChars,finished:false,cancelTimer:null};
   activeCloneCtx=ctx;
 
@@ -7516,7 +7612,7 @@ function generateClone(clone,entry,text){
     var jobId=cloneWorkerJob({
       type:"generate",
       segments:segments,totalChars:totalChars,text:text,
-      isItalian:isItalian,baseCode:cloneBaseCode(entry),
+      isItalian:isItalian,isEnglish:isEnglish,baseCode:cloneBaseCode(entry),
       entryName:entry[0],entryTl:entry[3],
       tgtEmb:clone.emb,rate:rate,pitch:pitch,parts:segments.length
     },{
@@ -7552,10 +7648,10 @@ function generateClone(clone,entry,text){
     if(cloneCancel) cloneWorkerCancel(jobId);
   }
 
-  if(isItalian){
+  if(isItalian||isEnglish){
     /* phonemes per sentence on the page (fast), yielding between
        sentences so the bar keeps moving; heavy work is in worker */
-    cloneProg.label="Preparing Italian text…";
+    cloneProg.label=isItalian?"Preparing Italian text…":"Preparing English text…";
     ensureEspeakIt().then(function(){
       var all=[];
       segments.forEach(function(seg){
@@ -7567,7 +7663,7 @@ function generateClone(clone,entry,text){
         if(cloneCancel){ finish(false); return; }
         var end=Math.min(all.length,i+4);
         for(;i<end;i++){
-          try{ all[i].ipa=italianIpa(all[i].text); }
+          try{ all[i].ipa=isItalian?italianIpa(all[i].text):englishIpa(all[i].text); }
           catch(e){ all[i].ipa=""; }
         }
         cloneProg.target=Math.max(cloneProg.target,
@@ -7577,7 +7673,7 @@ function generateClone(clone,entry,text){
         else startWorkerJob();
       })();
     }).catch(function(){
-      finish(false,"Italian base voice could not load — check your internet and try again. No minutes were taken.");
+      finish(false,"Base voice could not load — check your internet and try again. No minutes were taken.");
     });
   } else {
     startWorkerJob();

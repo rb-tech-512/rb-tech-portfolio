@@ -6,7 +6,7 @@
 // reloads once (when the user is not busy) to pick it up.
 // Adds cross-origin isolation headers so the voice engine can use
 // multiple WASM threads. Never deletes the saved voice-maker cache.
-const PAGE_CACHE = "jvc-page-v9";
+const PAGE_CACHE = "jvc-page-v10";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
