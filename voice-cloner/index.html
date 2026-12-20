@@ -20,7 +20,7 @@
 })();
 </script>
 <meta name="theme-color" content="#0d0c0a">
-<meta name="jvc-version" content="2026.12.19-3">
+<meta name="jvc-version" content="2026.12.20-1">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -927,6 +927,7 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);
         <p class="inline-note" id="cloneUsageLine" hidden></p>
         <div id="cloneLimitMsg"></div>
         <div class="generate-bar">
+          <div id="langWarn" class="inline-note" hidden style="border:1px solid var(--amber,#f5b301);border-radius:12px;padding:12px;margin:10px 0"></div>
           <button type="button" class="btn btn-black" id="cloneGenBtn">▶&nbsp; Generate in My Clone Voice</button>
         </div>
         <p class="inline-note">Long text is made carefully so the voice never cuts.
@@ -1292,6 +1293,17 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);
           </div>
         </section>
 
+        <section class="card panel-box" id="providerCard">
+          <h2>⚡ Free Voice Providers (VIP quality)</h2>
+          <p class="sub">Apni free API keys yahan lagao — sirf is device par save hoti hain, kisi client ko nahi jati.
+            Clone voice pehle <b>Fish Audio</b> se, phir <b>Free.ai</b> se banegi; dono na hon to website ka apna engine chalega.
+            Aik provider ki limit khatam ho to doosra khud chal jayega. Har provider sirf apni asal free limit mein chalega.</p>
+          <div id="providerList"></div>
+          <p class="inline-note" id="providerNote">Fish Audio: fish.audio par free account banao, API key bana kar yahan lagao (s3-pro-free model, fair-use limit, Spanish native quality).
+            Free.ai: free.ai par free account (30,000 tokens/day), API key yahan lagao.
+            The Free Engine / Cartesia / ElevenLabs / Google / Azure clone nahi dete free mein — woh sirf Text to Speech ke liye hain, is liye clone mein istemal nahi honge.</p>
+        </section>
+
         <section class="card panel-box" id="installCard">
           <h2>📱 Install the Owner App</h2>
           <p class="sub" id="installText">Install this owner app on your phone's home screen as the
@@ -1483,7 +1495,7 @@ footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);
    page should hard-code these values.
    ================================================================ */
 var JVC_CONFIG={
-  version:"2026.12.19-4",
+  version:"2026.12.20-1",
   site:"https://rb-tech-512.github.io/rb-tech-portfolio/voice-cloner/",
   ownerName:"Rasool Bukhsh",
   jazzcash:"03264877252",
@@ -2763,6 +2775,10 @@ function renderHdProgress(){
   $("progLeft").textContent=left;
   var right=pct.toFixed(1)+"%";
   if(p.started) right+=" · "+fmtClock((Date.now()-p.started)/1000)+" passed";
+  if(p.totalChars){
+    var madeSec=estSeconds(p.madeChars||0,1), totalSec=estSeconds(p.totalChars,1);
+    right+=" · voice ready "+fmtTime(madeSec)+" / about "+fmtTime(totalSec);
+  }
   if(p.active){
     var eta=(p.eta!=null&&isFinite(p.eta))?p.eta
       :estMakeSeconds(p.totalChars,"tts")+5;
@@ -6275,7 +6291,7 @@ function loadConverter(onProgress,onCached){
   return ensureOrt().then(function(){
     return fetchModelCached(CLONE_CONVERTER_URL,onProgress,onCached);
   }).then(function(buf){
-    return createSession(buf,false); /* INT8 converter runs on CPU/WASM */
+    return createSession(buf,true); /* GPU first for speed; quality gate catches buzz and falls back to CPU */
   }).then(function(session){
     converterSession=session;
     converterGpu=!!session._jvcGpu;
@@ -7315,7 +7331,7 @@ function prewarmCloneEngine(){
    "it is being made" even during one long part. */
 var cloneProg={timer:null,display:0,target:0,cap:0,label:"",
   part:0,parts:0,started:0,genStarted:0,genStartFrac:0,eta:null,active:false,
-  totalChars:0,phase:"",dlGot:0,dlTotal:0,dlStarted:0};
+  totalChars:0,madeChars:0,phase:"",dlGot:0,dlTotal:0,dlStarted:0};
 function renderCloneProgress(){
   var p=cloneProg;
   var pct=Math.max(0,Math.min(100,p.display));
@@ -7339,7 +7355,7 @@ function startCloneProgress(parts,totalChars){
   cloneProg={timer:null,display:0.4,target:0.4,cap:2,label:"Starting…",
     part:1,parts:parts||0,started:Date.now(),genStarted:0,
     genStartFrac:0,eta:estMakeSeconds(totalChars||0,"clone")+5,active:true,
-    totalChars:totalChars||0,phase:"loading",dlGot:0,dlTotal:0,dlStarted:0};
+    totalChars:totalChars||0,madeChars:0,phase:"loading",dlGot:0,dlTotal:0,dlStarted:0};
   $("cloneProgWrap").classList.add("working");
   renderCloneProgress();
   cloneProg.timer=setInterval(function(){
@@ -7370,6 +7386,13 @@ function startCloneProgress(parts,totalChars){
       if(dlElapsed>1&&p.dlGot>0){
         var dlRate=p.dlGot/dlElapsed; /* bytes/sec, measured */
         eta=(p.dlTotal-p.dlGot)/dlRate+estTotal;
+      }
+    }
+    if(eta==null&&p.genStarted&&(p.madeChars||0)>40&&p.totalChars>(p.madeChars||0)){
+      var genElapsed=(Date.now()-p.genStarted)/1000;
+      if(genElapsed>3){
+        var charRate=p.madeChars/genElapsed;
+        if(charRate>0) eta=(p.totalChars-p.madeChars)/charRate;
       }
     }
     if(eta==null&&p.genStarted&&p.target/100>p.genStartFrac+0.01&&p.target<100){
@@ -7462,6 +7485,8 @@ $("addCloneBtn").addEventListener("click",function(){
   btn.disabled=true; btn.textContent="Adding your clone…";
   showMsg("sampleMsg","Preparing your voice profile…",true);
   mono22050(sampleBuffer).then(function(mono){
+    window.__jvcLastSampleWav=null;
+    try{ window.__jvcLastSampleWav=sampleWavBase64(mono,CLONE_SR); }catch(e){}
     return new Promise(function(resolve,reject){
       var jobId=cloneWorkerJob({type:"embed",mono:mono},{
         progress:function(msg){
@@ -7483,6 +7508,8 @@ $("addCloneBtn").addEventListener("click",function(){
       name:name,
       lang:+$("cloneLang").value,
       emb:Array.prototype.map.call(emb,function(v){return Math.round(v*1e6)/1e6;}),
+      sampleWav:window.__jvcLastSampleWav||null,
+      sampleText:"",
       created:Date.now()
     };
     /* Same name again = update that clone, do not pile up copies */
@@ -7714,6 +7741,199 @@ function italianIpa(text){
             .replace(/ts/g,"ʦ").replace(/dz/g,"ʣ");
 }
 
+/* ================================================================
+   Language guard + free multi-provider clone route.
+   Screenshot lesson: Spanish text generated with English selected
+   sounds like gibberish. Detect the text language, warn, and never
+   generate in the wrong language. Clone-add language and generate
+   language stay in sync so there is one clear choice.
+   Providers: each with the owner's own free key, inside its real
+   free limit. Fish Audio (s3-pro-free) first for clone quality,
+   then Free.ai clone, then this website's own in-browser engine.
+   ================================================================ */
+function detectTextLang(text){
+  var t=" "+String(text||"").toLowerCase().replace(/[^a-zà-ÿ\u0400-\u04FF\u0600-\u06FF\u0900-\u097F ]+/g," ")+" ";
+  if(/[\u0600-\u06FF]/.test(text)) return /[ٹڈڑےھ]/.test(text)?"ur":"ar";
+  if(/[\u0900-\u097F]/.test(text)) return "hi";
+  if(/[\u0400-\u04FF]/.test(text)) return "ru";
+  var sets={
+    es:[" el "," la "," los "," las "," de "," que "," una "," un "," con "," por "," para "," esta "," este "," historia "," joven "," pueblo "," nunca "," trabajo "," sueños "," hola "," gracias "," mañana "," también "," porque "," cuando "," donde "," muy "," más "," pero "," como "," su "," se "," en "," y "],
+    en:[" the "," and "," of "," to "," a "," in "," is "," was "," he "," she "," they "," with "," for "," this "," that "," story "," young "," never "," work "," dreams "," hello "," thank "," morning "," because "," when "," where "],
+    it:[" il "," lo "," gli "," delle "," che "," una "," con "," per "," questa "," storia "," giovane "," mai "," lavoro "," sogni "," ciao "," grazie "," mattina "," perché "," quando "," dove "],
+    fr:[" le "," les "," des "," une "," est "," dans "," qui "," pour "," cette "," histoire "," jeune "," jamais "," travail "," rêves "," bonjour "," merci "],
+    de:[" der "," die "," das "," und "," ist "," ein "," eine "," mit "," für "," diese "," geschichte "," junge "," nie "," arbeit "," träume "," hallo "," danke "],
+    pt:[" o "," a "," os "," as "," de "," que "," uma "," com "," para "," esta "," história "," jovem "," nunca "," trabalho "," sonhos "," olá "," obrigado "]
+  };
+  var best=null,bestScore=0;
+  Object.keys(sets).forEach(function(code){
+    var score=0;
+    sets[code].forEach(function(w){ if(t.indexOf(w)>=0) score++; });
+    if(code==="es"&&/[áéíóúñ¡¿]/.test(text)) score+=2;
+    if(score>bestScore){ bestScore=score; best=code; }
+  });
+  return bestScore>=3?best:null;
+}
+function langEntryByCode(code){
+  for(var i=0;i<LANGS.length;i++) if(LANGS[i][3]===code) return LANGS[i];
+  return null;
+}
+function syncCloneLangs(fromId){
+  var a=$(fromId), other=$(fromId==="cloneLang"?"genLang":"cloneLang");
+  if(a&&other&&other.value!==a.value) other.value=a.value;
+  refreshCloneLangNotes();
+}
+$("cloneLang").addEventListener("change",function(){ syncCloneLangs("cloneLang"); });
+$("genLang").addEventListener("change",function(){ syncCloneLangs("genLang"); });
+
+var LS_PROVIDERS="jvc_providers", LS_PROVIDER_USAGE="jvc_provider_usage";
+var PROVIDERS=[
+  {id:"fish",name:"Fish Audio (s3-pro-free)",clone:true,limit:"Fair-use free, Spanish native quality",signup:"fish.audio"},
+  {id:"freeai",name:"Free.ai Clone",clone:true,limit:"30,000 tokens/day free account (~5,900 chars/day)",signup:"free.ai"},
+  {id:"tfe",name:"The Free Engine",clone:false,limit:"5,000 chars/day, 1 clone/account, TTS only here",signup:"thefreeengine.site"},
+  {id:"cartesia",name:"Cartesia",clone:false,limit:"20,000 credits/month free, clone+commercial paid",signup:"cartesia.ai"},
+  {id:"eleven",name:"ElevenLabs",clone:false,limit:"10,000 credits/month free, clone+commercial paid",signup:"elevenlabs.io"},
+  {id:"google",name:"Google Cloud TTS",clone:false,limit:"4M WaveNet chars/month free, billing account chahiye",signup:"cloud.google.com"},
+  {id:"azure",name:"Azure Speech",clone:false,limit:"500,000 neural chars/month free (F0)",signup:"azure.microsoft.com"}
+];
+function providerKeys(){
+  try{ return JSON.parse(localStorage.getItem(LS_PROVIDERS)||"{}")||{}; }catch(e){ return {}; }
+}
+function providerUsage(){
+  try{ return JSON.parse(localStorage.getItem(LS_PROVIDER_USAGE)||"{}")||{}; }catch(e){ return {}; }
+}
+function recordProviderUse(id,chars){
+  var u=providerUsage(), now=new Date();
+  var month=now.getFullYear()+"-"+(now.getMonth()+1), day=month+"-"+now.getDate();
+  if(!u[id]||u[id].month!==month) u[id]={month:month,chars:0,day:day,dayChars:0};
+  if(u[id].day!==day){ u[id].day=day; u[id].dayChars=0; }
+  u[id].chars+=chars; u[id].dayChars+=chars; u[id].last=Date.now();
+  try{ localStorage.setItem(LS_PROVIDER_USAGE,JSON.stringify(u)); }catch(e){}
+  renderProviders();
+}
+function renderProviders(){
+  var box=$("providerList"); if(!box) return;
+  var keys=providerKeys(), usage=providerUsage();
+  box.innerHTML=PROVIDERS.map(function(p){
+    var u=usage[p.id]||{chars:0,dayChars:0};
+    var has=!!(keys[p.id]&&keys[p.id].key);
+    return "<div class='share-row' style='margin-bottom:10px'>"+
+      "<div class='sr-title'>"+esc(p.name)+" <span class='pill "+(has?"on":"")+"'>"+
+      (has?"Key saved ✓":"No key")+"</span>"+(p.clone?" <span class='pill on'>Clone</span>":" <span class='pill'>TTS only</span>")+"</div>"+
+      "<p class='sr-desc'>"+esc(p.limit)+" · Account: "+esc(p.signup)+
+      " · Is device par istemal: aaj "+(u.dayChars||0)+" chars, is mahine "+(u.chars||0)+" chars</p>"+
+      "<div class='form-grid' style='align-items:end'>"+
+      "<input type='password' id='provKey_"+p.id+"' placeholder='"+(has?"Key saved — nayi key lagane ke liye paste karo":"API key paste karo")+"' autocomplete='off'>"+
+      "<button type='button' class='btn btn-black' data-prov-save='"+p.id+"'>Save Key</button></div></div>";
+  }).join("");
+  box.querySelectorAll("[data-prov-save]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var id=btn.getAttribute("data-prov-save");
+      var input=$("provKey_"+id), val=input.value.trim();
+      var keys2=providerKeys();
+      if(val) keys2[id]={key:val,saved:Date.now()};
+      else delete keys2[id];
+      try{ localStorage.setItem(LS_PROVIDERS,JSON.stringify(keys2)); }catch(e){}
+      toast(val?"Key saved — sirf is device par":"Key hata di");
+      renderProviders();
+    });
+  });
+}
+renderProviders();
+
+/* Clone sample (short WAV) saved on this device so provider clone
+   APIs can use the same sample. Never sent anywhere except the
+   provider the owner connected, when generating. */
+function sampleWavBase64(mono,sr){
+  var n=Math.min(mono.length,25*sr);
+  var buf=new ArrayBuffer(44+n*2), v=new DataView(buf);
+  function wstr(o,s){ for(var i=0;i<s.length;i++) v.setUint8(o+i,s.charCodeAt(i)); }
+  wstr(0,"RIFF"); v.setUint32(4,36+n*2,true); wstr(8,"WAVEfmt ");
+  v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,sr,true); v.setUint32(28,sr*2,true);
+  v.setUint16(32,2,true); v.setUint16(34,16,true);
+  wstr(36,"data"); v.setUint32(40,n*2,true);
+  for(var i=0;i<n;i++){
+    var x=Math.max(-1,Math.min(1,mono[i]));
+    v.setInt16(44+i*2,x*32767,true);
+  }
+  var bytes=new Uint8Array(buf), bin="";
+  for(var j=0;j<bytes.length;j+=8192)
+    bin+=String.fromCharCode.apply(null,bytes.subarray(j,j+8192));
+  return btoa(bin);
+}
+function base64ToBytes(b64){
+  var bin=atob(b64), out=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i);
+  return out;
+}
+function decodeAudioToPcm(arrayBuffer){
+  var OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  var ctx=new OC(1,CLONE_SR,CLONE_SR);
+  return ctx.decodeAudioData(arrayBuffer).then(function(buf){
+    return mono22050(buf);
+  });
+}
+/* Try provider clone APIs in quality order. Resolves Float32Array
+   PCM at CLONE_SR, or null when no provider is connected/works —
+   then the in-browser engine makes the voice as before. */
+function providerCloneVoice(clone,entry,text,onStatus){
+  var keys=providerKeys();
+  if(!clone||!clone.sampleWav) return Promise.resolve(null);
+  var chunks=splitChunks(text,900);
+  function fish(){
+    if(!(keys.fish&&keys.fish.key)) return Promise.reject(new Error("no fish key"));
+    if(onStatus) onStatus("Fish Audio se VIP clone voice ban rahi hai…");
+    var seq=Promise.resolve(), parts=[];
+    chunks.forEach(function(c){
+      seq=seq.then(function(){
+        return fetch("https://api.fish.audio/v1/tts",{
+          method:"POST",
+          headers:{"Authorization":"Bearer "+keys.fish.key,
+            "Content-Type":"application/json","model":"s3-pro-free"},
+          body:JSON.stringify({text:c.text,format:"wav",
+            references:[{audio:clone.sampleWav,text:clone.sampleText||""}]})
+        }).then(function(r){
+          if(!r.ok) throw new Error("fish "+r.status);
+          return r.arrayBuffer();
+        }).then(decodeAudioToPcm).then(function(pcm){
+          parts.push(pcm); recordProviderUse("fish",c.text.length);
+        });
+      });
+    });
+    return seq.then(function(){ return joinChunks(parts,CLONE_SR,parts.map(function(){return false;})); });
+  }
+  function freeai(){
+    if(!(keys.freeai&&keys.freeai.key)) return Promise.reject(new Error("no freeai key"));
+    if(onStatus) onStatus("Free.ai se clone voice ban rahi hai…");
+    var seq=Promise.resolve(), parts=[];
+    chunks.forEach(function(c){
+      seq=seq.then(function(){
+        return fetch("https://api.free.ai/v1/tts/clone/",{
+          method:"POST",
+          headers:{"Authorization":"Bearer "+keys.freeai.key,
+            "Content-Type":"application/json"},
+          body:JSON.stringify({text:c.text,reference_audio:clone.sampleWav,
+            language:entry[3],format:"wav"})
+        }).then(function(r){
+          if(!r.ok) throw new Error("freeai "+r.status);
+          var ct=r.headers.get("content-type")||"";
+          if(ct.indexOf("json")>=0) return r.json().then(function(j){
+            var url=j.url||j.audio_url||(j.data&&j.data.url);
+            if(!url) throw new Error("freeai no audio");
+            return fetch(url).then(function(r2){ return r2.arrayBuffer(); });
+          });
+          return r.arrayBuffer();
+        }).then(decodeAudioToPcm).then(function(pcm){
+          parts.push(pcm); recordProviderUse("freeai",c.text.length);
+        });
+      });
+    });
+    return seq.then(function(){ return joinChunks(parts,CLONE_SR,parts.map(function(){return false;})); });
+  }
+  return fish().catch(function(){ return freeai(); })
+    .catch(function(){ return null; });
+}
+
 /* ---------- generate in clone voice (worker; part by part) ---------- */
 $("cloneGenBtn").addEventListener("click",function(){
   if(cloneRunning){ toast("Clone voice is already generating…"); return; }
@@ -7732,6 +7952,35 @@ $("cloneGenBtn").addEventListener("click",function(){
   }
   var text=$("cloneText").value.trim();
   if(!text){ toast("Paste some text first"); $("cloneText").focus(); return; }
+  /* Language guard: Spanish text with English selected makes
+     gibberish. Detect, warn, one tap fixes it — wrong-language
+     generation never starts. */
+  var detected=detectTextLang(text);
+  var warn=$("langWarn");
+  if(detected&&detected!==entry[3]){
+    var detEntry=langEntryByCode(detected);
+    if(detEntry&&cloneLangSupported(detEntry)){
+      warn.hidden=false;
+      warn.innerHTML="<b>⚠ Language mismatch:</b> your text looks like <b>"+
+        esc(detEntry[0])+"</b> but <b>"+esc(entry[0])+"</b> is selected. "+
+        esc(entry[0])+" voice mein "+esc(detEntry[0])+" alfaaz samajh nahi aayenge. "+
+        "<div style='margin-top:10px;display:flex;gap:8px;flex-wrap:wrap'>"+
+        "<button type='button' class='btn btn-amber' id='langFixBtn'>✓ "+
+        esc(detEntry[0])+" select karke voice banao</button>"+
+        "<button type='button' class='btn btn-ghost' id='langCancelBtn'>Cancel</button></div>";
+      warn.scrollIntoView({behavior:"smooth",block:"center"});
+      $("langFixBtn").addEventListener("click",function(){
+        warn.hidden=true;
+        $("genLang").value=String(LANGS.indexOf(detEntry));
+        syncCloneLangs("genLang"); refreshEngineStatus(); prewarmCloneEngine();
+        if(!checkAndCountUsage(text)) return;
+        generateClone(clone,detEntry,text);
+      });
+      $("langCancelBtn").addEventListener("click",function(){ warn.hidden=true; });
+      return;
+    }
+  }
+  if(warn) warn.hidden=true;
   if(!checkAndCountUsage(text)) return;
   generateClone(clone,entry,text);
 });
@@ -7756,7 +8005,7 @@ function generateClone(clone,entry,text,resume){
     startSeg=resume.nextSeg||0; baseOkChars=resume.okChars||0;
   } else {
     var chunks=splitFirstChunk(splitChunks(text,380),90);
-    allSegments=groupSegments(chunks,90,2400);
+    allSegments=groupSegments(chunks,90,700);
     totalChars=chunks.reduce(function(a,c){return a+c.text.length;},0);
   }
   var segments=allSegments.slice(startSeg);
@@ -7877,6 +8126,7 @@ function generateClone(clone,entry,text,resume){
       part:function(msg){
         if(ctx.finished) return;
         ctx.okChars=baseOkChars+(msg.okChars||0);
+        cloneProg.madeChars=ctx.okChars;
         lastDoneSeg=startSeg+msg.partNo;
         var pcm=msg.pcm;
         voiceCard.append(pcm,CLONE_SR);
@@ -7913,6 +8163,28 @@ function generateClone(clone,entry,text,resume){
     beginGeneration();
   });
   function beginGeneration(){
+  /* VIP provider route first (owner-connected free keys). If no
+     provider is connected or it fails, the in-browser engine below
+     makes the voice exactly as before. */
+  if(!resume||!resume.preview){
+    providerCloneVoice(clone,entry,text,function(msg){
+      cloneSetStatus(msg,"busy");
+    }).then(function(pcm){
+      if(ctx.finished) return;
+      if(pcm&&pcm.length>CLONE_SR/2){
+        voiceCard.append(pcm,CLONE_SR);
+        ctx.okChars=totalChars;
+        cloneProg.target=100; cloneProg.cap=100; cloneProg.display=100;
+        finish(true);
+        cloneSetStatus("VIP clone voice ready ✓ — provider se bani hai, neeche aik hi file mein hai.","live");
+        return;
+      }
+      beginInBrowser();
+    }).catch(function(){ if(!ctx.finished) beginInBrowser(); });
+    return;
+  }
+  beginInBrowser();
+  function beginInBrowser(){
   if(isItalian||isEnglish||isSpanish){
     /* phonemes per sentence on the page (fast), yielding between
        sentences so the bar keeps moving; heavy work is in worker */
@@ -7942,6 +8214,7 @@ function generateClone(clone,entry,text,resume){
     });
   } else {
     startWorkerJob();
+  }
   }
   }
 }
@@ -8625,11 +8898,14 @@ window.addEventListener("online",function(){
       .then(function(res){ return res.ok?res.text():""; })
       .then(function(html){
         var m=html.match(/name="jvc-version"\s+content="([^"]+)"/);
-        if(m&&versionNewer(m[1],JVC_CONFIG.version)) showUpdate();
+        var m2=html.match(/version:"(20\d\d\.\d\d\.\d\d-\d+)"/);
+        var live=(m&&m[1])||(m2&&m2[1]);
+        if(m2&&(!live||versionNewer(m2[1],live))) live=m2[1];
+        if(live&&versionNewer(live,JVC_CONFIG.version)) showUpdate();
       }).catch(function(){});
     if(swReg){ try{ swReg.update(); }catch(e){} }
   }
-  setTimeout(checkVersion,6000);
+  setTimeout(checkVersion,1500);
   setInterval(checkVersion,30*60*1000);
   document.addEventListener("visibilitychange",function(){
     if(!document.hidden) checkVersion();
